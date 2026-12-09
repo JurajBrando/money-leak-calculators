@@ -7,10 +7,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const dir=await mkdtemp(join(tmpdir(),'business-test-'));
-await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts','src/lib/calculators/index.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
+await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts','src/lib/calculators/index.ts','src/lib/tools.ts','src/lib/resources.ts','src/lib/labels.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
 const lib=(await import(pathToFileURL(join(dir,'businessIntelligence.js')).href)).default;
 const studio=(await import(pathToFileURL(join(dir,'businessData.js')).href)).default;
 const calcLib=await import(pathToFileURL(join(dir,'index.js')).href);
+const toolLib=await import(pathToFileURL(join(dir,'tools.js')).href);
+const resLib=await import(pathToFileURL(join(dir,'resources.js')).href);
+const labels=await import(pathToFileURL(join(dir,'labels.js')).href);
 test('normalizes real registry name variants',()=>{
  const same=[
   ['ACME LIMITED','Acme Ltd'],['MICROSOFT CORPORATION','Microsoft Corp.'],['SAP SE','SAP'],
@@ -79,4 +82,11 @@ test('every calculator sits in one of the five nav groups',()=>{
  assert.equal(ids.length,calcLib.CALCS.length);
  assert.equal(new Set(ids).size,ids.length);
  for(const c of calcLib.CALCS) assert.ok(c.category, c.id+' has no group');
+});
+
+test('every free tool and dataset has a benefit-first tab label',()=>{
+ for(const t of toolLib.TOOLS) assert.ok(labels.TOOL_LABELS[t.id],'no label for '+t.id);
+ for(const r of resLib.RESOURCES) assert.ok(labels.RESOURCE_LABELS[r.id],'no label for '+r.id);
+ const all=[...Object.values(labels.TOOL_LABELS),...Object.values(labels.RESOURCE_LABELS)];
+ assert.equal(new Set(all).size,all.length);
 });

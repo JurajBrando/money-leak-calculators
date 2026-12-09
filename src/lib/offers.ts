@@ -5,7 +5,6 @@ export interface Offer {
   tier?: string;
   /** What the product actually is, in plain words. */
   what: string;
-  leads: number;
 }
 
 export interface Problem {
@@ -28,7 +27,7 @@ export const PROBLEMS: Problem[] = [
     headline: 'Stop wasting money on advertising',
     detail: 'Find out which ads actually bring paying customers.',
     offers: [
-      { id: 'hyros', brand: 'HYROS', what: 'ad tracking and attribution', leads: 58201 },
+      { id: 'hyros', brand: 'HYROS', what: 'ad tracking and attribution' },
     ],
   },
   {
@@ -36,7 +35,7 @@ export const PROBLEMS: Problem[] = [
     headline: 'Get help without hiring expensive staff',
     detail: 'Hand over repetitive office work to a virtual assistant.',
     offers: [
-      { id: 'ataraxis', brand: 'Ataraxis', what: 'offshore virtual assistants', leads: 33312 },
+      { id: 'ataraxis', brand: 'Ataraxis', what: 'offshore virtual assistants' },
     ],
   },
   {
@@ -44,8 +43,8 @@ export const PROBLEMS: Problem[] = [
     headline: 'Stop losing jobs and customer calls',
     detail: 'Manage quotes, appointments, invoices and follow-ups.',
     offers: [
-      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Pro', what: 'home service CRM', leads: 31728 },
-      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Max', what: 'home service CRM', leads: 31709 },
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Pro', what: 'home service CRM' },
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Max', what: 'home service CRM' },
     ],
   },
   {
@@ -53,7 +52,7 @@ export const PROBLEMS: Problem[] = [
     headline: 'Protect your brand and products',
     detail: 'Fight counterfeit products and unauthorized online sellers.',
     offers: [
-      { id: 'redpoints', brand: 'Red Points', what: 'brand protection', leads: 21859 },
+      { id: 'redpoints', brand: 'Red Points', what: 'brand protection' },
     ],
   },
   {
@@ -61,8 +60,8 @@ export const PROBLEMS: Problem[] = [
     headline: 'Turn more inquiries into customers',
     detail: 'Keep customer messages, sales and follow-ups in one place.',
     offers: [
-      { id: 'highlevel', brand: 'HighLevel', tier: 'Pro', what: 'agency CRM', leads: 20192 },
-      { id: 'highlevel', brand: 'HighLevel', tier: 'Unlimited', what: 'agency CRM', leads: 20192 },
+      { id: 'highlevel', brand: 'HighLevel', tier: 'Pro', what: 'agency CRM' },
+      { id: 'highlevel', brand: 'HighLevel', tier: 'Unlimited', what: 'agency CRM' },
     ],
   },
   {
@@ -70,7 +69,7 @@ export const PROBLEMS: Problem[] = [
     headline: 'Get more patients through your clinic doors',
     detail: 'Respond to inquiries and help convert them into appointments.',
     offers: [
-      { id: 'dermis', brand: 'Dermis', what: 'clinic sales engine', leads: 18953 },
+      { id: 'dermis', brand: 'Dermis', what: 'clinic sales engine' },
     ],
   },
   {
@@ -78,7 +77,7 @@ export const PROBLEMS: Problem[] = [
     headline: 'Find enterprise AI data opportunities',
     detail: 'Explore enterprise data partnerships.',
     offers: [
-      { id: 'micro1', brand: 'micro1', what: 'enterprise data partnership', leads: 11247 },
+      { id: 'micro1', brand: 'micro1', what: 'enterprise data partnership' },
     ],
   },
 ];

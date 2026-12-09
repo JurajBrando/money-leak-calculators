@@ -15,33 +15,50 @@ import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { RESOURCES, getResource } from '@/lib/resources';
 import { OFFERS } from '@/lib/offers';
 import { TOOLS, getTool } from '@/lib/tools';
+import { resourceLabel, toolLabel } from '@/lib/labels';
 
 const FREE_TAB = 'Free Tools & Data';
 const RECOMMENDED_TAB = 'Recommended Software';
 
 interface ChipDef {
   id: string;
-  name: string;
-  blurb: string;
+  /** The question or benefit shown in the tab. */
+  label: string;
+  /** Service or dataset name, kept for the tooltip. */
+  hint: string;
   active: boolean;
 }
 
-function Chip({ chip, onSelect }: { chip: ChipDef; onSelect: (id: string) => void }) {
+function Chip({
+  chip,
+  onSelect,
+  block,
+}: {
+  chip: ChipDef;
+  onSelect: (id: string) => void;
+  block?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={() => onSelect(chip.id)}
       aria-current={chip.active ? 'page' : undefined}
-      title={chip.blurb}
+      title={chip.hint}
       className={[
-        'rounded-md border px-3.5 py-2 text-[0.95rem] font-medium transition-colors',
+        'flex items-center justify-between gap-4 rounded-md border text-left transition-colors',
+        block ? 'px-3 py-1.5 text-[0.86rem] font-medium leading-snug' : 'px-3.5 py-2 text-[0.92rem] font-medium',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
         chip.active
           ? 'border-teal-800 bg-teal-800 text-white'
-          : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
+          : 'border-slate-300 bg-white text-slate-700 hover:border-teal-700 hover:bg-stone-50 hover:text-teal-900',
       ].join(' ')}
     >
-      {chip.name}
+      <span className="min-w-0">{chip.label}</span>
+      {block ? (
+        <span aria-hidden="true" className={chip.active ? 'flex-none text-white/70' : 'flex-none text-slate-400'}>
+          &rarr;
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -108,13 +125,23 @@ export default function App() {
   const chips = useMemo<ChipDef[]>(() => {
     if (tool || resource)
       return [
-        ...TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool?.id })),
-        ...RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource?.id })),
+        ...TOOLS.map((t) => ({
+          id: t.id,
+          label: toolLabel(t),
+          hint: `${t.name} ? ${t.blurb}`,
+          active: t.id === tool?.id,
+        })),
+        ...RESOURCES.map((r) => ({
+          id: r.id,
+          label: resourceLabel(r),
+          hint: `${r.name} ? ${r.blurb}`,
+          active: r.id === resource?.id,
+        })),
       ];
     return viewCategory.calcs.map((c) => ({
       id: c.id,
-      name: c.name,
-      blurb: c.blurb,
+      label: c.title,
+      hint: `${c.name} ? ${c.blurb}`,
       active: c.id === calc.id && !route.home,
     }));
   }, [tool, resource, viewCategory, calc, route.home]);
@@ -124,11 +151,21 @@ export default function App() {
     return [
       {
         label: 'Free tools',
-        items: TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool?.id })),
+        items: TOOLS.map((t) => ({
+          id: t.id,
+          label: toolLabel(t),
+          hint: `${t.name} ? ${t.blurb}`,
+          active: t.id === tool?.id,
+        })),
       },
       {
         label: 'Datasets to download',
-        items: RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource?.id })),
+        items: RESOURCES.map((r) => ({
+          id: r.id,
+          label: resourceLabel(r),
+          hint: `${r.name} ? ${r.blurb}`,
+          active: r.id === resource?.id,
+        })),
       },
     ];
   }, [tool, resource]);
@@ -168,6 +205,14 @@ export default function App() {
     typeRefs.current[next]?.focus();
     selectTab(tabs[next].label);
   };
+
+  const chipNav = chips.length ? (
+    <nav aria-label={`${viewCategory.label} calculators`} className="grid gap-2 md:grid-cols-2">
+      {chips.map((chip) => (
+        <Chip key={chip.id} chip={chip} onSelect={select} block />
+      ))}
+    </nav>
+  ) : null;
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1040px] flex-col px-4 pb-14">
@@ -242,16 +287,12 @@ export default function App() {
               </nav>
             ))}
           </div>
-        ) : chips.length ? (
-          <nav aria-label={`${viewCategory.label} calculators`} className="flex flex-wrap gap-2">
-            {chips.map((chip) => (
-              <Chip key={chip.id} chip={chip} onSelect={select} />
-            ))}
-          </nav>
         ) : null}
 
+        {route.home || freeGroups ? null : chipNav}
+
         {route.home ? (
-          <OffersHome onOpen={select} />
+          <OffersHome onOpen={select} chips={chipNav} />
         ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (
