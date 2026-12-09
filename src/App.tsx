@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CalcView from '@/components/CalcView';
 import BusinessDataTool from '@/components/BusinessDataTool';
+import BusinessIntelligence from '@/components/BusinessIntelligence';
 import ContractWins from '@/components/ContractWins';
 import DomainFinder from '@/components/DomainFinder';
 import EmailCheckTool from '@/components/EmailCheckTool';
@@ -194,7 +195,9 @@ export default function App() {
         {resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (
-          tool.kind === 'business-data' ? (
+          tool.kind === 'business-intelligence' ? (
+            <BusinessIntelligence key={tool.id} tool={tool} />
+          ) : tool.kind === 'business-data' ? (
             <BusinessDataTool key={tool.id} tool={tool} />
           ) : tool.kind === 'lead-list' ? (
             <LeadCleanTool key={tool.id} tool={tool} />

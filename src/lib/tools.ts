@@ -7,7 +7,8 @@ export type ToolKind =
   | 'hiring'
   | 'new-companies'
   | 'contracts'
-  | 'business-data';
+  | 'business-data'
+  | 'business-intelligence';
 
 export interface ToolDef {
   id: string;
@@ -23,6 +24,18 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
+  {"id":"tool-gleif","name":"GLEIF company search","blurb":"Search legal names and LEIs; inspect reported parent relationships.","kind":"business-intelligence","title":"GLEIF company search","intro":"Search legal names and LEIs; inspect reported parent relationships.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-ownership","name":"Corporate ownership","blurb":"Look up direct and ultimate accounting-consolidating parents by LEI.","kind":"business-intelligence","title":"Corporate ownership","intro":"Look up direct and ultimate accounting-consolidating parents by LEI.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-government","name":"Government contracts","blurb":"Search US federal contract awards by keyword and dates.","kind":"business-intelligence","title":"Government contracts","intro":"Search US federal contract awards by keyword and dates.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-funding","name":"Startup funding signals","blurb":"Search recent funding-related news; verify against original announcements.","kind":"business-intelligence","title":"Startup funding signals","intro":"Search recent funding-related news; verify against original announcements.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-enrichment","name":"Bulk company enrichment","blurb":"Match your list against a reference CSV and append company fields.","kind":"business-intelligence","title":"Bulk company enrichment","intro":"Match your list against a reference CSV and append company fields.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-conversion","name":"JSON / JSONL converter","blurb":"Convert JSON object arrays or JSONL to CSV and CSV to JSON or JSONL.","kind":"business-intelligence","title":"JSON / JSONL converter","intro":"Convert JSON object arrays or JSONL to CSV and CSV to JSON or JSONL.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-normalize","name":"Company name normalization","blurb":"Generate normalized company matching keys while preserving original names.","kind":"business-intelligence","title":"Company name normalization","intro":"Generate normalized company matching keys while preserving original names.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-crm","name":"CRM import formatter","blurb":"Map source columns to a generic CRM company import schema.","kind":"business-intelligence","title":"CRM import formatter","intro":"Map source columns to a generic CRM company import schema.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-dns","name":"Domain & DNS intelligence","blurb":"Inspect public DNS records and email authentication.","kind":"business-intelligence","title":"Domain & DNS intelligence","intro":"Inspect public DNS records and email authentication.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-opportunities","name":"Business opportunity dashboard","blurb":"Filter and rank dated business signals from an uploaded CSV.","kind":"business-intelligence","title":"Business opportunity dashboard","intro":"Filter and rank dated business signals from an uploaded CSV.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-freshness","name":"Dataset freshness monitor","blurb":"Check public GitHub and Hugging Face repository metadata on demand.","kind":"business-intelligence","title":"Dataset freshness monitor","intro":"Check public GitHub and Hugging Face repository metadata on demand.","outputs":["Preview and downloadable results"]},
+  {"id":"tool-matching","name":"Cross-dataset company matching","blurb":"Match two CSVs using exact normalized company keys and flag ambiguous matches.","kind":"business-intelligence","title":"Cross-dataset company matching","intro":"Match two CSVs using exact normalized company keys and flag ambiguous matches.","outputs":["Preview and downloadable results"]},
   {
   "id": "tool-business-data",
   "name": "Business data studio",
