@@ -1,8 +1,8 @@
-# Money Leak Calculators
+# Efficient Ads
 
 39 calculators that show where a business leaks money, 8 free B2B tools and 12 open datasets you can download. One static React app, no backend, no accounts.
 
-Live site: https://jurajbrando.github.io/money-leak-calculators/
+Live site: https://efficientads.eu/
 
 ## What is in it
 

@@ -219,7 +219,7 @@ export default function App() {
       <header className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-stone-100/95 px-4 pt-6 backdrop-blur">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="m-0 text-[1.05rem] font-semibold tracking-tight text-slate-900">
-            Money Leak Calculators
+            Efficient Ads
           </h1>
           <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
             {OFFERS.length} offers &middot; {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot;{' '}
