@@ -10,6 +10,28 @@ const dir=await mkdtemp(join(tmpdir(),'business-test-'));
 await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
 const lib=(await import(pathToFileURL(join(dir,'businessIntelligence.js')).href)).default;
 const studio=(await import(pathToFileURL(join(dir,'businessData.js')).href)).default;
+test('normalizes real registry name variants',()=>{
+ const same=[
+  ['ACME LIMITED','Acme Ltd'],['MICROSOFT CORPORATION','Microsoft Corp.'],['SAP SE','SAP'],
+  ['ASML HOLDING N.V.','ASML Holding'],['BANCO SANTANDER, S.A.','Banco Santander SA'],
+  ['FERRARI S.p.A.','Ferrari SPA'],['ESET, spol. s r.o.','ESET spol sro'],
+  ['MAERSK A/S','Maersk AS'],['U.S. BANCORP','US Bancorp'],['AT&T INC.','AT & T'],
+  ["MCDONALD'S CORPORATION",'McDonalds'],['COCA-COLA COMPANY','Coca Cola Co'],
+  ['THE HOME DEPOT, INC.','Home Depot'],['SKODA AUTO a.s.','\u0160koda Auto AS'],
+  ['LODZ SPECIAL ZONE','\u0141\u00f3d\u017a Special Zone'],['3M COMPANY','3M'],
+  ['SAMSUNG ELECTRONICS CO., LTD.','Samsung Electronics'],['EQUINOR ASA','Equinor'],
+ ];
+ for(const [a,b] of same) assert.equal(lib.normalizeName(a),lib.normalizeName(b),a+' vs '+b);
+});
+test('matching joins one close spelling',()=>{
+ const r=lib.matchCompanies([{company:'Microsft Corp'}],[{name:'Microsoft Corporation',country:'US'}],'company','name')[0];
+ assert.equal(r.match_status,'fuzzy name');assert.equal(r.reference_country,'US');
+});
+test('matching keeps different companies apart',()=>{
+ const right=['Microsoft','Airbus','Kone','Apple','Google'].map(name=>({name}));
+ const left=['Microsoft Store','Airbnb','Konecranes','Apple Music','Google Cloud'].map(company=>({company}));
+ for(const row of lib.matchCompanies(left,right,'company','name')) assert.equal(row.match_status,'unmatched',row.company);
+});
 test('company normalization',()=>assert.equal(lib.normalizeName('Éxample, GmbH'),'example'));
 test('CSV quoted values',()=>assert.deepEqual(lib.table('company,city\n"Example, Ltd",Paris'),[{company:'Example, Ltd',city:'Paris'}]));
 test('JSONL conversion',()=>assert.deepEqual(lib.jsonRows('{"a":1}\n{"a":2}'),[{a:'1'},{a:'2'}]));
