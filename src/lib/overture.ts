@@ -115,7 +115,12 @@ export interface ReleaseStats {
   bytes: number;
 }
 
-const getJson = async (url: string): Promise<any> => {
+interface StacResponse {
+  links?: { rel?: string; href: string }[];
+  properties?: { num_rows?: number };
+  assets?: { aws?: { 'file:size'?: number } };
+}
+const getJson = async (url: string): Promise<StacResponse> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {

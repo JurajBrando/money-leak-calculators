@@ -79,7 +79,7 @@ export interface CleanResult {
   reasons: { reason: string; count: number }[];
 }
 
-const EMAIL_IN_TEXT = /[^\s,;<>()\[\]"']+@[^\s,;<>()\[\]"']+\.[a-z]{2,}/gi;
+const EMAIL_IN_TEXT = /[^\s,;<>()[\]"']+@[^\s,;<>()[\]"']+\.[a-z]{2,}/gi;
 
 export function extractCandidates(text: string): string[] {
   const found: string[] = [];

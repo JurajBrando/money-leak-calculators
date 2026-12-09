@@ -62,7 +62,6 @@ export function checkAddress(input: string): AddressCheck {
   if (!EMAIL_RX.test(email)) return { ...blank, detail: 'Not a valid email address.' };
 
   const at = email.lastIndexOf('@');
-  const local = email.slice(0, at);
   const domain = email.slice(at + 1).toLowerCase();
 
   if (PLACEHOLDER_RX.test(email)) return { ...blank, domain, detail: 'Placeholder or example address.' };
