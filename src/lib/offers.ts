@@ -1,0 +1,80 @@
+export interface Offer {
+  /** Calculator that opens for this offer. */
+  id: string;
+  brand: string;
+  tier?: string;
+  leads: number;
+}
+
+export interface Problem {
+  id: string;
+  headline: string;
+  detail: string;
+  offers: Offer[];
+}
+
+/** The file the offers are matched against. */
+export const DATASET = {
+  rows: 3937966,
+  companies: 500058,
+  size: '3.91 GB',
+};
+
+export const PROBLEMS: Problem[] = [
+  {
+    id: 'ads',
+    headline: 'Stop wasting money on advertising',
+    detail: 'Find out which ads actually bring paying customers.',
+    offers: [{ id: 'hyros', brand: 'HYROS', leads: 58201 }],
+  },
+  {
+    id: 'staff',
+    headline: 'Get help without hiring expensive staff',
+    detail: 'Hand over repetitive office work to a virtual assistant.',
+    offers: [{ id: 'ataraxis', brand: 'Ataraxis', leads: 33312 }],
+  },
+  {
+    id: 'jobs',
+    headline: 'Stop losing jobs and customer calls',
+    detail: 'Manage quotes, appointments, invoices and follow-ups.',
+    offers: [
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Pro', leads: 31728 },
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Max', leads: 31709 },
+    ],
+  },
+  {
+    id: 'brand',
+    headline: 'Protect your brand and products',
+    detail: 'Fight counterfeit products and unauthorized online sellers.',
+    offers: [{ id: 'redpoints', brand: 'Red Points', leads: 21859 }],
+  },
+  {
+    id: 'inquiries',
+    headline: 'Turn more inquiries into customers',
+    detail: 'Keep customer messages, sales and follow-ups in one place.',
+    offers: [
+      { id: 'highlevel', brand: 'HighLevel', tier: 'Pro', leads: 20192 },
+      { id: 'highlevel', brand: 'HighLevel', tier: 'Unlimited', leads: 20192 },
+    ],
+  },
+  {
+    id: 'patients',
+    headline: 'Get more patients through your clinic doors',
+    detail: 'Respond to inquiries and help convert them into appointments.',
+    offers: [{ id: 'dermis', brand: 'Dermis', leads: 18953 }],
+  },
+  {
+    id: 'data',
+    headline: 'Find enterprise AI data opportunities',
+    detail: 'Explore enterprise data partnerships.',
+    offers: [{ id: 'micro1', brand: 'micro1', leads: 11247 }],
+  },
+];
+
+export const OFFERS: Offer[] = PROBLEMS.flatMap((problem) => problem.offers);
+
+export const offerName = (offer: Offer) =>
+  offer.tier ? `${offer.brand} ${offer.tier}` : offer.brand;
+
+export const problemFor = (id: string): Problem | undefined =>
+  PROBLEMS.find((problem) => problem.offers.some((offer) => offer.id === id));
