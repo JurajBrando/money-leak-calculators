@@ -43,7 +43,7 @@ export default function CalcView({
     <div key={calc.id} className="flex flex-col gap-6 animate-rise">
       <header className="max-w-[62ch]">
         <p className="m-0 mb-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-          {categoryLabel} &middot; {calc.name}
+          {categoryLabel} &middot; Free calculator
         </p>
         <h2 className="text-balance text-[clamp(1.5rem,4.2vw,2.1rem)] font-semibold leading-[1.15] text-slate-900">
           {calc.title}
@@ -62,10 +62,10 @@ export default function CalcView({
             id="inputs-heading"
             className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500"
           >
-            Your numbers
+            1. Enter your numbers
           </h3>
           <p className="mb-4 mt-1 text-[0.85rem] text-slate-500">
-            Starting values are examples. Replace them with your own.
+            Change the example numbers to match your business. Your estimate updates automatically.
           </p>
           <div className="flex flex-col gap-[18px]">
             {calc.fields.map((field) => (
@@ -81,10 +81,10 @@ export default function CalcView({
 
         <aside
           aria-live="polite"
-          className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-[9rem]"
+          className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-4"
         >
           <div className="rounded-md bg-red-50 p-4">
-            <p className="m-0 text-[0.82rem] text-slate-600">{result.label}</p>
+            <p className="mb-1 text-sm font-semibold text-slate-700">2. Your estimated result</p><p className="m-0 text-base text-slate-700">{result.label}</p>
             <p className="my-1 flex flex-wrap items-baseline gap-x-2">
               <span className="break-words font-mono text-[clamp(2rem,8vw,2.7rem)] font-semibold leading-[1.1] text-red-800 tabular-nums">
                 {money(result.month)}
@@ -129,6 +129,7 @@ export default function CalcView({
           </p>
 
           <div className="border-t border-slate-200 pt-4">
+            <h3 className="mb-2 text-lg font-semibold">3. One way to improve this</h3>
             <p className="mb-2.5 text-[0.95rem] leading-relaxed text-slate-700">
               {calc.cta.text}
             </p>
@@ -141,7 +142,7 @@ export default function CalcView({
               {calc.cta.btn}
             </a>
             <p className="mt-2.5 text-[0.78rem] text-slate-500">
-              This is a referral link. If you sign up through it, I may earn a
+              Optional third-party service; pricing may apply. This is a referral link. If you sign up through it, I may earn a
               commission at no extra cost to you.
             </p>
           </div>

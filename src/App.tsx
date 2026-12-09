@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CalcView from '@/components/CalcView';
+import Home from '@/components/Home';
 import BusinessDataTool from '@/components/BusinessDataTool';
 import BusinessIntelligence from '@/components/BusinessIntelligence';
 import ContractWins from '@/components/ContractWins';
@@ -18,6 +19,7 @@ const TOOLS_TAB = 'Free Tools';
 const RESOURCES_TAB = 'Free Resources';
 
 interface Route {
+  home?: boolean;
   calc: string | null;
   tool: string | null;
   resource: string | null;
@@ -25,6 +27,7 @@ interface Route {
 
 function routeFromHash(): Route {
   const h = window.location.hash.replace('#', '');
+  if (!h || h === 'home') return { home: true, calc: null, tool: null, resource: null };
   if (getTool(h)) return { calc: null, tool: h, resource: null };
   if (getResource(h)) return { calc: null, tool: null, resource: h };
   return { calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
@@ -32,10 +35,11 @@ function routeFromHash(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash);
+  const [showChoices, setShowChoices] = useState(false);
   const typeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
+    const onHash = () => { setRoute(routeFromHash()); setShowChoices(false); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -77,6 +81,8 @@ export default function App() {
   const select = (id: string) => {
     window.location.hash = id;
     setRoute(routeFromHash());
+    setShowChoices(false);
+    window.scrollTo(0, 0);
   };
 
   const selectTab = (label: string) => {
@@ -112,63 +118,20 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1040px] flex-col px-4 pb-14">
-      <header className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-stone-100/95 px-4 pt-6 backdrop-blur">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 className="m-0 text-[1.05rem] font-semibold tracking-tight text-slate-900">
-            Money Leak Calculators
-          </h1>
-          <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
-            {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot; {RESOURCES.length} datasets to
-            download
-          </p>
+      <header className="border-b border-slate-200 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onClick={()=>select('home')} className="text-left text-xl font-semibold tracking-tight text-slate-900">Money Leak Calculators <span className="block text-sm font-normal text-slate-600">Free business tools</span></button>
+          {!route.home && <button type="button" onClick={()=>select('home')} className="rounded-lg border border-slate-300 bg-white px-4 py-3 font-semibold text-teal-900">← Home / all tools</button>}
         </div>
-
-        <nav
-          role="tablist"
-          aria-label="Calculator type"
-          className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 lg:flex-wrap lg:overflow-visible"
-        >
-          {tabs.map((tab, index) => {
-            const isActive = tab.label === activeTab;
-            return (
-              <button
-                key={tab.label}
-                ref={(node) => {
-                  typeRefs.current[index] = node;
-                }}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => selectTab(tab.label)}
-                onKeyDown={(event) => onTypeKey(event, index)}
-                className={[
-                  'flex flex-none items-center gap-2 whitespace-nowrap rounded-t-md border-b-2 px-3 pb-2.5 pt-2 text-[0.9rem] font-medium transition-colors',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
-                  isActive
-                    ? 'border-teal-800 text-teal-900'
-                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900',
-                ].join(' ')}
-              >
-                {tab.label}
-                <span
-                  className={[
-                    'rounded-full px-1.5 py-0.5 font-mono text-[0.68rem] tabular-nums',
-                    isActive
-                      ? 'bg-teal-800/10 text-teal-900'
-                      : 'bg-slate-200/80 text-slate-600',
-                  ].join(' ')}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+        {!route.home && <nav role="tablist" aria-label="Calculator type" className="mt-3 flex flex-wrap gap-1">
+          {tabs.map((tab,index)=><button key={tab.label} ref={node=>{typeRefs.current[index]=node;}} role="tab" type="button" aria-selected={tab.label===activeTab} tabIndex={tab.label===activeTab?0:-1} onClick={()=>{selectTab(tab.label);setShowChoices(true);}} onKeyDown={event=>onTypeKey(event,index)} className={['rounded-md px-3 py-2 text-sm font-medium',tab.label===activeTab?'bg-teal-800 text-white':'text-slate-700 hover:bg-slate-200'].join(' ')}>{tab.label}</button>)}
+        </nav>}
       </header>
 
       <main className="flex flex-col gap-6 pt-6">
-        <nav
+        {route.home ? <Home select={select} /> : <>
+        <button type="button" aria-expanded={showChoices} onClick={()=>setShowChoices(v=>!v)} className="self-start rounded-lg border border-slate-300 bg-white px-4 py-3 font-semibold text-teal-900">{showChoices ? "Hide related tools" : "Choose another tool in this group"}</button>
+        {showChoices && <nav
           aria-label={tool ? 'Free tools' : resource ? 'Free resources to download' : `${category.label} calculators`}
           className="flex flex-wrap gap-2"
         >
@@ -190,7 +153,7 @@ export default function App() {
               {chip.name}
             </button>
           ))}
-        </nav>
+        </nav>}
 
         {resource ? (
           <ResourceView key={resource.id} resource={resource} />
@@ -221,6 +184,7 @@ export default function App() {
             categoryLabel={category.label}
           />
         )}
+        </>}
       </main>
 
       <footer className="mt-10 border-t border-slate-200 pt-4">

@@ -31,7 +31,7 @@ export default function Field({ field, value, onChange }: FieldProps) {
         </p>
       ) : null}
       <div className="flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
-        <div className="flex w-full max-w-[150px] flex-none items-center rounded-md border border-slate-300 bg-stone-50 px-2.5 transition-colors focus-within:border-teal-800 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-teal-800 hover:border-slate-400">
+        <div className="flex w-full max-w-[220px] flex-none items-center rounded-md border border-slate-300 bg-stone-50 px-2.5 transition-colors focus-within:border-teal-800 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-teal-800 hover:border-slate-400">
           {pre ? (
             <span className="font-mono text-[0.9rem] text-slate-500">{pre}</span>
           ) : null}
@@ -44,7 +44,7 @@ export default function Field({ field, value, onChange }: FieldProps) {
             step={field.step}
             value={value}
             onChange={(e) => onChange(field.id, e.target.value)}
-            className="w-full min-w-0 bg-transparent px-1 py-2 text-right font-mono text-[1rem] font-medium text-slate-900 outline-none"
+            className="w-full min-w-0 bg-transparent px-1 py-3 text-right font-mono text-[1.15rem] font-medium text-slate-900 outline-none"
             aria-label={field.label}
           />
           {post ? (

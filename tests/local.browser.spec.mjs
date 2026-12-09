@@ -26,8 +26,14 @@ test('JSON and JSONL export',async({page})=>{
  await open(page,'conversion');for(const mode of ['csv-to-json','csv-to-jsonl']){await page.locator('select').selectOption(mode);await page.locator('textarea').fill('company,country\nAlpha,GB');await run(page);const result=await download(page,mode==='csv-to-json'?'Download JSON':'Download JSONL');expect(JSON.parse(result)).toEqual(mode==='csv-to-json'?[{company:'Alpha',country:'GB'}]:{company:'Alpha',country:'GB'});}
 });
 test('mobile layout and navigation',async({page})=>{
- await page.setViewportSize({width:375,height:812});await open(page,'business-data');await page.getByRole('button',{name:'Process CSV'}).click();await expect(page.getByRole('status')).toHaveText('1 output rows');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);await page.getByRole('button',{name:'CRM import formatter',exact:true}).click();await expect(page.locator('main h2')).toHaveText('CRM import formatter');
+ await page.setViewportSize({width:375,height:812});await open(page,'business-data');await page.getByRole('button',{name:'Process CSV'}).click();await expect(page.getByRole('status')).toHaveText('1 output rows');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);await page.getByRole('button',{name:'Choose another tool in this group'}).click();await page.getByRole('button',{name:'CRM import formatter',exact:true}).click();await expect(page.locator('main h2')).toHaveText('CRM import formatter');
 });
 test('API failure is visible and retryable',async({page})=>{
  await page.route('https://api.gleif.org/**',r=>r.fulfill({status:429,contentType:'application/json',body:'{}',headers:{'access-control-allow-origin':'*'}}));await open(page,'gleif');await page.getByRole('button',{name:'Run tool'}).click();await expect(page.getByRole('alert')).toContainText('429');await expect(page.getByRole('button',{name:'Run tool'})).toBeEnabled();
+});
+
+test('plain language homepage and direct actions',async({page})=>{
+ await page.goto('/');await expect(page.getByRole('heading',{name:'Keep more of the money you earn.'})).toBeVisible();
+ await page.getByRole('button',{name:/Stop losing jobs/}).click();await expect(page.locator('main h2')).toContainText('jobs');
+ await page.getByRole('button',{name:'Home / all tools',exact:false}).click();await page.getByLabel('What are you looking for?').fill('invoice');await expect(page.getByRole('button',{name:/Turn an invoice or receipt/})).toBeVisible();
 });
