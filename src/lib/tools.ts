@@ -1,0 +1,153 @@
+export type ToolKind =
+  | 'invoice'
+  | 'site-order'
+  | 'lead-list'
+  | 'email-check'
+  | 'domains'
+  | 'hiring'
+  | 'new-companies'
+  | 'contracts';
+
+export interface ToolDef {
+  id: string;
+  name: string;
+  blurb: string;
+  kind: ToolKind;
+  title: string;
+  intro: string;
+  accepts?: string;
+  outputs: string[];
+  /** What the reader should look for, shown as a hint on the page. */
+  hint?: string;
+}
+
+export const TOOLS: ToolDef[] = [
+  {
+    id: 'tool-invoice',
+    name: 'Invoice to CSV',
+    blurb: 'Photo or PDF in, line items out',
+    kind: 'invoice',
+    title: 'Turn an invoice or receipt into a spreadsheet',
+    intro:
+      'Photograph the paper or upload the PDF. The lines come back as a table you can correct by hand and download as CSV. It runs in this tab, so nothing is uploaded and there is no account.',
+    accepts: 'JPG, PNG, WebP or PDF up to 15 MB',
+    outputs: [
+      'One row per line item, with the columns found on the page',
+      'Supplier, invoice number, dates and totals where they line up',
+      'An editable table, then a CSV that opens in Excel or Sheets',
+    ],
+    hint: 'Straight photo, whole page in frame, 300 dpi scan if you have one.',
+  },
+  {
+    id: 'tool-site-order',
+    name: 'Site orders & plans',
+    blurb: 'Handwritten orders and marked-up drawings',
+    kind: 'site-order',
+    title: 'Turn a site order or marked-up plan into a list',
+    intro:
+      'Orders, variations and site instructions arrive as scans, photos of paper, or a printed plan with pen on it. Upload the page and get the items and notes as rows you can edit and export. Everything stays in this tab.',
+    accepts: 'JPG, PNG, WebP or PDF up to 15 MB',
+    outputs: [
+      'One row per ordered item or written instruction',
+      'Margin notes, dimensions and callouts kept as text',
+      'Delivery details and quantities where they are legible',
+    ],
+    hint: 'Printed text reads well. Handwriting is read as a best guess, so check it.',
+  },
+  {
+    id: 'tool-lead-list',
+    name: 'Lead list cleaner',
+    blurb: 'Dedupe, drop junk and free mailboxes',
+    kind: 'lead-list',
+    title: 'Clean a lead list before you pay to contact it',
+    intro:
+      'Paste emails or domains, one per line or straight out of a spreadsheet. The list is deduped, malformed addresses are flagged, placeholder and dead-looking domains are dropped, and consumer mailboxes are marked so you can decide. The same rules Lead Studio uses, running in your browser.',
+    outputs: [
+      'Keep, duplicate, junk domain, not an email or free mailbox on every row',
+      'Counts by reason, so you can see what the list really costs',
+      'A clean CSV with only the rows you keep',
+    ],
+    hint: 'One email or domain per line, or paste whole CSV rows.',
+  },
+  {
+    id: 'tool-email-check',
+    name: 'Email verifier',
+    blurb: 'Typos, dead domains and role addresses',
+    kind: 'email-check',
+    title: 'Find the addresses that cannot receive mail',
+    intro:
+      'Paste a column of addresses. Each one is checked for a real shape, placeholder text, a typo in the domain, a disposable provider and a role mailbox like info@. Then the name servers are asked, straight from this tab, whether the domain has a mail server at all.',
+    outputs: [
+      'Valid, risky or will-not-work on every address, with the reason',
+      'A suggested correction for the common domain typos',
+      'The mail server behind each domain, or the fact that there is none',
+    ],
+    hint: 'Turn the name-server check off if you only want the free instant pass.',
+  },
+  {
+    id: 'tool-domains',
+    name: 'Domain finder',
+    blurb: '381M registered names by keyword',
+    kind: 'domains',
+    title: 'Find companies by the word in their domain',
+    intro:
+      'Type a word that would sit inside a company domain — dental, roofing, clinic, solar — and see the registered names that contain it, who issued the certificate and when the name was first seen. 381 million domains, read straight from zone files and certificate logs, with no account.',
+    outputs: [
+      'Every registered domain that contains the word, with its TLD',
+      'The certificate issuer and expiry, so you know the site is live',
+      'A "new" mark on names first seen in the last 30 days',
+      'A CSV of what you see, ready for a spreadsheet',
+    ],
+    hint: 'Three letters or more. Pick a TLD to cut the noise.',
+  },
+  {
+    id: 'tool-hiring',
+    name: 'Hiring pulse',
+    blurb: '359 tech employers, week by week',
+    kind: 'hiring',
+    title: 'See which companies are hiring, and for what',
+    intro:
+      'A fixed panel of 359 companies on Greenhouse and Lever, read every Tuesday: open roles, roles added and closed, remote share, published salary, the departments they are hiring into and the technologies the ads ask for. Pick a week, filter by department, export the rows. The file is read in this tab, with no account.',
+    outputs: [
+      'Every company in the week with open, added and closed roles',
+      'Remote share and the median salary, where the ads publish one',
+      'The departments each company is hiring into',
+      'A CSV of whatever you filter to',
+    ],
+    hint: 'A jump in open roles is a reason to look, not proof of budget.',
+  },
+  {
+    id: 'tool-new-companies',
+    name: 'New companies',
+    blurb: "Registers' newest filings, ready to export",
+    kind: 'new-companies',
+    title: 'The businesses registered in the newest filing week',
+    intro:
+      'Norway, Finland, France and Estonia publish their new company registrations. Each row carries the legal name, trade code, legal form, registered address and a link to the official record. Filter by country or trade, then export. Nothing is uploaded and there is no account.',
+    outputs: [
+      'Newly registered companies with address and trade',
+      'A link to the official register entry on every row',
+      'Country and register counts, so you know the coverage',
+      'A CSV of the rows you keep',
+    ],
+    hint: 'A new registration is a company on paper: no site, no staff, no budget yet.',
+  },
+  {
+    id: 'tool-contract-wins',
+    name: 'Contract wins',
+    blurb: '22,576 awarded contracts, searchable',
+    kind: 'contracts',
+    title: 'Find the companies that just won a contract',
+    intro:
+      'Each row is a contract win or order reported in the business press between 2019 and mid 2026: contractor, client, value, sector and the sentence the win came from. Search by contractor, client or sector, set a floor on the value and export. The sample is read in this tab; nothing is uploaded.',
+    outputs: [
+      'Contractor, client and the contract value in dollars',
+      'Sector, country and the date of the win',
+      'The news sentence and a link, so you can check the claim',
+      'A CSV of the rows you filter to',
+    ],
+    hint: 'Values are only present on about a quarter of the rows.',
+  },
+];
+
+export const getTool = (id: string): ToolDef | undefined => TOOLS.find((t) => t.id === id);
