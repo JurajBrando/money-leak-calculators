@@ -17,6 +17,7 @@ import { OFFERS } from '@/lib/offers';
 import { TOOLS, getTool } from '@/lib/tools';
 
 const FREE_TAB = 'Free Tools & Data';
+const RECOMMENDED_TAB = 'Recommended Software';
 
 interface ChipDef {
   id: string;
@@ -96,15 +97,27 @@ export default function App() {
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
 
+  const viewCategory = useMemo(
+    () =>
+      route.home
+        ? CATEGORIES.find((c) => c.label === RECOMMENDED_TAB) ?? CATEGORIES[0]
+        : category,
+    [route.home, category],
+  );
+
   const chips = useMemo<ChipDef[]>(() => {
-    if (route.home) return [];
     if (tool || resource)
       return [
         ...TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool?.id })),
         ...RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource?.id })),
       ];
-    return category.calcs.map((c) => ({ id: c.id, name: c.name, blurb: c.blurb, active: c.id === calc.id }));
-  }, [route.home, tool, resource, category, calc]);
+    return viewCategory.calcs.map((c) => ({
+      id: c.id,
+      name: c.name,
+      blurb: c.blurb,
+      active: c.id === calc.id && !route.home,
+    }));
+  }, [tool, resource, viewCategory, calc, route.home]);
 
   const freeGroups = useMemo(() => {
     if (!(tool || resource)) return null;
@@ -130,11 +143,15 @@ export default function App() {
       select(TOOLS[0].id);
       return;
     }
+    if (label === RECOMMENDED_TAB) {
+      select('start');
+      return;
+    }
     const target = CATEGORIES.find((c) => c.label === label);
     if (target) select(target.calcs[0].id);
   };
 
-  const activeTab = route.home ? null : tool || resource ? FREE_TAB : category.label;
+  const activeTab = route.home ? RECOMMENDED_TAB : tool || resource ? FREE_TAB : category.label;
 
   const onTypeKey = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -157,14 +174,7 @@ export default function App() {
       <header className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-stone-100/95 px-4 pt-6 backdrop-blur">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="m-0 text-[1.05rem] font-semibold tracking-tight text-slate-900">
-            <button
-              type="button"
-              onClick={() => select('start')}
-              title="Back to what's costing your business money"
-              className="-mx-1 rounded px-1 text-left transition-colors hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
-            >
-              Money Leak Calculators
-            </button>
+            Money Leak Calculators
           </h1>
           <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
             {OFFERS.length} offers &middot; {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot;{' '}
@@ -217,16 +227,6 @@ export default function App() {
       </header>
 
       <main className="flex flex-col gap-6 pt-6">
-        {route.home ? null : (
-          <button
-            type="button"
-            onClick={() => select('start')}
-            className="-mb-3 self-start rounded text-[0.8rem] font-medium text-slate-500 transition-colors hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
-          >
-            &larr; What's costing your business money?
-          </button>
-        )}
-
         {freeGroups ? (
           <div className="flex flex-col gap-4">
             {freeGroups.map((group) => (
@@ -243,7 +243,7 @@ export default function App() {
             ))}
           </div>
         ) : chips.length ? (
-          <nav aria-label={`${category.label} calculators`} className="flex flex-wrap gap-2">
+          <nav aria-label={`${viewCategory.label} calculators`} className="flex flex-wrap gap-2">
             {chips.map((chip) => (
               <Chip key={chip.id} chip={chip} onSelect={select} />
             ))}

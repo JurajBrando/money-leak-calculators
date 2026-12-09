@@ -7,10 +7,10 @@ import type { CalcDef } from './types';
 export * from './types';
 
 const CATEGORY_PRIORITY = [
+  'Recommended Software',
   'Save Money',
   'Get More Customers',
   'Save Time',
-  'Recommended Software',
 ];
 
 const priority = (category: string) => {
