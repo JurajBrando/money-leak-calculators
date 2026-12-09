@@ -359,4 +359,88 @@ export const saveCalcs: CalcDef[] = [
       url: 'https://boast.io?via=juraj49',
     },
   },
+  {
+    id: 'flowii',
+    name: 'FLOWii',
+    blurb: 'CRM, invoicing, projects and stock in one bill',
+    category: 'Save Money',
+    title: 'What does your back office cost per employee?',
+    intro:
+      'A CRM, a project tool, invoicing, timesheets and stock usually arrive as five separate subscriptions. FLOWii runs all of them from one account and prices it per user. Estimate what the split costs you.',
+    fields: [
+      {
+        id: 'people',
+        label: 'People who need a login',
+        kind: 'num',
+        value: 20,
+        min: 1,
+        max: 2000,
+        step: 1,
+      },
+      {
+        id: 'perPerson',
+        label: 'What you pay now per person, per month',
+        hint: 'CRM + projects + invoicing + attendance + stock added up',
+        kind: 'money',
+        value: 45,
+        min: 0,
+        max: 500,
+        step: 5,
+      },
+      {
+        id: 'flowiiPrice',
+        label: 'FLOWii MAXIMUM price per user, per month',
+        hint: '29 EUR on the list; enter your local equivalent',
+        kind: 'money',
+        value: 29,
+        min: 0,
+        max: 300,
+        step: 1,
+      },
+      {
+        id: 'adminHours',
+        label: 'Hours a month spent re-typing between them',
+        kind: 'num',
+        value: 16,
+        min: 0,
+        max: 400,
+        step: 1,
+      },
+      {
+        id: 'hourRate',
+        label: 'What one of those hours costs',
+        kind: 'money',
+        value: 28,
+        min: 0,
+        max: 300,
+        step: 1,
+      },
+    ],
+    compute: (v) => {
+      const people = v.people ?? 0;
+      const current = people * (v.perPerson ?? 0);
+      const flowii = people * (v.flowiiPrice ?? 0);
+      const licence = current - flowii;
+      const admin = (v.adminHours ?? 0) * (v.hourRate ?? 0) * 0.5;
+      const total = licence + admin;
+      return {
+        label: 'Saved per month on software and admin',
+        month: total,
+        rows: [
+          ['Your separate tools', `${money(current)}/mo`],
+          ['FLOWii MAXIMUM', `${money(flowii)}/mo`],
+          ['Licence saving', `${money(licence)}/mo`],
+          ['Admin time saved', `${money(admin)}/mo`],
+          ['Saving per year', `${money(total * 12)}/yr`],
+        ],
+        note:
+          'FLOWii lists MAXIMUM at 29 EUR per user a month, or 24.65 EUR on annual billing. Invoicing for one user is free, every plan includes 10 outbound e-invoices a month, and the 30-day trial needs no card. The admin figure assumes half of the re-typing disappears; FLOWii publishes no figure for that.',
+      };
+    },
+    cta: {
+      text: 'FLOWii puts CRM, projects, invoicing, finances, attendance and stock in one account, priced per user, with a 30-day trial and no card.',
+      btn: 'Start a free FLOWii trial',
+      url: 'https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fwww.flowii.com',
+    },
+  },
 ];

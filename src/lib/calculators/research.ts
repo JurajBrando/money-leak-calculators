@@ -2358,4 +2358,65 @@ export const RESEARCH: Record<string, Research> = {
     source: { label: 'dealify.com', url: 'https://dealify.com/' },
     note: 'Lifetime means the life of the product, not yours. Check the seat limit, update policy and support terms on each deal before buying.',
   },
+  flowii: {
+    examples: [
+      {
+        title: '500 projects a year in one system',
+        detail:
+          'CBS, a map and book publisher with 120 staff, runs two companies, their projects and their attendance in FLOWii.',
+      },
+      {
+        title: 'Attendance admin cut by more than 70%',
+        detail:
+          'CBS moved timesheets from a paper book to tablets and remote VPN access; FLOWii reports the cut in processing time.',
+      },
+      {
+        title: 'Dozens of hours saved every month',
+        detail:
+          'SKLO-KALI, a 15-person glass workshop, replaced its paper attendance book and now runs dozens of projects a month in FLOWii.',
+      },
+    ],
+    useCases: [
+      'Running quotes, projects and invoices in one system',
+      'Field crews logging attendance from a tablet or phone',
+      'Warehouse stock tied to the same invoices',
+      'Replacing spreadsheets with a single ERP',
+      'Firms in Slovakia, Czechia and Hungary that need local invoicing',
+    ],
+    reviews: [
+      {
+        quote:
+          'FLOWii helped us automate a number of small processes, and thanks to that we saved a lot of time.',
+        author: 'Milan Paprčka, CBS',
+      },
+      {
+        quote:
+          'FLOWii is a big help not only in organisation. It brings order and clarity to all of the company finances and activities.',
+        author: 'Juraj Krč, ARCHSTYL',
+      },
+      {
+        quote:
+          'We wanted a system where we could be as sure as possible that the energy and time spent on implementation would not have to be repeated.',
+        author: 'Juraj Koudela, Vydavateľstvo Absynt',
+      },
+      {
+        quote:
+          'The FLOWii application is an indispensable tool that helps us manage our orders, among other things.',
+        author: 'Ádám Varga, BVK-PRO',
+      },
+      {
+        quote: 'The CRM literally saved our sales.',
+        author: 'Iveta Hrabovská, Gentlejam',
+      },
+    ],
+    video: {
+      title: 'FLOWii - What our customers say',
+      url: 'https://www.youtube.com/watch?v=Cwq97y0XmJg',
+      channel: 'FLOWii',
+      channelUrl: 'https://www.youtube.com/@FlOwii',
+      length: '2:45',
+    },
+    source: { label: 'flowii.com', url: 'https://www.flowii.com/en' },
+    note: 'Quotes and results come from FLOWii customer pages, translated from Slovak. Prices are per user per month, excluding VAT.',
+  },
 };
