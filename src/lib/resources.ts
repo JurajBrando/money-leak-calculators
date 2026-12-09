@@ -296,8 +296,8 @@ COPY (
       },
       {
         label: 'Azure mirror',
-        href: 'https://overturemapswestus2.blob.core.windows.net/release/',
-        note: 'The same release on Microsoft, if you would rather not use AWS.',
+        href: 'https://overturemapswestus2.blob.core.windows.net/release?restype=container&comp=list',
+        note: 'The same release folders on Microsoft, if you would rather not use AWS.',
       },
       {
         label: 'Data repository',
@@ -483,7 +483,7 @@ COPY (
       },
       {
         label: 'Foursquare OS Places',
-        href: 'https://location.foursquare.com/products/foursquare-os-places/',
+        href: 'https://opensource.foursquare.com/os-places/',
         note: 'The product page, the schema and the release notes.',
       },
       {
@@ -532,9 +532,9 @@ COPY (
         note: 'The project, the extraction method and the earlier releases.',
       },
       {
-        label: 'Conversion code',
-        href: 'https://github.com/WebDataCommons/',
-        note: 'Notebooks that turn the N-Quads files into CSV or JSON.',
+        label: 'Extraction and formats',
+        href: 'https://webdatacommons.org/structureddata/',
+        note: 'How the quads are produced and how to read them, from the project itself.',
       },
     ],
   },
@@ -743,7 +743,7 @@ COPY (
       },
       {
         label: 'What is in the data',
-        href: 'https://www.gov.uk/government/publications/companies-house-data-products',
+        href: 'https://www.gov.uk/guidance/companies-house-data-products',
         note: 'Field list, the other products and the licence terms.',
       },
       {
