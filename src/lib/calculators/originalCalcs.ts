@@ -5,7 +5,7 @@ export const originalCalcs: CalcDef[] = [
     id: 'hyros',
     name: 'HYROS',
     blurb: 'Catch the sales Meta and Google miss',
-    category: 'A.I. Scale Tools',
+    category: 'Recommended Software',
     title: 'How much of your ad budget is flying blind?',
     intro:
       'When Meta, Google and your checkout disagree about where sales came from, budget moves to the wrong campaigns. Enter your spend to see the size of that gap.',
@@ -81,7 +81,7 @@ export const originalCalcs: CalcDef[] = [
     id: 'quoteiq',
     name: 'QuoteIQ',
     blurb: 'Quotes, scheduling and follow-ups for home service pros',
-    category: 'Home Service',
+    category: 'Recommended Software',
     title: 'How many jobs are slipping past your phone and your quotes?',
     intro:
       'Home service jobs go to whoever answers first and follows up. Count what unanswered calls and forgotten quotes cost you each month.',
@@ -182,7 +182,7 @@ export const originalCalcs: CalcDef[] = [
     id: 'dermis',
     name: 'Dermis',
     blurb: "Your clinic's 24/7 sales engine",
-    category: 'Medical Clinics',
+    category: 'Recommended Software',
     title: 'How many patients does your clinic lose before the first reply?',
     intro:
       'People ask about treatments in the evening and on weekends, then book with whoever answers first. See what unanswered inquiries cost your clinic.',
