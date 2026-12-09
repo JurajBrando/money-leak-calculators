@@ -13,12 +13,37 @@ import OffersHome from '@/components/OffersHome';
 import ResourceView from '@/components/ResourceView';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { RESOURCES, getResource } from '@/lib/resources';
-import { OFFERS, PROBLEMS } from '@/lib/offers';
+import { OFFERS } from '@/lib/offers';
 import { TOOLS, getTool } from '@/lib/tools';
 
-const START_TAB = 'Start here';
-const TOOLS_TAB = 'Free Tools';
-const RESOURCES_TAB = 'Free Resources';
+const FREE_TAB = 'Free Tools & Data';
+
+interface ChipDef {
+  id: string;
+  name: string;
+  blurb: string;
+  active: boolean;
+}
+
+function Chip({ chip, onSelect }: { chip: ChipDef; onSelect: (id: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(chip.id)}
+      aria-current={chip.active ? 'page' : undefined}
+      title={chip.blurb}
+      className={[
+        'rounded-md border px-3.5 py-2 text-[0.95rem] font-medium transition-colors',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
+        chip.active
+          ? 'border-teal-800 bg-teal-800 text-white'
+          : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
+      ].join(' ')}
+    >
+      {chip.name}
+    </button>
+  );
+}
 
 interface Route {
   home: boolean;
@@ -63,23 +88,37 @@ export default function App() {
 
   const tabs = useMemo(
     () => [
-      { label: START_TAB, count: PROBLEMS.length },
       ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
-      { label: TOOLS_TAB, count: TOOLS.length },
-      { label: RESOURCES_TAB, count: RESOURCES.length },
+      { label: FREE_TAB, count: TOOLS.length + RESOURCES.length },
     ],
     [],
   );
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
 
-  const chips = useMemo(() => {
+  const chips = useMemo<ChipDef[]>(() => {
     if (route.home) return [];
-    if (tool) return TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool.id }));
-    if (resource)
-      return RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource.id }));
+    if (tool || resource)
+      return [
+        ...TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool?.id })),
+        ...RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource?.id })),
+      ];
     return category.calcs.map((c) => ({ id: c.id, name: c.name, blurb: c.blurb, active: c.id === calc.id }));
   }, [route.home, tool, resource, category, calc]);
+
+  const freeGroups = useMemo(() => {
+    if (!(tool || resource)) return null;
+    return [
+      {
+        label: 'Free tools',
+        items: TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool?.id })),
+      },
+      {
+        label: 'Datasets to download',
+        items: RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource?.id })),
+      },
+    ];
+  }, [tool, resource]);
 
   const select = (id: string) => {
     window.location.hash = id;
@@ -87,23 +126,15 @@ export default function App() {
   };
 
   const selectTab = (label: string) => {
-    if (label === START_TAB) {
-      select('start');
-      return;
-    }
-    if (label === TOOLS_TAB) {
+    if (label === FREE_TAB) {
       select(TOOLS[0].id);
-      return;
-    }
-    if (label === RESOURCES_TAB) {
-      select(RESOURCES[0].id);
       return;
     }
     const target = CATEGORIES.find((c) => c.label === label);
     if (target) select(target.calcs[0].id);
   };
 
-  const activeTab = route.home ? START_TAB : tool ? TOOLS_TAB : resource ? RESOURCES_TAB : category.label;
+  const activeTab = route.home ? null : tool || resource ? FREE_TAB : category.label;
 
   const onTypeKey = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -126,7 +157,14 @@ export default function App() {
       <header className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-stone-100/95 px-4 pt-6 backdrop-blur">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="m-0 text-[1.05rem] font-semibold tracking-tight text-slate-900">
-            Money Leak Calculators
+            <button
+              type="button"
+              onClick={() => select('start')}
+              title="Back to what's costing your business money"
+              className="-mx-1 rounded px-1 text-left transition-colors hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+            >
+              Money Leak Calculators
+            </button>
           </h1>
           <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
             {OFFERS.length} offers &middot; {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot;{' '}
@@ -136,8 +174,8 @@ export default function App() {
 
         <nav
           role="tablist"
-          aria-label="Calculator type"
-          className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 lg:flex-wrap lg:overflow-visible"
+          aria-label="What you want to do"
+          className="mt-3 flex flex-wrap gap-1.5"
         >
           {tabs.map((tab, index) => {
             const isActive = tab.label === activeTab;
@@ -150,15 +188,15 @@ export default function App() {
                 role="tab"
                 type="button"
                 aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
+                tabIndex={isActive || (!activeTab && index === 0) ? 0 : -1}
                 onClick={() => selectTab(tab.label)}
                 onKeyDown={(event) => onTypeKey(event, index)}
                 className={[
-                  'flex flex-none items-center gap-2 whitespace-nowrap rounded-t-md border-b-2 px-3 pb-2.5 pt-2 text-[0.9rem] font-medium transition-colors',
+                  'flex flex-none items-center gap-2 whitespace-nowrap rounded-md border px-3 py-1.5 text-[0.88rem] font-medium transition-colors',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
                   isActive
-                    ? 'border-teal-800 text-teal-900'
-                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-900',
+                    ? 'border-teal-800 bg-teal-800 text-white'
+                    : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
                 ].join(' ')}
               >
                 {tab.label}
@@ -166,7 +204,7 @@ export default function App() {
                   className={[
                     'rounded-full px-1.5 py-0.5 font-mono text-[0.68rem] tabular-nums',
                     isActive
-                      ? 'bg-teal-800/10 text-teal-900'
+                      ? 'bg-white/20 text-white'
                       : 'bg-slate-200/80 text-slate-600',
                   ].join(' ')}
                 >
@@ -179,28 +217,35 @@ export default function App() {
       </header>
 
       <main className="flex flex-col gap-6 pt-6">
-        {chips.length ? (
-          <nav
-            aria-label={tool ? 'Free tools' : resource ? 'Free resources to download' : `${category.label} calculators`}
-            className="flex flex-wrap gap-2"
+        {route.home ? null : (
+          <button
+            type="button"
+            onClick={() => select('start')}
+            className="-mb-3 self-start rounded text-[0.8rem] font-medium text-slate-500 transition-colors hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
           >
+            &larr; What's costing your business money?
+          </button>
+        )}
+
+        {freeGroups ? (
+          <div className="flex flex-col gap-4">
+            {freeGroups.map((group) => (
+              <nav key={group.label} aria-label={group.label} className="flex flex-col gap-2">
+                <p className="m-0 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-slate-500">
+                  {group.label}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((chip) => (
+                    <Chip key={chip.id} chip={chip} onSelect={select} />
+                  ))}
+                </div>
+              </nav>
+            ))}
+          </div>
+        ) : chips.length ? (
+          <nav aria-label={`${category.label} calculators`} className="flex flex-wrap gap-2">
             {chips.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => select(chip.id)}
-                aria-current={chip.active ? 'page' : undefined}
-                title={chip.blurb}
-                className={[
-                  'rounded-md border px-3.5 py-2 text-[0.95rem] font-medium transition-colors',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
-                  chip.active
-                    ? 'border-teal-800 bg-teal-800 text-white'
-                    : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
-                ].join(' ')}
-              >
-                {chip.name}
-              </button>
+              <Chip key={chip.id} chip={chip} onSelect={select} />
             ))}
           </nav>
         ) : null}

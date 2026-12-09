@@ -6,7 +6,12 @@ import type { CalcDef } from './types';
 
 export * from './types';
 
-const CATEGORY_PRIORITY = ['A.I. Scale Tools', 'Save Money'];
+const CATEGORY_PRIORITY = [
+  'Save Money',
+  'Get More Customers',
+  'Save Time',
+  'Recommended Software',
+];
 
 const priority = (category: string) => {
   const i = CATEGORY_PRIORITY.indexOf(category);

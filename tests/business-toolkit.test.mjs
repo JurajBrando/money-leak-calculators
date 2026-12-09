@@ -7,9 +7,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const dir=await mkdtemp(join(tmpdir(),'business-test-'));
-await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
+await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts','src/lib/calculators/index.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
 const lib=(await import(pathToFileURL(join(dir,'businessIntelligence.js')).href)).default;
 const studio=(await import(pathToFileURL(join(dir,'businessData.js')).href)).default;
+const calcLib=await import(pathToFileURL(join(dir,'index.js')).href);
 test('normalizes real registry name variants',()=>{
  const same=[
   ['ACME LIMITED','Acme Ltd'],['MICROSOFT CORPORATION','Microsoft Corp.'],['SAP SE','SAP'],
@@ -70,3 +71,12 @@ test('public API adapters with mocked responses',async()=>{
  }finally{globalThis.fetch=original;}
 });
 test.after(async()=>rm(dir,{recursive:true,force:true}));
+
+test('every calculator sits in one of the five nav groups',()=>{
+ const groups=calcLib.CATEGORIES.map((c)=>c.label);
+ assert.deepEqual(groups,['Save Money','Get More Customers','Save Time','Recommended Software']);
+ const ids=calcLib.CATEGORIES.flatMap((c)=>c.calcs.map((x)=>x.id));
+ assert.equal(ids.length,calcLib.CALCS.length);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const c of calcLib.CALCS) assert.ok(c.category, c.id+' has no group');
+});

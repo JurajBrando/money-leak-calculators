@@ -5,7 +5,7 @@ export const newCalcs: CalcDef[] = [
     id: 'micro1',
     name: 'micro1',
     blurb: 'Get paid $100K-$3M+ for your operational data',
-    category: 'A.I. Scale Tools',
+    category: 'Recommended Software',
     title: 'What could micro1 pay your company for its operational data?',
     intro:
       'micro1 buys approved operational data packages from companies with 30+ employees and pays $100K-$3M+ for them. It is a one-time data transfer, not a monthly subscription.',
@@ -79,7 +79,7 @@ export const newCalcs: CalcDef[] = [
     id: 'micro1-video',
     name: 'micro1 Video Data',
     blurb: 'Get paid $8-$10 per hour of work footage',
-    category: 'A.I. Scale Tools',
+    category: 'Recommended Software',
     title: 'What could your team earn filming the work it already does?',
     intro:
       'micro1 pays $8-$10 for every hour of approved real-world work footage it uses to train and evaluate AI. The program takes companies with 3+ employees, anywhere in the world.',
@@ -142,7 +142,7 @@ export const newCalcs: CalcDef[] = [
     id: 'hyros-air',
     name: 'HYROS AIR',
     blurb: 'AI sales agent',
-    category: 'A.I. Scale Tools',
+    category: 'Recommended Software',
     title: 'How many leads go cold before a human calls back?',
     intro:
       'Speed to lead decides who wins the deal. Estimate the revenue an always-on sales agent could recover from leads your team answers too late.',
@@ -209,7 +209,7 @@ export const newCalcs: CalcDef[] = [
     id: 'babylovegrowth',
     name: 'BabyLove Growth',
     blurb: 'Get Google and ChatGPT traffic on autopilot',
-    category: 'Marketing & Content',
+    category: 'Get More Customers',
     title: 'What are the search rankings you never built worth?',
     intro:
       'Search and AI assistants now send buyers to whoever published the answer. Estimate the traffic you are leaving on the table without ongoing content.',
@@ -288,7 +288,7 @@ export const newCalcs: CalcDef[] = [
     id: 'redpoints',
     name: 'Red Points',
     blurb: 'Remove counterfeits and impersonators',
-    category: 'A.I. Scale Tools',
+    category: 'Recommended Software',
     title: 'How much do counterfeiters and impersonators skim from you?',
     intro:
       'Fake listings and copycat accounts sell your product at cut prices and siphon customers. Estimate what that theft and lost trust costs each month.',
@@ -380,7 +380,7 @@ export const newCalcs: CalcDef[] = [
     id: 'ataraxis',
     name: 'Ataraxis',
     blurb: 'Hire virtual assistants',
-    category: 'Home Service',
+    category: 'Recommended Software',
     title: 'What are you paying for work a trained assistant could own?',
     intro:
       'Inbox, scheduling, data entry and follow-ups quietly eat owner and staff hours. Estimate what that time costs versus a dedicated virtual assistant.',
@@ -439,7 +439,7 @@ export const newCalcs: CalcDef[] = [
     id: 'synder',
     name: 'Synder',
     blurb: 'AI-driven accounting for ecommerce and SaaS',
-    category: 'E-Commerce',
+    category: 'Save Time',
     title: 'What do late, manual books cost you in surprises and hours?',
     intro:
       'Ecommerce and SaaS businesses on manual bookkeeping find margin problems weeks late and lose hours every month. Put a number on it.',
@@ -506,7 +506,7 @@ export const newCalcs: CalcDef[] = [
     id: 'plai',
     name: 'PLAI',
     blurb: 'AI ads — cut ad costs, boost CTR',
-    category: 'E-Commerce',
+    category: 'Save Money',
     title: 'What would better ad management save you?',
     intro:
       'Between agency retainers, tooling and wasted spend, managed ads carry a heavy overhead. Estimate what AI-run campaigns could save each month.',
@@ -573,7 +573,7 @@ export const newCalcs: CalcDef[] = [
     id: 'datafast',
     name: 'DataFast',
     blurb: 'See which marketing channels drive your revenue',
-    category: 'E-Commerce',
+    category: 'Get More Customers',
     title: 'How much do you spend on channels you cannot see?',
     intro:
       'Without revenue attribution, budgets drift toward whichever channel shouts loudest. Estimate what misread attribution costs you each month.',
@@ -642,7 +642,7 @@ export const newCalcs: CalcDef[] = [
     id: 'manyreach',
     name: 'ManyReach',
     blurb: '300,000 emails every month, for life',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What does pay-per-email software cost you over the years?',
     intro:
       'Most cold-email tools charge monthly per sending volume. Estimate what a pay-once, send-forever setup saves across the years you will run outreach.',
@@ -689,7 +689,7 @@ export const newCalcs: CalcDef[] = [
     id: 'highlevel',
     name: 'HighLevel',
     blurb: 'All-in-one sales and marketing platform',
-    category: 'Sales & Outreach',
+    category: 'Recommended Software',
     title: 'What does juggling six marketing tools really cost?',
     intro:
       'CRM, email, SMS, funnels, booking and review tools each carry a fee, and nothing talks to anything. Add up the stack and its leaks.',
@@ -788,7 +788,7 @@ export const newCalcs: CalcDef[] = [
     id: 'keap',
     name: 'Keap',
     blurb: 'CRM and marketing automation',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'How many leads never hear from you again?',
     intro:
       'Leads that don’t buy today usually just disappear — no nurture, no reminder. Estimate the repeat revenue sitting in an unworked list.',
@@ -867,7 +867,7 @@ export const newCalcs: CalcDef[] = [
     id: 'smartlead',
     name: 'Smartlead',
     blurb: 'Cold email software for teams running outbound at scale',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What would reliable outbound add to your pipeline?',
     intro:
       'Cold email still works when deliverability and volume hold. Estimate the meetings and revenue a proper sending setup could add each month.',
@@ -963,7 +963,7 @@ export const newCalcs: CalcDef[] = [
     id: 'sendr',
     name: 'Sendr',
     blurb: 'Personalised outreach powered by buying signals',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What does one-size-fits-all outreach cost you in replies?',
     intro:
       'Templates get ignored. Outreach built on a real buying signal, with a personal video, gets answered. Estimate the pipeline a signal-driven sequence adds over your current reply rate.',
@@ -1054,7 +1054,7 @@ export const newCalcs: CalcDef[] = [
     id: 'modulario',
     name: 'Modulario',
     blurb: 'One system — endless digitalization possibilities',
-    category: 'Operations & Software',
+    category: 'Save Time',
     title: 'What do paper processes and manual hand-offs cost you?',
     intro:
       'Paper forms, printed checklists and re-typing between systems slow every job down. Estimate what digitalizing them would save.',
@@ -1121,7 +1121,7 @@ export const newCalcs: CalcDef[] = [
     id: 'decodo',
     name: 'Decodo',
     blurb: 'All-in-one proxy and web scraping platform',
-    category: 'Operations & Software',
+    category: 'Save Time',
     title: 'What do blocked scrapes and dirty data cost you?',
     intro:
       'Price monitoring, lead scraping and competitor tracking all break when targets block you or the data comes back dirty. Estimate that overhead.',
@@ -1188,7 +1188,7 @@ export const newCalcs: CalcDef[] = [
     id: 'ambassador',
     name: 'Ambassador',
     blurb: 'Cut acquisition costs, recover unused incentive budgets',
-    category: 'Operations & Software',
+    category: 'Save Money',
     title: 'What do your paid acquisitions cost versus referrals?',
     intro:
       'Referred customers cost less to win and stick around longer. Compare your blended paid acquisition against a referral program.',
@@ -1256,7 +1256,7 @@ export const newCalcs: CalcDef[] = [
     id: 'webglobe',
     name: 'Webglobe',
     blurb: 'Cheapest web hosting and domains',
-    category: 'Operations & Software',
+    category: 'Save Money',
     title: 'What is overpriced hosting and domain renewal costing you?',
     intro:
       'Hosting and domains quietly creep upward, site by site. Estimate what a cheaper stack saves across your portfolio.',
@@ -1312,7 +1312,7 @@ export const newCalcs: CalcDef[] = [
     id: 'commissioncrowd',
     name: 'CommissionCrowd',
     blurb: 'Explore independent sales agent opportunities',
-    category: 'Operations & Software',
+    category: 'Get More Customers',
     title: 'What markets are you not selling into for lack of feet on the ground?',
     intro:
       'Commission-only sales agents let you open territories without payroll risk. Estimate the revenue a small agent team could add.',
@@ -1379,7 +1379,7 @@ export const newCalcs: CalcDef[] = [
     id: 'flowlu',
     name: 'Flowlu',
     blurb: 'Project management and CRM in one platform',
-    category: 'A.I. Scale Tools',
+    category: 'Save Time',
     title: 'What does tool sprawl and lost hand-offs cost your team?',
     intro:
       'Work that lives in five tools leaks at every hand-off. Estimate what consolidated PM plus CRM could save a small team each month.',
@@ -1458,7 +1458,7 @@ export const newCalcs: CalcDef[] = [
     id: 'odoo',
     name: 'Odoo',
     blurb: 'Open source ERP and CRM',
-    category: 'A.I. Scale Tools',
+    category: 'Save Time',
     title: 'How much is running your business on spreadsheets costing?',
     intro:
       'ERP feels expensive until you price the spreadsheet errors, stock mistakes and manual re-entry they cause. Estimate your spreadsheet tax.',
@@ -1535,7 +1535,7 @@ export const newCalcs: CalcDef[] = [
     id: 'whitepress',
     name: 'WhitePress',
     blurb: 'Content marketing platform',
-    category: 'Marketing & Content',
+    category: 'Get More Customers',
     title: 'What are the mentions and links you never earn worth?',
     intro:
       'Published articles and brand mentions build rankings that compound. Estimate the value of the content placement you are missing each month.',
@@ -1592,7 +1592,7 @@ export const newCalcs: CalcDef[] = [
     id: 'pingenerator',
     name: 'Pin Generator',
     blurb: 'Pinterest pins for ecommerce, blogs and affiliates',
-    category: 'Marketing & Content',
+    category: 'Get More Customers',
     title: 'How much Pinterest traffic are you not creating?',
     intro:
       'Pins keep sending buyers for months after a few minutes of work. Estimate the traffic and sales a consistent pin pipeline could add.',
@@ -1669,7 +1669,7 @@ export const newCalcs: CalcDef[] = [
     id: 'bundle',
     name: 'bundle.social',
     blurb: 'Unified social media API built for developers',
-    category: 'Marketing & Content',
+    category: 'Save Time',
     title: 'What does building social posting in-house really cost?',
     intro:
       'Every network has its own API, auth flow and breaking change. Estimate the engineering cost of maintaining social posting yourself.',
@@ -1726,7 +1726,7 @@ export const newCalcs: CalcDef[] = [
     id: 'lumrid',
     name: 'Lumrid',
     blurb: 'The unlimited bulk email verifier',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What does sending to a dirty list cost you?',
     intro:
       'Bounced emails wreck deliverability, and per-contact verification pricing makes teams skip it. Estimate what unverified sending costs you.',
@@ -1806,7 +1806,7 @@ export const newCalcs: CalcDef[] = [
     id: 'dropship',
     name: 'Dropship.io',
     blurb: 'Discover winning products to sell',
-    category: 'E-Commerce',
+    category: 'Get More Customers',
     title: 'What does betting on the wrong product cost you?',
     intro:
       'Inventory, ads and months of work ride on picking products that sell. Estimate what product research saves versus guesswork.',
@@ -1874,7 +1874,7 @@ export const newCalcs: CalcDef[] = [
     id: 'apollo',
     name: 'Apollo',
     blurb: 'Prospecting data, sequences and dialer in one seat',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What do your reps spend finding leads by hand?',
     intro:
       'Apollo puts a 240M-contact database, sequences, a dialer and a CRM in one seat. Price the hours your team spends building lists by hand against the plan that replaces them.',
@@ -1957,7 +1957,7 @@ export const newCalcs: CalcDef[] = [
     id: 'seamless',
     name: 'Seamless.AI',
     blurb: 'Verified emails and direct dials while you browse',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What does manual contact research cost before a list exists?',
     intro:
       'Seamless.AI fills in emails, mobile numbers and company details in real time from the page you are on. Seamless quotes pricing per team, so enter the figure from your quote and see what the hours it saves are worth.',
@@ -2050,7 +2050,7 @@ export const newCalcs: CalcDef[] = [
     id: 'sendburg',
     name: 'Sendburg',
     blurb: 'Verified contact data priced per credit',
-    category: 'Sales & Outreach',
+    category: 'Get More Customers',
     title: 'What does your contact database cost per usable email?',
     intro:
       'Legacy data plans charge per seat whatever the data quality turns out to be. Sendburg charges one credit per verified email and refunds it when an address bounces. Price your current source against that.',
