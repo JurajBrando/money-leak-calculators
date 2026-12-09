@@ -74,7 +74,7 @@ test.after(async()=>rm(dir,{recursive:true,force:true}));
 
 test('every calculator sits in one of the five nav groups',()=>{
  const groups=calcLib.CATEGORIES.map((c)=>c.label);
- assert.deepEqual(groups,['Save Money','Get More Customers','Save Time','Recommended Software']);
+ assert.deepEqual(groups,['Recommended Software','Save Money','Get More Customers','Save Time']);
  const ids=calcLib.CATEGORIES.flatMap((c)=>c.calcs.map((x)=>x.id));
  assert.equal(ids.length,calcLib.CALCS.length);
  assert.equal(new Set(ids).size,ids.length);
