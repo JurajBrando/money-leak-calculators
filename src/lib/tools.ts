@@ -6,7 +6,8 @@ export type ToolKind =
   | 'domains'
   | 'hiring'
   | 'new-companies'
-  | 'contracts';
+  | 'contracts'
+  | 'business-data';
 
 export interface ToolDef {
   id: string;
@@ -22,6 +23,21 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
+  {
+  "id": "tool-business-data",
+  "name": "Business data studio",
+  "blurb": "Clean, compare, join and profile CSV files",
+  "kind": "business-data",
+  "title": "Prepare and compare business datasets",
+  "intro": "Work with CSV files in your browser. Deduplicate, exclude, compare, merge, join, profile or extract website hostnames. No uploads or account.",
+  "outputs": [
+    "Clean CSV",
+    "Snapshot changes",
+    "Unique hostnames",
+    "Joined and merged data",
+    "Column quality report"
+  ]
+},
   {
     id: 'tool-invoice',
     name: 'Invoice to CSV',

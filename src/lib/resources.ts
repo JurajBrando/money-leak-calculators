@@ -31,6 +31,156 @@ export interface ResourceDef {
 
 export const RESOURCES: ResourceDef[] = [
   {
+  "id": "res-alltheplaces",
+  "name": "AllThePlaces",
+  "blurb": "Business locations collected from brand store locators; useful for franchise and retail research.",
+  "title": "AllThePlaces — open business data",
+  "intro": "Business locations collected from brand store locators; useful for franchise and retail research.",
+  "facts": [
+    {
+      "label": "Refresh",
+      "value": "Weekly target"
+    },
+    {
+      "label": "Reuse",
+      "value": "CC0 for generated data"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open source / downloads",
+      "href": "https://www.alltheplaces.xyz/",
+      "note": "Use the publisher download or search interface."
+    },
+    {
+      "label": "Documentation / upstream",
+      "href": "https://github.com/alltheplaces/alltheplaces",
+      "note": "Check coverage and usage terms."
+    }
+  ],
+  "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
+},
+  {
+  "id": "res-gleif",
+  "name": "GLEIF legal entities",
+  "blurb": "Legal entity identifiers, reference information and reported ownership relationships. Not a complete company registry.",
+  "title": "GLEIF legal entities — open business data",
+  "intro": "Legal entity identifiers, reference information and reported ownership relationships. Not a complete company registry.",
+  "facts": [
+    {
+      "label": "Refresh",
+      "value": "Three times daily"
+    },
+    {
+      "label": "Reuse",
+      "value": "See GLEIF LEI data terms"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open source / downloads",
+      "href": "https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy/",
+      "note": "Use the publisher download or search interface."
+    },
+    {
+      "label": "Documentation / upstream",
+      "href": "https://www.gleif.org/en/lei-data/access-and-use-lei-data/",
+      "note": "Check coverage and usage terms."
+    }
+  ],
+  "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
+},
+  {
+  "id": "res-fedspend",
+  "name": "US federal contract awards",
+  "blurb": "Rolling seven-day award dataset normalized from USAspending; useful for supplier research.",
+  "title": "US federal contract awards — open business data",
+  "intro": "Rolling seven-day award dataset normalized from USAspending; useful for supplier research.",
+  "facts": [
+    {
+      "label": "Refresh",
+      "value": "Daily, publisher-declared"
+    },
+    {
+      "label": "Reuse",
+      "value": "Check upstream data terms"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open source / downloads",
+      "href": "https://github.com/ConorsCode/open-fedspend-data",
+      "note": "Use the publisher download or search interface."
+    },
+    {
+      "label": "Documentation / upstream",
+      "href": "https://www.usaspending.gov/",
+      "note": "Check coverage and usage terms."
+    }
+  ],
+  "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
+},
+  {
+  "id": "res-usaspending",
+  "name": "USAspending",
+  "blurb": "Official federal award and spending records; search and download filtered contract data.",
+  "title": "USAspending — open business data",
+  "intro": "Official federal award and spending records; search and download filtered contract data.",
+  "facts": [
+    {
+      "label": "Refresh",
+      "value": "Source-dependent"
+    },
+    {
+      "label": "Reuse",
+      "value": "See official data documentation"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open source / downloads",
+      "href": "https://www.usaspending.gov/",
+      "note": "Use the publisher download or search interface."
+    },
+    {
+      "label": "Documentation / upstream",
+      "href": "https://api.usaspending.gov/docs/endpoints",
+      "note": "Check coverage and usage terms."
+    }
+  ],
+  "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
+},
+  {
+  "id": "res-edgar",
+  "name": "SEC EDGAR filings",
+  "blurb": "Public company filings and XBRL financial facts; useful for account research and corporate events.",
+  "title": "SEC EDGAR filings — open business data",
+  "intro": "Public company filings and XBRL financial facts; useful for account research and corporate events.",
+  "facts": [
+    {
+      "label": "Refresh",
+      "value": "Daily filings; bulk financial tables quarterly"
+    },
+    {
+      "label": "Reuse",
+      "value": "Public filings; review applicable reuse terms"
+    }
+  ],
+  "links": [
+    {
+      "label": "Open source / downloads",
+      "href": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+      "note": "Use the publisher download or search interface."
+    },
+    {
+      "label": "Documentation / upstream",
+      "href": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+      "note": "Check coverage and usage terms."
+    }
+  ],
+  "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
+},
+  {
     id: 'res-overture',
     name: 'Overture Maps leads',
     blurb: '90,295,748 places, free to download',
