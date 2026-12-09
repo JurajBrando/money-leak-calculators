@@ -4,6 +4,7 @@ const nf = new Intl.NumberFormat('en-US');
 
 export default function OffersHome({ onOpen }: { onOpen: (id: string) => void }) {
   const leadsFit = OFFERS.reduce((sum, offer) => sum + offer.leads, 0);
+  const hasLoneLast = PROBLEMS.length % 2 === 1;
   return (
     <div className="flex flex-col gap-8">
       <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
@@ -39,34 +40,43 @@ export default function OffersHome({ onOpen }: { onOpen: (id: string) => void })
           Pick what is costing you money. The solution sits underneath it, not the other way round.
         </p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {PROBLEMS.map((problem) => (
-            <article
-              key={problem.id}
-              className="flex flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <h3 className="m-0 text-[1.02rem] font-semibold leading-snug text-slate-900">
-                {problem.headline}
-              </h3>
-              <p className="mt-1.5 flex-1 text-[0.9rem] leading-relaxed text-slate-600">{problem.detail}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {problem.offers.map((offer) => (
-                  <button
-                    key={offerName(offer)}
-                    type="button"
-                    onClick={() => onOpen(offer.id)}
-                    className="group rounded-md border border-slate-300 bg-stone-50 px-3 py-2 text-left transition-colors hover:border-teal-800 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
-                  >
-                    <span className="block text-[0.9rem] font-medium text-slate-900 group-hover:text-teal-900">
-                      {offerName(offer)}
-                    </span>
-                    <span className="block font-mono text-[0.72rem] tabular-nums text-slate-500">
-                      {nf.format(offer.leads)} leads fit
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </article>
-          ))}
+          {PROBLEMS.map((problem, index) => {
+            const wide = hasLoneLast && index === PROBLEMS.length - 1;
+            return (
+              <article
+                key={problem.id}
+                className={[
+                  'flex flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm',
+                  wide ? 'md:col-span-2 md:flex-row md:items-center md:justify-between md:gap-8' : '',
+                ].join(' ')}
+              >
+                <div className={wide ? 'md:max-w-[52ch]' : 'flex-1'}>
+                  <h3 className="m-0 text-[1.02rem] font-semibold leading-snug text-slate-900">
+                    {problem.headline}
+                  </h3>
+                  <p className="mt-1.5 text-[0.9rem] leading-relaxed text-slate-600">{problem.detail}</p>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 md:mt-0">
+                  {problem.offers.map((offer) => (
+                    <button
+                      key={offerName(offer)}
+                      type="button"
+                      onClick={() => onOpen(offer.id)}
+                      className="group min-w-[11rem] rounded-md border border-slate-300 bg-stone-50 px-3 py-2 text-left transition-colors hover:border-teal-800 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                    >
+                      <span className="block text-[0.9rem] font-medium text-slate-900 group-hover:text-teal-900">
+                        {offerName(offer)}
+                      </span>
+                      <span className="block text-[0.78rem] leading-snug text-slate-600">{offer.what}</span>
+                      <span className="mt-0.5 block font-mono text-[0.72rem] tabular-nums text-slate-500">
+                        {nf.format(offer.leads)} leads fit
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -88,7 +98,10 @@ export default function OffersHome({ onOpen }: { onOpen: (id: string) => void })
                   <p className="m-0 text-[0.72rem] uppercase tracking-[0.08em] text-slate-500">
                     {problem.headline}
                   </p>
-                  <p className="m-0 text-[0.95rem] font-medium text-slate-900">{offerName(offer)}</p>
+                  <p className="m-0 text-[0.95rem] font-medium text-slate-900">
+                    {offerName(offer)}
+                    <span className="ml-2 font-normal text-slate-500">{offer.what}</span>
+                  </p>
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="font-mono text-[0.8rem] tabular-nums text-slate-600">
