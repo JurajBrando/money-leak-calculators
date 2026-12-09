@@ -14,7 +14,7 @@ const SAMPLE = [
   'mary@sitecrew.ie',
 ].join('\n');
 
-const ADDRESS_RX = /[^\s,;<>()\[\]"']+@[^\s,;<>()\[\]"']+/g;
+const ADDRESS_RX = /[^\s,;<>()[\]"']+@[^\s,;<>()[\]"']+/g;
 
 const badge: Record<string, string> = {
   valid: 'bg-teal-800/10 text-teal-900',

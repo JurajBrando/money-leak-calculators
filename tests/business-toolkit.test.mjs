@@ -7,9 +7,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const dir=await mkdtemp(join(tmpdir(),'business-test-'));
-await build({entryPoints:['src/lib/businessIntelligence.ts','src/components/BusinessDataTool.tsx'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
+await build({entryPoints:['src/lib/businessIntelligence.ts','src/lib/businessData.ts'],bundle:true,platform:'node',format:'cjs',outdir:dir,entryNames:'[name]',tsconfig:'tsconfig.app.json'});
 const lib=(await import(pathToFileURL(join(dir,'businessIntelligence.js')).href)).default;
-const studio=(await import(pathToFileURL(join(dir,'BusinessDataTool.js')).href)).default;
+const studio=(await import(pathToFileURL(join(dir,'businessData.js')).href)).default;
 test('company normalization',()=>assert.equal(lib.normalizeName('Éxample, GmbH'),'example'));
 test('CSV quoted values',()=>assert.deepEqual(lib.table('company,city\n"Example, Ltd",Paris'),[{company:'Example, Ltd',city:'Paris'}]));
 test('JSONL conversion',()=>assert.deepEqual(lib.jsonRows('{"a":1}\n{"a":2}'),[{a:'1'},{a:'2'}]));

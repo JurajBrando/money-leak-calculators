@@ -92,7 +92,7 @@ export async function dns(domain:string):Promise<Row[]>{
 export async function freshness(input:string):Promise<Row[]>{
  const lines=input.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(lines.length>20)throw Error('Check at most 20 repositories per run.');
- return Promise.all(lines.map(async line=>{
+ return Promise.all(lines.map(async (line): Promise<Row>=>{
   try{
    const u=new URL(line),parts=u.pathname.split('/').filter(Boolean);
    let endpoint:string,field:string;

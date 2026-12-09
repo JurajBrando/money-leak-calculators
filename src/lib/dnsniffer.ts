@@ -47,12 +47,24 @@ export interface DatasetList {
   cursor: string | null;
 }
 
-const getJson = async (url: string): Promise<any> => {
+interface ApiResponse<T> {
+  data?: T;
+  meta?: { total?: number; next_cursor?: string | null };
+  error?: { message?: string };
+}
+interface StatsResponse {
+  total_domains?: number;
+  total_subdomains?: number;
+  total_tlds?: number;
+  total_cert_issuers?: number;
+  generated_at?: string;
+}
+const getJson = async <T>(url: string): Promise<ApiResponse<T> | null> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
-    const body = await response.json().catch(() => null);
+    const body = await response.json().catch(() => null) as ApiResponse<T> | null;
     if (!response.ok) {
       const message = body?.error?.message ?? 'The API answered ' + response.status + '.';
       throw new Error(message);
@@ -74,7 +86,7 @@ export async function searchDomains(options: {
   if (options.tld) params.set('tld', options.tld);
   params.set('limit', String(options.limit ?? 25));
   if (options.cursor) params.set('cursor', options.cursor);
-  const body = await getJson(API + '/domains?' + params.toString());
+  const body = await getJson<DomainRow[]>(API + '/domains?' + params.toString());
   return {
     rows: Array.isArray(body?.data) ? body.data : [],
     total: Number(body?.meta?.total ?? 0),
@@ -83,7 +95,7 @@ export async function searchDomains(options: {
 }
 
 export async function dnsStats(): Promise<DnsStats> {
-  const body = await getJson(API + '/stats');
+  const body = await getJson<StatsResponse>(API + '/stats');
   const data = body?.data ?? {};
   return {
     domains: Number(data.total_domains ?? 0),
@@ -99,7 +111,7 @@ export async function listDatasets(category?: string, cursor?: string | null): P
   if (category) params.set('category', category);
   if (cursor) params.set('cursor', cursor);
   const query = params.toString();
-  const body = await getJson(API + '/datasets' + (query ? '?' + query : ''));
+  const body = await getJson<DatasetRow[]>(API + '/datasets' + (query ? '?' + query : ''));
   return {
     rows: Array.isArray(body?.data) ? body.data : [],
     cursor: body?.meta?.next_cursor ?? null,

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import Field, { fieldValue } from '@/components/Field';
+import Field from '@/components/Field';
+import { fieldValue } from '@/lib/fieldValue';
 import CopyLink from '@/components/CopyLink';
 import ResearchSection from '@/components/ResearchSection';
 import {

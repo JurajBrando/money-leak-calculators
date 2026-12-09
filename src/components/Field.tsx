@@ -1,5 +1,4 @@
 import type { FieldDef } from '@/lib/calculators';
-import { clamp } from '@/lib/calculators';
 
 interface FieldProps {
   field: FieldDef;
@@ -71,11 +70,3 @@ export default function Field({ field, value, onChange }: FieldProps) {
   );
 }
 
-export function fieldValue(
-  field: FieldDef,
-  raw: string,
-): number {
-  const n = parseFloat(raw);
-  if (Number.isNaN(n)) return 0;
-  return clamp(n, field.min, field.max);
-}
