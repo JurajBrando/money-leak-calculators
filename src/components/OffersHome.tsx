@@ -1,8 +1,13 @@
+import type { ReactNode } from 'react';
 import { PROBLEMS, offerName } from '@/lib/offers';
 
-const nf = new Intl.NumberFormat('en-US');
-
-export default function OffersHome({ onOpen }: { onOpen: (id: string) => void }) {
+export default function OffersHome({
+  onOpen,
+  chips,
+}: {
+  onOpen: (id: string) => void;
+  chips?: ReactNode;
+}) {
   const hasLoneLast = PROBLEMS.length % 2 === 1;
   return (
     <div className="flex flex-col gap-8">
@@ -14,6 +19,8 @@ export default function OffersHome({ onOpen }: { onOpen: (id: string) => void })
           Find the right solution for your business. Calculate what you could save before spending anything.
         </p>
       </section>
+
+      {chips}
 
       <section aria-labelledby="problems-heading">
         <h2 id="problems-heading" className="m-0 text-[1.15rem] font-semibold text-slate-900">
@@ -51,9 +58,6 @@ export default function OffersHome({ onOpen }: { onOpen: (id: string) => void })
                         {offerName(offer)}
                       </span>
                       <span className="block text-[0.78rem] leading-snug text-slate-600">{offer.what}</span>
-                      <span className="mt-0.5 block font-mono text-[0.72rem] tabular-nums text-slate-500">
-                        {nf.format(offer.leads)} leads fit
-                      </span>
                     </button>
                   ))}
                 </div>
