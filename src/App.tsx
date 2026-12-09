@@ -9,15 +9,19 @@ import ExtractTool from '@/components/ExtractTool';
 import HiringPulse from '@/components/HiringPulse';
 import LeadCleanTool from '@/components/LeadCleanTool';
 import NewCompanies from '@/components/NewCompanies';
+import OffersHome from '@/components/OffersHome';
 import ResourceView from '@/components/ResourceView';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { RESOURCES, getResource } from '@/lib/resources';
+import { OFFERS, PROBLEMS } from '@/lib/offers';
 import { TOOLS, getTool } from '@/lib/tools';
 
+const START_TAB = 'Start here';
 const TOOLS_TAB = 'Free Tools';
 const RESOURCES_TAB = 'Free Resources';
 
 interface Route {
+  home: boolean;
   calc: string | null;
   tool: string | null;
   resource: string | null;
@@ -25,9 +29,10 @@ interface Route {
 
 function routeFromHash(): Route {
   const h = window.location.hash.replace('#', '');
-  if (getTool(h)) return { calc: null, tool: h, resource: null };
-  if (getResource(h)) return { calc: null, tool: null, resource: h };
-  return { calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
+  if (!h || h === 'start') return { home: true, calc: null, tool: null, resource: null };
+  if (getTool(h)) return { home: false, calc: null, tool: h, resource: null };
+  if (getResource(h)) return { home: false, calc: null, tool: null, resource: h };
+  return { home: false, calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
 }
 
 export default function App() {
@@ -58,6 +63,7 @@ export default function App() {
 
   const tabs = useMemo(
     () => [
+      { label: START_TAB, count: PROBLEMS.length },
       ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
       { label: TOOLS_TAB, count: TOOLS.length },
       { label: RESOURCES_TAB, count: RESOURCES.length },
@@ -68,11 +74,12 @@ export default function App() {
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
 
   const chips = useMemo(() => {
+    if (route.home) return [];
     if (tool) return TOOLS.map((t) => ({ id: t.id, name: t.name, blurb: t.blurb, active: t.id === tool.id }));
     if (resource)
       return RESOURCES.map((r) => ({ id: r.id, name: r.name, blurb: r.blurb, active: r.id === resource.id }));
     return category.calcs.map((c) => ({ id: c.id, name: c.name, blurb: c.blurb, active: c.id === calc.id }));
-  }, [tool, resource, category, calc]);
+  }, [route.home, tool, resource, category, calc]);
 
   const select = (id: string) => {
     window.location.hash = id;
@@ -80,6 +87,10 @@ export default function App() {
   };
 
   const selectTab = (label: string) => {
+    if (label === START_TAB) {
+      select('start');
+      return;
+    }
     if (label === TOOLS_TAB) {
       select(TOOLS[0].id);
       return;
@@ -92,7 +103,7 @@ export default function App() {
     if (target) select(target.calcs[0].id);
   };
 
-  const activeTab = tool ? TOOLS_TAB : resource ? RESOURCES_TAB : category.label;
+  const activeTab = route.home ? START_TAB : tool ? TOOLS_TAB : resource ? RESOURCES_TAB : category.label;
 
   const onTypeKey = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -118,8 +129,8 @@ export default function App() {
             Money Leak Calculators
           </h1>
           <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
-            {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot; {RESOURCES.length} datasets to
-            download
+            {OFFERS.length} offers &middot; {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot;{' '}
+            {RESOURCES.length} datasets to download
           </p>
         </div>
 
@@ -168,31 +179,35 @@ export default function App() {
       </header>
 
       <main className="flex flex-col gap-6 pt-6">
-        <nav
-          aria-label={tool ? 'Free tools' : resource ? 'Free resources to download' : `${category.label} calculators`}
-          className="flex flex-wrap gap-2"
-        >
-          {chips.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => select(chip.id)}
-              aria-current={chip.active ? 'page' : undefined}
-              title={chip.blurb}
-              className={[
-                'rounded-md border px-3.5 py-2 text-[0.95rem] font-medium transition-colors',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
-                chip.active
-                  ? 'border-teal-800 bg-teal-800 text-white'
-                  : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
-              ].join(' ')}
-            >
-              {chip.name}
-            </button>
-          ))}
-        </nav>
+        {chips.length ? (
+          <nav
+            aria-label={tool ? 'Free tools' : resource ? 'Free resources to download' : `${category.label} calculators`}
+            className="flex flex-wrap gap-2"
+          >
+            {chips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => select(chip.id)}
+                aria-current={chip.active ? 'page' : undefined}
+                title={chip.blurb}
+                className={[
+                  'rounded-md border px-3.5 py-2 text-[0.95rem] font-medium transition-colors',
+                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
+                  chip.active
+                    ? 'border-teal-800 bg-teal-800 text-white'
+                    : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
+                ].join(' ')}
+              >
+                {chip.name}
+              </button>
+            ))}
+          </nav>
+        ) : null}
 
-        {resource ? (
+        {route.home ? (
+          <OffersHome onOpen={select} />
+        ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (
           tool.kind === 'business-intelligence' ? (
