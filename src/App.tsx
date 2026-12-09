@@ -140,8 +140,8 @@ export default function App() {
       ];
     return viewCategory.calcs.map((c) => ({
       id: c.id,
-      label: c.title,
-      hint: `${c.name} ? ${c.blurb}`,
+      label: c.name,
+      hint: c.blurb,
       active: c.id === calc.id && !route.home,
     }));
   }, [tool, resource, viewCategory, calc, route.home]);
