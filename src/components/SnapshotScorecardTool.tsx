@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, FileField, inputClass } from './LeadMagnetTool';
 import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
@@ -80,7 +81,10 @@ export default function SnapshotScorecardTool({ seo }: { seo: boolean }) {
       {error && <p role="alert" className="text-red-800">{error}</p>}
       {result && <section className="mt-4 rounded-lg border border-slate-200 bg-white p-5">
         <p role="status" className="mb-3 font-semibold">{result.summary}</p>
-        <button className={buttonClass} onClick={() => downloadToolCsv(result.name, result.header, result.rows)}>Download CSV</button>
+        <div className="ea-report-actions">
+          <button className={buttonClass} onClick={() => downloadToolCsv(result.name, result.header, result.rows)}>Download CSV</button>
+          <PrintReport title={seo ? 'SEO Keyword Scorecard' : 'Price & Stock Report'} header={result.header} rows={result.rows} summary={result.summary} />
+        </div>
         {result.rows.length > 30 && <p className="mt-2 text-sm text-slate-600">Showing 30 rows. The CSV includes all results.</p>}
         {result.rows.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
           <thead><tr>{result.header.map((name) => <th scope="col" className="border-b p-2" key={name}>{name.replace(/_/g, ' ')}</th>)}</tr></thead>

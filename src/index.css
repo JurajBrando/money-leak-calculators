@@ -100,11 +100,11 @@ input[type='number'] {
 }
 
 @media print {
-  body:has(.tool-print-report) {
+  body:has(.tool-print-report):not(:has(.ea-report-preview[open])) {
     background: white;
   }
 
-  body:has(.tool-print-report) *:not(:has(.tool-print-report)):not(.tool-print-report):not(.tool-print-report *) {
+  body:has(.tool-print-report):not(:has(.ea-report-preview[open])) *:not(:has(.tool-print-report)):not(.tool-print-report):not(.tool-print-report *) {
     display: none !important;
   }
 

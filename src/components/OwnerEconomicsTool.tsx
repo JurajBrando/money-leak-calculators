@@ -1,9 +1,8 @@
 import ReportCsv from '@/components/ReportCsv';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
-import { flushSync } from 'react-dom';
 import { FileField, buttonClass, inputClass } from './LeadMagnetTool';
-import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
+import { readToolCsv } from '@/lib/toolCsv';
 import type { Csv } from '@/lib/datasets';
 import { detectProductColumns, discountScenario, productFields, productMargins, type ProductColumns } from '@/lib/ownerEconomics';
 import type { ToolDef } from '@/lib/tools';
@@ -34,24 +33,19 @@ function OwnerReport({ title, message, context, header, rows, children, name }: 
   children: React.ReactNode;
   name: string;
 }) {
-  const [printing, setPrinting] = useState(false);
   return (
-    <section className="tool-print-report mt-5 rounded-lg border border-slate-200 bg-white p-5">
+    <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">
       <h3 className="text-xl font-bold">{title}</h3>
       <p className="mt-1 break-words text-sm text-slate-600">{context}</p>
       <p role="status" className="my-3 font-semibold">{message}</p>
       <div className="mb-4 flex flex-wrap gap-2 print:hidden">
-        <button className={buttonClass} onClick={() => downloadToolCsv(name, header, rows)}>Download report CSV</button>
-        <button className={buttonClass} onClick={() => {
-          flushSync(() => setPrinting(true));
-          try { window.print(); } finally { setPrinting(false); }
-        }}>Print / Save PDF</button>
+        <ReportCsv name={name.replace(/\.csv$/, '')} title={title} header={header} rows={rows} summary={message} context={context} />
       </div>
-      {rows.length > 25 && !printing && <p className="text-sm text-slate-600">Showing 25 rows. The CSV and PDF include all results.</p>}
+      {rows.length > 25 && <p className="text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead><tr>{header.map((name) => <th className="border-b p-2" scope="col" key={name}>{name}</th>)}</tr></thead>
-          <tbody>{(printing ? rows : rows.slice(0, 25)).map((row, i) => <tr key={i}>
+          <tbody>{rows.slice(0, 25).map((row, i) => <tr key={i}>
             {row.map((cell, j) => <td className="break-all border-b p-2" key={j}>{cell}</td>)}
           </tr>)}</tbody>
         </table>

@@ -1,16 +1,27 @@
 import { Download } from 'lucide-react';
+import PrintReport from '@/components/PrintReport';
 import { downloadToolCsv } from '@/lib/toolCsv';
 import { secondaryAction } from '@/lib/toolUi';
 
-export default function ReportCsv({ name, rows, header = ['metric', 'value'], label = 'Download report CSV' }: {
+export default function ReportCsv({
+  name, title, rows, header = ['metric', 'value'], label = 'Download report CSV', summary, context, note,
+}: {
   name: string;
+  title?: string;
   rows: string[][];
   header?: string[];
   label?: string;
+  summary?: string;
+  context?: string;
+  note?: string;
 }) {
+  const reportTitle = title ?? name.replace(/-/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
   return (
-    <button className={secondaryAction} type="button" onClick={() => downloadToolCsv(name + '.csv', header, rows)}>
-      <Download size={16} aria-hidden="true" /> {label}
-    </button>
+    <div className="ea-report-actions print:hidden">
+      <button className={secondaryAction} type="button" onClick={() => downloadToolCsv(name + '.csv', header, rows)}>
+        <Download size={16} aria-hidden="true" /> {label}
+      </button>
+      <PrintReport title={reportTitle} rows={rows} header={header} summary={summary} context={context} note={note} />
+    </div>
   );
 }

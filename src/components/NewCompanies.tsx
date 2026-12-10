@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadCsv } from '@/lib/docread';
 import { NEWCOS, fetchText, parseNewCompanies, type NewCompany } from '@/lib/datasets';
@@ -173,6 +174,7 @@ export default function NewCompanies({ tool }: { tool: ToolDef }) {
             </label>
 
             {filtered.length ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -180,6 +182,10 @@ export default function NewCompanies({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={['Company', 'Country', 'City', 'Industry', 'Registered on']}
+                rows={shown.map((row) => [row.name, row.country, row.city, row.industry, row.registered])}
+                summary={filtered.length.toLocaleString() + ' matches'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+              </div>
             ) : null}
           </div>
 

@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useMemo, useState } from 'react';
 import { exportCsv } from '@/lib/fullCsv';
 import { formatCount } from '@/lib/format';
@@ -312,6 +313,8 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
               Download all matches as CSV
             </button>
           )}
+            {rows.length > 0 && <PrintReport title="Map lead search report" header={['Business', 'Category', 'Location', 'Phone', 'Website']}
+              rows={rows.map((row) => [row.name, row.taxonomy || row.category, place(row), row.phone, row.website])} note="This report contains the loaded preview. Download the CSV for all matches." />}
           {exportStatus && <p role="status">{exportStatus}</p>}
           {scan && rows.length ? (
             <div className="mt-5">

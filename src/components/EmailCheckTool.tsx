@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useMemo, useState } from 'react';
 import { checkAddress, finishCheck, isRoleAddress, mxLookup, type AddressCheck, type MxAnswer } from '@/lib/emailcheck';
 import { downloadCsv } from '@/lib/docread';
@@ -170,6 +171,7 @@ export default function EmailCheckTool({ tool }: { tool: ToolDef }) {
               {busy ? 'Checking...' : 'Check the list'}
             </button>
             {rows ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -177,6 +179,9 @@ export default function EmailCheckTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={['Email', 'Domain', 'Status', 'Detail', 'Mail server']}
+                rows={rows.map((row) => [row.email, row.domain, row.status, row.detail, row.mx[0] ?? ''])} />
+              </div>
             ) : null}
             {progress ? (
               <span className="font-mono text-[0.78rem] text-slate-500">

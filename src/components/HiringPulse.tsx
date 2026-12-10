@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadCsv } from '@/lib/docread';
 import {
@@ -192,6 +193,7 @@ export default function HiringPulse({ tool }: { tool: ToolDef }) {
               open roles
             </label>
             {filtered.length ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -199,6 +201,10 @@ export default function HiringPulse({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={['Week', 'Company', 'Open jobs', 'New jobs', 'Departments']}
+                rows={shown.map((row) => [row.week, row.company, String(row.open ?? ''), String(row.added ?? ''), row.departments.join('; ')])}
+                summary={filtered.length.toLocaleString() + ' matches'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+              </div>
             ) : null}
           </div>
 

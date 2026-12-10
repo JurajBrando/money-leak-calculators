@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadCsv } from '@/lib/docread';
 import { CONTRACTS, fetchText, money, parseContracts, type Contract } from '@/lib/datasets';
@@ -213,6 +214,7 @@ export default function ContractWins({ tool }: { tool: ToolDef }) {
               million
             </label>
             {filtered.length ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -220,6 +222,10 @@ export default function ContractWins({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={['Date', 'Contractor', 'Sector', 'Client', 'Value (USD)']}
+                rows={shown.map((row) => [row.date, row.contractor, row.sector, row.client, String(row.value ?? '')])}
+                summary={filtered.length.toLocaleString() + ' matching contracts'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+              </div>
             ) : null}
           </div>
 

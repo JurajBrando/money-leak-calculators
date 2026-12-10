@@ -128,7 +128,7 @@ export default function JobPriorityTool() {
           <div className="overflow-x-auto"><JobTable jobs={ranked} resource={resource} /></div>
           <p className="text-sm text-slate-600">Review low or negative contributions before quoting. Check deadlines and whether the jobs fit your available hours before committing.</p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className={buttonClass} onClick={() => print('filled')}>Print ranked worksheet</button>
+            <button type="button" className={buttonClass} onClick={() => print('filled')}>Print / Save as PDF</button>
             <button type="button" className={secondaryAction} onClick={() => downloadToolCsv('job-priority.csv',
               [...headers.slice(0, 3), resource, ...headers.slice(4)],
               ranked.map(({ job, contribution, rate }) => [job.name, job.revenue, job.costs, job.hours, contribution.toFixed(2), rate.toFixed(2)]))}>Download ranking CSV</button>

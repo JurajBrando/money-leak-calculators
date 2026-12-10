@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useMemo, useState } from 'react';
 import { exportCsv } from '@/lib/fullCsv';
 import { formatCount } from '@/lib/format';
@@ -351,6 +352,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                     Download all matches as CSV
                   </button>
                 ) : null}
+            {shown.length > 0 && <PrintReport title="Technology search report" header={['Domain', 'Business', 'Location', 'Technologies']}
+              rows={shown.map((row) => [row.host, row.name, place(row), row.technologies])} note="This report contains the loaded preview. Download the CSV for all matches." />}
                 {hasMore ? (
                   <button
                     type="button"

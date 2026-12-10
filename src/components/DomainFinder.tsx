@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useState } from 'react';
 import { exportCsv } from '@/lib/fullCsv';
 import { SITE, searchDomains, type DomainRow } from '@/lib/dnsniffer';
@@ -148,6 +149,8 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
                 Download all matches as CSV
               </button>
             ) : null}
+            {rows.length > 0 && <PrintReport title="Domain search report" header={['Domain', 'TLD', 'Certificate issuer', 'First seen']}
+              rows={rows.map((row) => [row.name, row.tld, issuer(row), shortDate(firstSeen(row))])} note="This report contains the loaded preview. Download the CSV for all matches." />}
             {rows.length ? (
               <a
                 href={SITE + '/?q=' + encodeURIComponent(searched)}

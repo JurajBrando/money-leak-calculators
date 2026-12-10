@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useState } from 'react';
 import { processBusinessData, needsSecond, needsKey, csv } from '@/lib/businessData';
 import type { Mode } from '@/lib/businessData';
@@ -36,6 +37,6 @@ export default function BusinessDataTool({tool}: {tool: ToolDef}) {
     <p className="text-xs text-slate-500">Key matching ignores case and surrounding spaces. Deduplication keeps the first matching row and retains blank keys. Left join uses the first match in the second file. Comparison requires unique nonblank keys.</p>
     <button className="rounded bg-teal-800 px-4 py-2 text-white" onClick={run}>Process CSV</button>
     {error&&<p role="alert" className="text-red-700">{error}</p>}
-    {output.length>0&&<><p role="status">{output.length-1} output rows</p><button className="rounded border border-teal-800 px-4 py-2 text-teal-900" onClick={download}>Download CSV</button><div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{output[0].map((h,i)=><th className="p-2" key={i}>{h}</th>)}</tr></thead><tbody>{output.slice(1,21).map((r,i)=><tr key={i}>{r.map((v,j)=><td className="border-t p-2" key={j}>{v}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview: first 20 rows. All output rows are included in the download. Files stay in this browser.</p></>}
+    {output.length>0&&<><p role="status">{output.length-1} output rows</p><button className="rounded border border-teal-800 px-4 py-2 text-teal-900" onClick={download}>Download CSV</button><PrintReport title={tool.title} header={output[0]} rows={output.slice(1)} summary={String(output.length-1)+' output rows'} /><div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{output[0].map((h,i)=><th className="p-2" key={i}>{h}</th>)}</tr></thead><tbody>{output.slice(1,21).map((r,i)=><tr key={i}>{r.map((v,j)=><td className="border-t p-2" key={j}>{v}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview: first 20 rows. All output rows are included in the download. Files stay in this browser.</p></>}
   </section>;
 }

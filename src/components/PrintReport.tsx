@@ -1,0 +1,84 @@
+import { useId, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import { Printer, X } from 'lucide-react';
+import { primaryAction, secondaryAction } from '@/lib/toolUi';
+
+interface PrintReportProps {
+  title: string;
+  header?: string[];
+  rows: string[][];
+  summary?: string;
+  context?: string;
+  note?: string;
+  label?: string;
+}
+
+const printLimit = 100;
+const displayHeader = (label: string) => label.replace(/_/g, ' ');
+
+export default function PrintReport({
+  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF',
+}: PrintReportProps) {
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const shown = rows.slice(0, printLimit);
+  const wide = header.length > 6;
+
+  const start = () => {
+    flushSync(() => setOpen(true));
+    dialog.current?.showModal();
+  };
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+
+  return (
+    <>
+      <button ref={trigger} className={secondaryAction + ' print:hidden'} type="button" onClick={start}>
+        <Printer size={16} aria-hidden="true" /> {label}
+      </button>
+      {open && createPortal(
+        <dialog ref={dialog} onClose={close} className="ea-report-preview" aria-labelledby={titleId}>
+          <style media="print">{'@page { margin: 14mm; }'}</style>
+          <div className="ea-report-controls">
+            <button type="button" className={primaryAction} autoFocus onClick={() => window.print()}>
+              <Printer size={16} aria-hidden="true" /> Print / Save as PDF
+            </button>
+            <button type="button" className={secondaryAction} onClick={() => dialog.current?.close()}>
+              <X size={16} aria-hidden="true" /> Close preview
+            </button>
+          </div>
+          <article className="ea-report-document">
+            <header>
+              <p className="ea-report-brand">Efficient Ads</p>
+              <h1 id={titleId}>{title}</h1>
+              {summary && <p className="ea-report-summary">{summary}</p>}
+              {context && <p>{context}</p>}
+            </header>
+            {shown.length === 0 && <p>No results to display.</p>}
+            {shown.length > 0 && (wide ? (
+              <ol className="ea-report-records">
+                {shown.map((row, i) => <li key={i}>
+                  <dl>{header.map((name, j) => row[j] ? (
+                    <div key={j}><dt>{displayHeader(name)}</dt><dd>{row[j]}</dd></div>
+                  ) : null)}</dl>
+                </li>)}
+              </ol>
+            ) : (
+              <table>
+                <thead><tr>{header.map((name, i) => <th scope="col" key={i}>{displayHeader(name)}</th>)}</tr></thead>
+                <tbody>{shown.map((row, i) => <tr key={i}>{header.map((_, j) => <td key={j}>{row[j]}</td>)}</tr>)}</tbody>
+              </table>
+            ))}
+            {rows.length > printLimit && <p className="ea-report-note">Showing the first {printLimit} of {rows.length.toLocaleString()} rows. Use the CSV for the remaining rows.</p>}
+            {note && <p className="ea-report-note">{note}</p>}
+          </article>
+        </dialog>,
+        document.body,
+      )}
+    </>
+  );
+}

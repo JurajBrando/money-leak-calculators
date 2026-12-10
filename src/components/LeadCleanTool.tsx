@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useMemo, useState } from 'react';
 import { cleanList, type CleanResult } from '@/lib/leadclean';
 import { downloadCsv } from '@/lib/docread';
@@ -84,6 +85,7 @@ export default function LeadCleanTool({ tool }: { tool: ToolDef }) {
               Clean the list
             </button>
             {result ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -91,6 +93,9 @@ export default function LeadCleanTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={['Email', 'Domain', 'Verdict']}
+                rows={result.rows.map((row) => [row.email, row.domain, row.verdict])} />
+              </div>
             ) : null}
           </div>
 

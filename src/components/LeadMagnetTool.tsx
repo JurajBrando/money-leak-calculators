@@ -1,6 +1,6 @@
+import PrintReport from '@/components/PrintReport';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { flushSync } from 'react-dom';
 import CampaignQrBuilder from './CampaignQrBuilder';
 import type { Csv } from '@/lib/datasets';
 import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
@@ -89,7 +89,6 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
   const [second, setSecond] = useState<File>();
   const [domainsFile, setDomainsFile] = useState<File>();
   const [naming, setNaming] = useState<CampaignNaming>({ style: 'preserve', source: '', medium: '', campaign: '' });
-  const [printing, setPrinting] = useState(false);
   const [result, setResult] = useState<Result>();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -181,11 +180,6 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
     setError('');
   };
 
-  const printReport = () => {
-    flushSync(() => setPrinting(true));
-    try { window.print(); } finally { setPrinting(false); }
-  };
-
   return (
     <article className="mt-6">
       <header className="mb-5">
@@ -263,7 +257,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
       {status && <p role="status" className="mt-3 text-slate-600">{status}</p>}
       {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
       {result && (
-        <section className="tool-print-report mt-5 rounded-lg border border-slate-200 bg-white p-5">
+        <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">
           <h3 className="mb-1 text-lg font-bold">{brand ? 'Brand protection report' : tool.name}</h3>
           {result.context && <p className="mb-2 break-words text-sm text-slate-600">{result.context}</p>}
           <div className="flex flex-wrap items-center gap-3">
@@ -274,14 +268,16 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
             }}>
               {audit ? 'Download corrected URLs CSV' : 'Download full CSV'}
             </button>
-            <button type="button" className={buttonClass + ' print:hidden'} onClick={printReport}>Print / Save PDF</button>
+            <PrintReport title={brand ? 'Brand Protection Report' : tool.name} header={result.header} rows={result.rows}
+              summary={result.message} context={result.context}
+              note={brand ? 'Confirm ownership and review the original warning sources before escalating. Save the CSV as your next scan baseline.' : undefined} />
           </div>
           {result.rows.length > 0 && (
             <div className="mt-4 overflow-x-auto">
-              {result.rows.length > 25 && !printing && <p className="mb-2 text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
+              {result.rows.length > 25 && <p className="mb-2 text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
               <table className="w-full text-left text-sm">
                 <thead><tr>{result.header.map((name, index) => <th key={index} scope="col" className="border-b p-2">{name.replace(/_/g, ' ')}</th>)}</tr></thead>
-                <tbody>{(printing ? result.rows : result.rows.slice(0, 25)).map((row, index) => (
+                <tbody>{result.rows.slice(0, 25).map((row, index) => (
                   <tr key={index}>{result.header.map((_, column) => <td key={column} className="max-w-sm break-all border-b p-2">{row[column]}</td>)}</tr>
                 ))}</tbody>
               </table>

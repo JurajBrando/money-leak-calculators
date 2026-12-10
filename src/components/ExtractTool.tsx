@@ -1,3 +1,4 @@
+import PrintReport from '@/components/PrintReport';
 import { useEffect, useRef, useState } from 'react';
 import { downloadCsv, readPage, resetReader, textToTable, type Table } from '@/lib/docread';
 import type { ToolDef } from '@/lib/tools';
@@ -253,6 +254,7 @@ export default function ExtractTool({ tool }: { tool: ToolDef }) {
               </button>
             ) : null}
             {table ? (
+              <div className="ea-report-actions">
               <button
                 type="button"
                 onClick={download}
@@ -260,6 +262,8 @@ export default function ExtractTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
+              <PrintReport title={tool.title} header={table.columns} rows={table.rows} note={note} />
+              </div>
             ) : null}
           </div>
 

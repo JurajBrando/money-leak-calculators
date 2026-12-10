@@ -105,7 +105,8 @@ export default function CalcView({ calc, shareUrl }: CalcViewProps) {
             </section>
 
             <div className="ea-share flex flex-wrap items-center gap-2">
-              <ReportCsv name={calc.id + '-estimate'} header={['section', 'metric', 'value']} rows={[
+              <ReportCsv name={calc.id + '-estimate'} title={calc.name + ' estimate'}
+                summary={result.label + ' · ' + money(result.month) + ' ' + periodLabel(period)} header={['section', 'metric', 'value']} rows={[
                 ['report', 'calculator', calc.name],
                 ...calc.fields.map((field) => ['input', field.label, String(values[field.id])]),
                 ['result', result.label, String(result.month)],
