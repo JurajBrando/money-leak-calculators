@@ -62,5 +62,23 @@ export function productMargins(csv: Csv, columns: ProductColumns, costs: {
       contribution > 0 ? 'Positive contribution before ads' : 'No room for paid acquisition'];
   });
   rows.sort((a, b) => Number(b[4] || -1) - Number(a[4] || -1));
-  return { rows, positive, invalid, unnamed };
+  const scenarios = [...products].filter(([, group]) => !group.invalid).map(([name, group]) => ({
+    name, units: group.units, price: group.sales / group.units, contribution: group.margin / group.units,
+  }));
+  return { rows, positive, invalid, unnamed, scenarios };
+}
+
+export function discountScenario(price: number, contribution: number, feeRate: number, discount: number, units: number) {
+  const salePrice = price * (1 - discount / 100);
+  const saleContribution = contribution - (price - salePrice) * (1 - feeRate / 100);
+  const baseContribution = contribution * units;
+  if (contribution <= 0.000000001 || saleContribution <= 0.000000001) {
+    return { salePrice, saleContribution, baseContribution, saleUnits: null, lift: null };
+  }
+  const exactUnits = baseContribution / saleContribution;
+  const nearest = Math.round(exactUnits);
+  const saleUnits = Number.isSafeInteger(nearest)
+    ? Math.abs(exactUnits - nearest) <= Number.EPSILON * Math.max(1, exactUnits) * 4 ? nearest : Math.ceil(exactUnits)
+    : null;
+  return { salePrice, saleContribution, baseContribution, saleUnits, lift: (contribution / saleContribution - 1) * 100 };
 }

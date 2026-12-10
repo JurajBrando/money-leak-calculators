@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { FileField, buttonClass, inputClass } from './LeadMagnetTool';
 import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
 import type { Csv } from '@/lib/datasets';
-import { detectProductColumns, productFields, productMargins, type ProductColumns } from '@/lib/ownerEconomics';
+import { detectProductColumns, discountScenario, productFields, productMargins, type ProductColumns } from '@/lib/ownerEconomics';
 import type { ToolDef } from '@/lib/tools';
 
 function NumberField({ label, value, set, max, step = '0.01', required = true }: {
@@ -136,7 +136,78 @@ function ProductTool() {
         <h4 className="font-semibold">Next steps</h4>
         <p>Correct missing inputs, compare current acquisition costs to the ceiling, and set a lower target to leave room for profit.</p>
       </OwnerReport>}
+      <DiscountCalculator key={result ? 'with-products' : 'manual'} products={result?.scenarios ?? []} importedFeeRate={+feeRate} />
     </>
+  );
+}
+
+function DiscountCalculator({ products, importedFeeRate }: {
+  products: ReturnType<typeof productMargins>['scenarios'];
+  importedFeeRate: number;
+}) {
+  const [productName, setProductName] = useState('');
+  const [price, setPrice] = useState('');
+  const [cost, setCost] = useState('');
+  const [fees, setFees] = useState('0');
+  const [discount, setDiscount] = useState('');
+  const [units, setUnits] = useState('');
+  const [result, setResult] = useState<ReturnType<typeof discountScenario>>();
+  const product = products.find(({ name }) => name === productName);
+  const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  const decimal = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const fee = product ? importedFeeRate : +fees;
+    const basePrice = product?.price ?? +price;
+    const contribution = product?.contribution ?? basePrice * (1 - fee / 100) - +cost;
+    setResult(discountScenario(basePrice, contribution, fee, +discount, +units));
+  };
+
+  return (
+    <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="discount-calculator">
+      <h3 id="discount-calculator" className="text-xl font-bold">How many more units do you need to sell after a discount?</h3>
+      <p className="mt-2 text-sm text-slate-600">Estimate the sales volume needed to keep the same total contribution. Fixed overhead stays the same in this scenario.</p>
+      <form className="mt-4 grid max-w-3xl gap-3" onSubmit={submit} onChange={() => setResult(undefined)}>
+        {products.length > 0 && (
+          <label className="grid gap-1">
+            Product for this scenario
+            <select className={inputClass} value={productName} onChange={(event) => {
+              const selected = products.find(({ name }) => name === event.target.value);
+              setProductName(event.target.value);
+              setUnits(selected && Number.isSafeInteger(selected.units) ? String(selected.units) : '');
+            }}>
+              <option value="">Enter prices and costs manually</option>
+              {products.map(({ name }) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {product && <p className="text-sm text-slate-600">Using {decimal.format(product.price)} net selling price and {decimal.format(product.contribution)} contribution per unit from the report. The discount applies uniformly to the same sales mix.</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {!product && <>
+            <NumberField label="Current net selling price per unit" value={price} set={setPrice} />
+            <NumberField label="Variable costs per unit, excluding percentage fees" value={cost} set={setCost} />
+            <NumberField label="Percentage fee on sales (%)" value={fees} set={setFees} max={100} />
+          </>}
+          <NumberField label="Planned discount (%)" value={discount} set={setDiscount} max={100} />
+          <label className="grid gap-1">Current units sold
+            <input className={inputClass} type="number" min="1" step="1" max={Number.MAX_SAFE_INTEGER} required value={units}
+              onChange={(event) => setUnits(event.target.value)} />
+          </label>
+        </div>
+        <div><button className={buttonClass}>Calculate discount impact</button></div>
+      </form>
+      {result && <div className="mt-4 rounded-md bg-teal-50 p-4 text-slate-900">
+        <p role="status" className="font-semibold">{result.saleUnits !== null
+          ? 'Sell at least ' + number.format(result.saleUnits) + ' units total (' + number.format(result.saleUnits - +units) + ' more units).'
+          : result.lift !== null
+            ? 'The required sales volume is too large to display precisely.'
+            : result.baseContribution <= 0.000000001
+              ? 'Current sales do not generate positive contribution. Review pricing and costs before discounting.'
+              : 'No sales volume can preserve your current contribution at this discount.'}</p>
+        <p className="mt-1 text-sm">Discounted price {decimal.format(result.salePrice)} · Contribution per discounted unit {decimal.format(result.saleContribution)} · Current total contribution {decimal.format(result.baseContribution)}</p>
+        {result.lift !== null && <p className="mt-1 text-sm">Required volume lift before rounding to whole units is {number.format(result.lift)}%.</p>}
+      </div>}
+    </section>
   );
 }
 
