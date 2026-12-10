@@ -47,6 +47,17 @@ export interface TechSearchResult {
   rows: TechRow[];
 }
 
+export interface SearchRetryInfo {
+  /** The attempt that just failed, counting from 1. */
+  attempt: number;
+  total: number;
+  waitMs: number;
+}
+
+export interface SearchOptions {
+  onRetry?: (info: SearchRetryInfo) => void;
+}
+
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 const number = (value: unknown): number | null =>
@@ -112,7 +123,17 @@ export function listsTechnology(row: TechRow, term: string): boolean {
   }
 }
 
-export async function searchTechnology(query: string, offset = 0): Promise<TechSearchResult> {
+const ATTEMPTS = 3;
+const ATTEMPT_TIMEOUT_MS = 45000;
+const MAX_WAIT_MS = 20000;
+const TRANSIENT = new Set([429, 502, 503, 504]);
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+
+const fetchPage = async (query: string, offset: number): Promise<Response> => {
   const params = new URLSearchParams({
     dataset: DATASET,
     config: 'default',
@@ -121,36 +142,74 @@ export async function searchTechnology(query: string, offset = 0): Promise<TechS
     offset: String(offset),
     length: String(PAGE_SIZE),
   });
-
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 60000);
+  const timer = window.setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
   try {
-    const response = await fetch(ENDPOINT + '?' + params.toString(), {
+    return await fetch(ENDPOINT + '?' + params.toString(), {
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
-    if (!response.ok) {
-      if (response.status === 422) {
-        throw new Error('The index could not read that search. Try a shorter technology name.');
-      }
-      throw new Error('The search index answered with ' + response.status + '. Try again in a moment.');
-    }
-    const body: unknown = await response.json();
-    const payload = body as { num_rows_total?: unknown; rows?: unknown };
-    const total = typeof payload.num_rows_total === 'number' ? payload.num_rows_total : 0;
-    const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
-    const rows = rawRows.map((entry) => {
-      const wrapper = entry as { row?: unknown };
-      const record = wrapper.row && typeof wrapper.row === 'object' ? (wrapper.row as Record<string, unknown>) : {};
-      return toRow(record);
-    });
-    return { total, rows };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new Error('The search index did not answer within a minute. Try again.');
-    }
-    throw error;
   } finally {
     window.clearTimeout(timer);
   }
+};
+
+const parsePage = async (response: Response): Promise<TechSearchResult> => {
+  const body: unknown = await response.json();
+  const payload = body as { num_rows_total?: unknown; rows?: unknown };
+  const total = typeof payload.num_rows_total === 'number' ? payload.num_rows_total : 0;
+  const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+  const rows = rawRows.map((entry) => {
+    const wrapper = entry as { row?: unknown };
+    const record = wrapper.row && typeof wrapper.row === 'object' ? (wrapper.row as Record<string, unknown>) : {};
+    return toRow(record);
+  });
+  return { total, rows };
+};
+
+/**
+ * Hugging Face rebuilds the search index whenever the dataset changes and
+ * answers 503 with a Retry-After header while it loads. Retry a few times, and
+ * report each wait so the page can say what is happening.
+ */
+export async function searchTechnology(
+  query: string,
+  offset = 0,
+  options: SearchOptions = {},
+): Promise<TechSearchResult> {
+  let lastStatus = 0;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    let response: Response;
+    try {
+      response = await fetchPage(query, offset);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        throw new Error('The index did not answer within 45 seconds. Press Try again.');
+      }
+      throw new Error('The browser could not reach the search index. Check the connection and press Try again.');
+    }
+
+    if (response.ok) return parsePage(response);
+
+    lastStatus = response.status;
+    if (!TRANSIENT.has(response.status) || attempt === ATTEMPTS) break;
+
+    const header = Number(response.headers.get('retry-after'));
+    const waitMs = Math.min(Number.isFinite(header) && header > 0 ? header * 1000 : 6000, MAX_WAIT_MS);
+    options.onRetry?.({ attempt, total: ATTEMPTS, waitMs });
+    await sleep(waitMs);
+  }
+
+  if (lastStatus === 503) {
+    throw new Error(
+      'The public index is rebuilding right now. Hugging Face reloads it after the dataset changes, which usually takes a few minutes. Wait a moment and press Try again, or download the full table from the dataset page.',
+    );
+  }
+  if (lastStatus === 429) {
+    throw new Error('The public index is rate-limiting this browser. Wait a minute and press Try again.');
+  }
+  if (lastStatus === 422) {
+    throw new Error('The index could not read that search. Try a shorter technology name.');
+  }
+  throw new Error('The search index answered with ' + lastStatus + '. Press Try again in a moment.');
 }

@@ -33,6 +33,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
   const [error, setError] = useState('');
   const [onlyStack, setOnlyStack] = useState(true);
   const [exhausted, setExhausted] = useState(false);
+  const [status, setStatus] = useState('');
+  const [lastMode, setLastMode] = useState<'new' | 'more'>('new');
 
   const stackCount = useMemo(
     () => (searched ? rows.filter((row) => listsTechnology(row, searched)).length : 0),
@@ -47,11 +49,25 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
   const run = async (mode: 'new' | 'more', termOverride?: string) => {
     const term = (termOverride ?? (mode === 'new' ? query : searched)).trim();
     if (term.length < 2 || busy) return;
+    setLastMode(mode);
     setBusy(true);
     setError('');
+    setStatus('Searching the index...');
     const start = mode === 'new' ? 0 : offset;
     try {
-      const result = await searchTechnology(term, start);
+      const result = await searchTechnology(term, start, {
+        onRetry: ({ attempt, total, waitMs }) => {
+          setStatus(
+            'Index rebuilding \u2014 retry ' +
+              (attempt + 1) +
+              ' of ' +
+              total +
+              ' in ' +
+              Math.round(waitMs / 1000) +
+              's',
+          );
+        },
+      });
       setRows((previous) => {
         if (mode === 'new') return result.rows;
         const seen = new Set(previous.map((row) => row.id || row.host));
@@ -65,6 +81,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
       setError(err instanceof Error ? err.message : 'The search did not answer.');
     } finally {
       setBusy(false);
+      setStatus('');
     }
   };
 
@@ -168,9 +185,23 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
             ))}
           </div>
 
+          {busy && status ? (
+            <p role="status" className="mt-3 text-[0.85rem] text-slate-600">
+              {status}
+            </p>
+          ) : null}
+
           {error ? (
             <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5">
               <p className="m-0 text-[0.85rem] text-red-900">{error}</p>
+              <button
+                type="button"
+                onClick={() => void run(lastMode)}
+                disabled={busy}
+                className="mt-2 text-[0.82rem] font-semibold text-red-900 underline underline-offset-2 disabled:opacity-50"
+              >
+                Try again
+              </button>
             </div>
           ) : null}
 
@@ -369,6 +400,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
           <div className="border-t border-slate-200 pt-4 text-[0.82rem] leading-relaxed text-slate-500">
             <p className="m-0">
               Free, no key, no account. The search runs from this tab to Hugging Face&rsquo;s public dataset index.
+              Hugging Face rebuilds that index after the dataset changes; if a search fails, wait a minute and press
+              Try again.
             </p>
           </div>
         </aside>
