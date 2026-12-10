@@ -9,6 +9,7 @@ export interface DomainRow {
   name: string;
   tld: string;
   cert_issuer: { name?: string | null; organization?: string | null } | null;
+  first_seen?: string | null;
   cert_valid_from: string | null;
   cert_expires_at: string | null;
   cert_last_seen: string | null;
