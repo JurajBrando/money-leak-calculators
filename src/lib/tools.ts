@@ -5,6 +5,7 @@ export type ToolKind =
   | 'email-check'
   | 'domains'
   | 'tech-filter'
+  | 'overture-leads'
   | 'hiring'
   | 'new-companies'
   | 'contracts'
@@ -145,6 +146,22 @@ export const TOOLS: ToolDef[] = [
       'A CSV of the rows that list it in their stack',
     ],
     hint: 'The index searches every column, so a few rows can match on the company name. The stack switch keeps them out of the CSV.',
+  },
+  {
+    id: 'tool-overture-leads',
+    name: 'Overture lead list',
+    blurb: '90M places by country and business type',
+    kind: 'overture-leads',
+    title: 'Build a business lead list from Overture Maps',
+    intro:
+      'Overture publishes the whole world map every month as parquet files, free and with no key. Places is a finished B2B list: 90,295,748 places in the 2026-11-18.0 release across 258 countries and territories, each with a name, category, address, coordinates and confidence. 73.5 million of them carry a phone number (81%), 49.0 million carry a website (54%), 31.3 million carry an email (35%) and 62.8 million list social profiles. Overture\u2019s own docs still quote 88 million; the release index counts 90,295,748. No seats, no credits, no per-record pricing, and no cap on how many rows you keep.',
+    outputs: [
+      'Every matching business with its name, category and full address',
+      'Phone, website, email and social profile where Overture has them',
+      'Latitude, longitude and the confidence score on every row',
+      'A CSV of every row the scan found, ready for a spreadsheet or CRM',
+    ],
+    hint: 'Business types are matched against Overture\u2019s English taxonomy: restaurant, dentist, hotel, automotive_repair.',
   },
   {
     id: 'tool-hiring',

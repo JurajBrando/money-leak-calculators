@@ -19,6 +19,7 @@ export const TOOL_LABELS: Record<string, string> = {
   'tool-email-check': 'Check emails before you send',
   'tool-domains': 'Find 381M domains by keyword',
   'tool-tech-filter': 'Find sites by the tech they run',
+  'tool-overture-leads': 'Build a lead list from the map',
   'tool-hiring': 'See which tech firms are hiring',
   'tool-new-companies': 'Get the newest company filings',
   'tool-contract-wins': 'Search 22,576 awarded contracts',

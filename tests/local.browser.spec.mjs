@@ -31,3 +31,11 @@ test('mobile layout and navigation',async({page})=>{
 test('API failure is visible and retryable',async({page})=>{
  await page.route('https://api.gleif.org/**',r=>r.fulfill({status:429,contentType:'application/json',body:'{}',headers:{'access-control-allow-origin':'*'}}));await open(page,'gleif');await page.getByRole('button',{name:'Run tool'}).click();await expect(page.getByRole('alert')).toContainText('429');await expect(page.getByRole('button',{name:'Run tool'})).toBeEnabled();
 });
+test('Overture lead list renders its controls',async({page})=>{
+ await open(page,'overture-leads');
+ await expect(page.locator('main h2')).toHaveText('Build a business lead list from Overture Maps');
+ await expect(page.locator('select[aria-label="Country"]')).toHaveValue('SK');
+ await expect(page.getByRole('button',{name:'Dentist',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Build the list',exact:true})).toBeEnabled();
+ await expect(page.getByText('Only rows with a phone, a website or an email')).toBeVisible();
+});

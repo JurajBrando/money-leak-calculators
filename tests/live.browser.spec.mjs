@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const checks=[
  ['gleif','Microsoft','company'],
@@ -23,3 +24,19 @@ for(const [id,input,expected] of checks){
   if(id==='ownership') await expect(page.locator('main table')).not.toContainText(/Lookup failed|HTTP [45]\d\d/);
  });
 }
+test('live Overture lead list',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/#tool-overture-leads');
+ await page.locator('select[aria-label="Country"]').selectOption('MT');
+ await page.locator('input[aria-label="Business type"]').fill('restaurant');
+ await page.getByRole('button',{name:'Build the list',exact:true}).click();
+ await expect(page.getByRole('status')).toBeVisible({timeout:60000});
+ await expect(page.locator('main table')).toContainText('restaurant',{timeout:150000});
+ expect(await page.locator('main tbody tr').count()).toBeGreaterThan(0);
+ await expect(page.getByText(/businesses match/)).toBeVisible();
+ const pending=page.waitForEvent('download');
+ await page.getByRole('button',{name:/Download .* rows as CSV/}).click();
+ const file=await pending;
+ const csv=await readFile(await file.path(),'utf8');
+ expect(csv.split('\n')[0]).toContain('name,category,taxonomy');
+});
