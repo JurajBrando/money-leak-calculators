@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChartNoAxesColumnIncreasing, Search } from 'lucide-react';
 import CalcView from '@/components/CalcView';
 import BusinessDataTool from '@/components/BusinessDataTool';
 import BusinessIntelligence from '@/components/BusinessIntelligence';
@@ -23,7 +24,6 @@ import ResourceView from '@/components/ResourceView';
 import TechFilter from '@/components/TechFilter';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { RESOURCES, getResource } from '@/lib/resources';
-import { OFFERS } from '@/lib/offers';
 import { TOOLS, getTool } from '@/lib/tools';
 import { resourceLabel, toolLabel } from '@/lib/labels';
 
@@ -74,6 +74,39 @@ function Chip({
   );
 }
 
+function Catalogue({ group, onSelect }: {
+  group: { label: string; items: ChipDef[] };
+  onSelect: (id: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matching = group.items.filter((item) => words.every((word) => (item.label + ' ' + item.hint).toLowerCase().includes(word)));
+  const visible = words.length || showAll ? matching : matching.filter((item, index) => index < 8 || item.active);
+  return (
+    <nav aria-label={group.label} className="ea-catalogue">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2>{group.label}</h2>
+        <label className="ea-search">
+          <Search size={17} aria-hidden="true" />
+          <span className="sr-only">Search {group.label.toLowerCase()}</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={'Search ' + group.label.toLowerCase()} />
+        </label>
+      </div>
+      {words.length > 0 && <p className="ea-search-status" role="status">{matching.length} {matching.length === 1 ? 'match' : 'matches'}</p>}
+      {visible.length ? (
+        <div className="flex flex-wrap gap-2">
+          {visible.map((chip) => <Chip key={chip.id} chip={chip} onSelect={onSelect} />)}
+        </div>
+      ) : <p className="text-sm text-slate-600">No results. Try a different keyword.</p>}
+      {!words.length && group.items.length > 8 && (
+        <button type="button" className="mt-3 text-sm font-semibold text-teal-900 underline" aria-expanded={showAll}
+          onClick={() => setShowAll(!showAll)}>{showAll ? 'Show fewer' : 'Show all ' + group.items.length}</button>
+      )}
+    </nav>
+  );
+}
+
 interface Route {
   home: boolean;
   calc: string | null;
@@ -94,7 +127,10 @@ export default function App() {
   const typeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
+    const onHash = () => {
+      setRoute(routeFromHash());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -123,20 +159,12 @@ export default function App() {
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
 
-  const viewCategory = useMemo(
-    () =>
-      route.home
-        ? CATEGORIES.find((c) => c.label === RECOMMENDED_TAB) ?? CATEGORIES[0]
-        : category,
-    [route.home, category],
-  );
-
-  const chips = useMemo<ChipDef[]>(() => viewCategory.calcs.map((c) => ({
+  const chips = useMemo<ChipDef[]>(() => category.calcs.map((c) => ({
     id: c.id,
     label: c.name,
     hint: c.blurb,
     active: c.id === calc.id && !route.home,
-  })), [viewCategory, calc.id, route.home]);
+  })), [category, calc.id, route.home]);
 
   const freeGroup = useMemo(() => {
     if (tool) return {
@@ -204,7 +232,7 @@ export default function App() {
   };
 
   const chipNav = chips.length ? (
-    <nav aria-label={`${viewCategory.label} calculators`} className="grid gap-2 md:grid-cols-2">
+    <nav aria-label={`${category.label} calculators`} className="grid gap-2 md:grid-cols-2">
       {chips.map((chip) => (
         <Chip key={chip.id} chip={chip} onSelect={select} block />
       ))}
@@ -212,22 +240,17 @@ export default function App() {
   ) : null;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1040px] flex-col px-4 pb-14">
-      <header className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-stone-100/95 px-4 pt-6 backdrop-blur">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 className="m-0 text-[1.05rem] font-semibold tracking-tight text-slate-900">
-            Efficient Ads
-          </h1>
-          <p className="m-0 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-slate-500">
-            {OFFERS.length} offers &middot; {CALCS.length} calculators &middot; {TOOLS.length} free tools &middot;{' '}
-            {RESOURCES.length} datasets to download
-          </p>
-        </div>
-
+    <div className="ea-site flex min-h-screen flex-col">
+      <header className="ea-site-header">
+        <div className="ea-header-inner">
+        <a className="ea-brand" href="#start">
+          <span className="ea-brand-mark"><ChartNoAxesColumnIncreasing size={21} aria-hidden="true" /></span>
+          Efficient Ads
+        </a>
         <nav
           role="tablist"
-          aria-label="What you want to do"
-          className="mt-3 flex flex-wrap gap-1.5"
+          aria-label="Main navigation"
+          className="ea-topnav"
         >
           {tabs.map((tab, index) => {
             const isActive = tab.label === activeTab;
@@ -243,46 +266,23 @@ export default function App() {
                 tabIndex={isActive || (!activeTab && index === 0) ? 0 : -1}
                 onClick={() => selectTab(tab.label)}
                 onKeyDown={(event) => onTypeKey(event, index)}
-                className={[
-                  'flex flex-none items-center gap-2 whitespace-nowrap rounded-md border px-3 py-1.5 text-[0.88rem] font-medium transition-colors',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
-                  isActive
-                    ? 'border-teal-800 bg-teal-800 text-white'
-                    : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900',
-                ].join(' ')}
+                className="ea-tab"
               >
-                {tab.label}
-                {tab.count === undefined ? null : (
-                  <span
-                    className={[
-                      'rounded-full px-1.5 py-0.5 font-mono text-[0.68rem] tabular-nums',
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-200/80 text-slate-600',
-                    ].join(' ')}
-                  >
-                    {tab.count}
-                  </span>
-                )}
+                {tab.label === RECOMMENDED_TAB ? 'Directory' : tab.label}
               </button>
             );
           })}
         </nav>
+        </div>
       </header>
 
-      <main className="flex flex-col gap-6 pt-6">
-        {freeGroup && (
-          <nav aria-label={freeGroup.label} className="flex flex-wrap gap-2">
-            {freeGroup.items.map((chip) => (
-              <Chip key={chip.id} chip={chip} onSelect={select} />
-            ))}
-          </nav>
-        )}
+      <main className="ea-main flex flex-col gap-6">
+        {freeGroup && <Catalogue key={freeGroup.label} group={freeGroup} onSelect={select} />}
 
         {route.home || freeGroup ? null : chipNav}
 
         {route.home ? (
-          <OffersHome onOpen={select} chips={chipNav} />
+          <OffersHome onFreeTools={() => selectTab(FREE_TOOLS_TAB)} />
         ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (
@@ -334,12 +334,11 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-slate-200 pt-4">
-        <p className="m-0 max-w-[62ch] text-[0.85rem] leading-relaxed text-slate-500">
-          Results are estimates built from the numbers you enter. They show
-          where money may be leaking, not a guaranteed outcome. Buttons marked
-          with a referral link may earn a commission at no extra cost to you.
-        </p>
+      <footer className="ea-footer">
+        <div className="ea-footer-inner flex flex-wrap justify-between gap-3">
+          <p>Calculators provide estimates. Efficient Ads may earn a commission from referral links at no extra cost to you.</p>
+          {route.home && <a className="underline" href="https://unsplash.com/photos/QckxruozjRg">Photo by Annie Spratt</a>}
+        </div>
       </footer>
     </div>
   );

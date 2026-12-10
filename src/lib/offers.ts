@@ -28,6 +28,7 @@ export const PROBLEMS: Problem[] = [
     detail: 'Find out which ads actually bring paying customers.',
     offers: [
       { id: 'hyros', brand: 'HYROS', what: 'ad tracking and attribution' },
+      { id: 'hyros-air', brand: 'HYROS AIR', what: 'remarketing' },
     ],
   },
   {
@@ -78,6 +79,7 @@ export const PROBLEMS: Problem[] = [
     detail: 'Explore enterprise data partnerships.',
     offers: [
       { id: 'micro1', brand: 'micro1', what: 'enterprise data partnership' },
+      { id: 'micro1-video', brand: 'micro1 Video Data', what: 'work footage data partnership' },
     ],
   },
 ];
