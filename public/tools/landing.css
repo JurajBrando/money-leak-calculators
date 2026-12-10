@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light;
+  color: #0f172a;
+  background: #f5f5f4;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { max-width: 46rem; margin: auto; padding: 3rem 1.25rem 4rem; }
+a { color: #115e59; }
+.brand { font-weight: 700; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.07; letter-spacing: -.045em; margin: 1.4rem 0 1rem; }
+h2 { font-size: 1.3rem; margin: 0; }
+p { max-width: 62ch; }
+.action { display: inline-block; background: #115e59; color: white; text-decoration: none; padding: .65rem 1rem; border-radius: .4rem; font-weight: 650; }
+.note { font-size: .9rem; color: #475569; }
+section { border-top: 1px solid #cbd5e1; margin-top: 2rem; padding-top: 1.2rem; }
+video { display: block; width: min(100%, 30rem); margin-top: .75rem; border-radius: .4rem; background: #0f172a; }
+a:focus-visible { outline: 2px solid #115e59; outline-offset: 4px; }

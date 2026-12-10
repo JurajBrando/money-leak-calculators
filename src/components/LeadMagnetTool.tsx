@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import CampaignQrBuilder from './CampaignQrBuilder';
@@ -145,6 +146,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           context: 'Store checked: ' + domain.trim() + ' · ' + new Date().toLocaleDateString()
             + (first ? ' · Prior scan: ' + first.name : '') + (second ? ' · Warning list: ' + second.name : ''),
         });
+        trackTool('tool_completed', 'brand-protection');
       } else if (first) {
         const csv = await readToolCsv(first);
         if (audit) {
@@ -264,7 +266,10 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           {result.context && <p className="mb-2 break-words text-sm text-slate-600">{result.context}</p>}
           <div className="flex flex-wrap items-center gap-3">
             <p role="status" className="font-semibold">{result.message}</p>
-            <button type="button" className={buttonClass + ' print:hidden'} onClick={() => downloadToolCsv(tool.id.slice(5) + '.csv', result.header, result.rows)}>
+            <button type="button" className={buttonClass + ' print:hidden'} onClick={() => {
+              downloadToolCsv(tool.id.slice(5) + '.csv', result.header, result.rows);
+              trackTool('tool_downloaded', tool.id);
+            }}>
               {audit ? 'Download corrected URLs CSV' : 'Download full CSV'}
             </button>
             <button type="button" className={buttonClass + ' print:hidden'} onClick={printReport}>Print / Save PDF</button>
@@ -299,7 +304,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           {audit && <div className="mt-4 text-sm">
             <h4 className="font-semibold">Next steps</h4>
             <p>Resolve conflicting tags and duplicates, check the suggested links, then import the approved URLs into your campaign workflow.</p>
-            <p className="mt-2 print:hidden"><a className="text-teal-900 underline" href="#hyros">Explore HYROS ad attribution</a> to connect campaigns to sales.</p>
+            <p className="mt-2 print:hidden"><a className="text-teal-900 underline" href="#hyros" onClick={() => trackTool('offer_clicked', tool.id)}>Explore HYROS ad attribution</a> to connect campaigns to sales.</p>
           </div>}
         </section>
       )}

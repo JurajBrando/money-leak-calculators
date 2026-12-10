@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
 import { crewFinishDate, estimateCrew } from '@/lib/crewPlanning';
@@ -57,6 +58,7 @@ function CrewComparison() {
       baseline: estimateCrew(+work, +productive, +paid, +rate, numberCrew(current)),
       proposed: estimateCrew(+work, +productive, +paid, +rate, numberCrew(alternative)),
     });
+    trackTool('tool_completed', 'crew-size');
   };
   const timeSaved = result?.baseline && result.proposed ? result.baseline.workdays - result.proposed.workdays : null;
   const costChange = result?.baseline && result.proposed ? result.proposed.laborCost - result.baseline.laborCost : null;

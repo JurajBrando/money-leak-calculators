@@ -20,6 +20,12 @@ export default function OffersHome({
         </p>
       </section>
 
+      <nav aria-label="Popular free tools" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-teal-900">
+        <a className="underline" href="./tools/discount-calculator/">Discount Break-Even Calculator</a>
+        <a className="underline" href="./tools/crew-size-calculator/">Crew Size Calculator</a>
+        <a className="underline" href="./tools/brand-protection-report/">Brand Protection Report</a>
+      </nav>
+
       {chips}
 
       <section aria-labelledby="problems-heading">

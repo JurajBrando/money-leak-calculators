@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { FileField, buttonClass, inputClass } from './LeadMagnetTool';
@@ -161,6 +162,7 @@ function DiscountCalculator({ products, importedFeeRate }: {
     const basePrice = product?.price ?? +price;
     const contribution = product?.contribution ?? basePrice * (1 - fee / 100) - +cost;
     setResult(discountScenario(basePrice, contribution, fee, +discount, +units));
+    trackTool('tool_completed', 'discount-calculator');
   };
 
   return (

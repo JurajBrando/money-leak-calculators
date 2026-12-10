@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 
 const inputClass = 'w-full rounded-md border border-slate-300 bg-white p-2 text-slate-900';
@@ -59,6 +60,7 @@ export default function CampaignQrBuilder() {
       const { default: qr } = await import('qrcode');
       const png = await qr.toDataURL(url.href, { scale: 12, margin: 4, errorCorrectionLevel: 'M' });
       setResult({ link: url.href, png });
+      trackTool('tool_completed', 'campaign-qr');
     } catch (problem) {
       const lengthError = problem instanceof Error && /too big|too long|amount of data/i.test(problem.message);
       setError(lengthError ? 'The tagged URL is too long for a QR code. Try a shorter URL or shorter tag values.'
@@ -110,7 +112,7 @@ export default function CampaignQrBuilder() {
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-teal-900">
               <button type="button" className="underline" onClick={() => { void copy(); }}>Copy link</button>
               <a className="underline" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
-              <a className="underline" href={result.png} download="campaign-qr.png">Download QR PNG</a>
+              <a className="underline" href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
             </div>
             {copyStatus && <p role="status" className="mt-2 text-sm text-slate-600">{copyStatus}</p>}
           </div>
