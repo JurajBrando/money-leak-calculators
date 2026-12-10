@@ -26,7 +26,11 @@ test('JSON and JSONL export',async({page})=>{
  await open(page,'conversion');for(const mode of ['csv-to-json','csv-to-jsonl']){await page.locator('select').selectOption(mode);await page.locator('textarea').fill('company,country\nAlpha,GB');await run(page);const result=await download(page,mode==='csv-to-json'?'Download JSON':'Download JSONL');expect(JSON.parse(result)).toEqual(mode==='csv-to-json'?[{company:'Alpha',country:'GB'}]:{company:'Alpha',country:'GB'});}
 });
 test('mobile layout and navigation',async({page})=>{
- await page.setViewportSize({width:375,height:812});await open(page,'business-data');await page.getByRole('button',{name:'Process CSV'}).click();await expect(page.getByRole('status')).toHaveText('1 output rows');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);await page.getByRole('button',{name:'Format any list for a CRM',exact:true}).click();await expect(page.locator('main h2')).toHaveText('CRM import formatter');
+ await page.setViewportSize({width:375,height:812});await open(page,'business-data');await page.getByRole('button',{name:'Process CSV'}).click();await expect(page.getByRole('status')).toHaveText('1 output rows');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);
+ await page.getByRole('link',{name:'Back to Free Tools'}).click();
+ await page.getByRole('searchbox',{name:'Search free tools'}).fill('CRM');
+ await page.getByRole('link',{name:'Open Format any list for a CRM',exact:true}).click();
+ await expect(page.locator('main h2')).toHaveText('CRM import formatter');
 });
 test('API failure is visible and retryable',async({page})=>{
  await page.route('https://api.gleif.org/**',r=>r.fulfill({status:429,contentType:'application/json',body:'{}',headers:{'access-control-allow-origin':'*'}}));await open(page,'gleif');await page.getByRole('button',{name:'Run tool'}).click();await expect(page.getByRole('alert')).toContainText('429');await expect(page.getByRole('button',{name:'Run tool'})).toBeEnabled();
@@ -39,12 +43,15 @@ test('Overture lead list renders its controls',async({page})=>{
  await expect(page.getByRole('button',{name:'Build the list',exact:true})).toBeEnabled();
  await expect(page.getByText('Only rows with a phone, a website or an email')).toBeVisible();
 });
-test('the three data tools have their own top tabs',async({page})=>{
+test('search tools and downloads have separate catalogs',async({page})=>{
  await page.goto('/#start');
- for(const name of ['Find 381M domains by keyword','Find sites by the tech they run','Build a lead list from the map']) await expect(page.getByRole('tab',{name,exact:true})).toBeVisible();
- await page.getByRole('tab',{name:'Build a lead list from the map',exact:true}).click();
+ await page.getByRole('tab',{name:'Free Tools',exact:true}).click();
+ await page.getByLabel('Filter by task').selectOption({label:'Find leads & companies'});
+ for(const name of ['Find 381M domains by keyword','Find sites by the tech they run','Build a lead list from the map']) await expect(page.getByRole('link',{name:'Open '+name,exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Open Build a lead list from the map',exact:true}).click();
  await expect(page.locator('main h2')).toHaveText('Build a business lead list from Overture Maps');
- await expect(page.getByRole('tab',{name:'Build a lead list from the map',exact:true})).toHaveAttribute('aria-selected','true');
- await page.getByRole('tab',{name:/Free Tools & Data/}).click();
- await expect(page.locator('main h2')).not.toHaveText('Build a business lead list from Overture Maps');
+ await expect(page.getByRole('tab',{name:'Free Tools',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.getByRole('tab',{name:'Free Resources',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Free Resources',level:1})).toBeVisible();
+ await expect(page.getByRole('link',{name:/Get data for/}).first()).toBeVisible();
 });
