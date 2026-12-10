@@ -40,11 +40,34 @@ function BrandPrintReport({ result }: { result: Result }) {
     date ? shorten(date.slice(0, 10) + (dateSource ? ' · ' + dateSource : ''), 46) : '—',
   ]);
   const coverage = strongest.length > brandPrintLimit
-    ? 'Showing the top ' + brandPrintLimit + ' of ' + strongest.length.toLocaleString() + ' matches. '
+    ? 'Showing the top ' + brandPrintLimit + ' of ' + strongest.length.toLocaleString() + ' matches on this page. '
     : '';
   return <PrintReport compact title="Brand Protection Report" header={['Domain', 'Why it matters', 'Evidence source', 'Observed']}
     rows={rows} summary={result.message} context={result.context?.split(/ · (?:Prior scan|Warning list):/)[0]}
-    note={coverage + 'Review the source and verify ownership before taking action. The CSV contains the full evidence and domain names.'} />;
+    note={coverage + 'Review the source and verify ownership before taking action.' + (rows.length ? ' Full evidence follows.' : '')}
+    appendix={strongest.length > 0 && (
+      <section className="ea-report-appendix">
+        <h2>Full evidence register</h2>
+        <p>{result.context}</p>
+        <p>{strongest.length.toLocaleString()} domains, in review order.</p>
+        <table>
+          <thead><tr>
+            <th scope="col">Candidate and official domains</th>
+            <th scope="col">Match evidence</th>
+            <th scope="col">Observation and source</th>
+            <th scope="col">Scan comparison and warnings</th>
+          </tr></thead>
+          <tbody>{strongest.map(([domain, reason, date, dateSource, official, source, comparison, warning, evidence], i) => (
+            <tr key={domain}>
+              <td><strong>{i + 1}. {domain}</strong>{official && <div>Official: {official}</div>}</td>
+              <td>{reason}</td>
+              <td>{[date, dateSource, source].filter(Boolean).join('\n') || '—'}</td>
+              <td>{[comparison, warning, evidence].filter(Boolean).join('\n') || '—'}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </section>
+    )} />;
 }
 
 

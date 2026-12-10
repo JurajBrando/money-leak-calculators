@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import { primaryAction, secondaryAction } from '@/lib/toolUi';
@@ -12,13 +12,14 @@ interface PrintReportProps {
   note?: string;
   label?: string;
   compact?: boolean;
+  appendix?: ReactNode;
 }
 
 const printLimit = 100;
 const displayHeader = (label: string) => label.replace(/_/g, ' ');
 
 export default function PrintReport({
-  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF', compact = false,
+  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF', compact = false, appendix,
 }: PrintReportProps) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,6 +77,7 @@ export default function PrintReport({
             ))}
             {rows.length > printLimit && <p className="ea-report-note">Showing the first {printLimit} of {rows.length.toLocaleString()} rows. Use the CSV for the remaining rows.</p>}
             {note && <p className="ea-report-note">{note}</p>}
+            {appendix}
           </article>
         </dialog>,
         document.body,
