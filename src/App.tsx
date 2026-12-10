@@ -5,6 +5,7 @@ import BusinessDataTool from '@/components/BusinessDataTool';
 import BusinessIntelligence from '@/components/BusinessIntelligence';
 import ContractWins from '@/components/ContractWins';
 import DomainFinder from '@/components/DomainFinder';
+import LandingPageCheck from '@/components/LandingPageCheck';
 import LeadMagnetTool from '@/components/LeadMagnetTool';
 import OwnerEconomicsTool from '@/components/OwnerEconomicsTool';
 import JobPriorityTool from '@/components/JobPriorityTool';
@@ -243,6 +244,8 @@ export default function App() {
             <LeadCleanTool key={tool.id} tool={tool} />
           ) : tool.kind === 'email-check' ? (
             <EmailCheckTool key={tool.id} tool={tool} />
+          ) : tool.kind === 'landing-page-check' ? (
+            <LandingPageCheck key={tool.id} />
           ) : tool.id === 'tool-price-stock' || tool.id === 'tool-seo-scorecard' ? (
             <SnapshotScorecardTool key={tool.id} seo={tool.id === 'tool-seo-scorecard'} />
           ) : tool.id === 'tool-vertical-clip' ? (

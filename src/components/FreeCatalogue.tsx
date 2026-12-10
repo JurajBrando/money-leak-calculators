@@ -9,7 +9,7 @@ const toolGroups = [
   { title: 'Clean & prepare data', icon: FileSpreadsheet, ids: 'business-data enrichment matching normalize conversion crm lead-list invoice site-order freshness' },
   { title: 'Check risk & deliverability', icon: ShieldCheck, ids: 'email-check dns brand-lookalikes lookalike-comparison fake-shop-warnings' },
   { title: 'Plan costs & profitability', icon: Calculator, ids: 'am-i-profitable product-ad-limits job-priority crew-size missed-lead-calculator' },
-  { title: 'Measure marketing & competitors', icon: BarChart3, ids: 'price-stock seo-scorecard campaign-tagging' },
+  { title: 'Measure marketing & competitors', icon: BarChart3, ids: 'landing-page-check campaign-tagging seo-scorecard price-stock' },
   { title: 'Create videos & presentations', icon: Video, ids: 'vertical-clip powerpoint-builder' },
 ];
 

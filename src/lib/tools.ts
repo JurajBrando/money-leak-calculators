@@ -4,6 +4,7 @@ export type ToolKind =
   | 'lead-list'
   | 'email-check'
   | 'pilot-tools'
+  | 'landing-page-check'
   | 'owner-economics'
   | 'lead-magnet'
   | 'domains'
@@ -29,6 +30,15 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
+  {
+    id: 'tool-landing-page-check',
+    name: 'Landing Page Check',
+    title: 'Landing Page Check',
+    kind: 'landing-page-check',
+    blurb: 'Find the mobile speed and accessibility fixes to tackle first from a Lighthouse JSON report.',
+    intro: 'Read a Lighthouse report in your browser and prioritize fixes.',
+    outputs: ['Prioritized fixes', 'Report CSV', 'Printable report'],
+  },
   {"id": "tool-price-stock", "name": "Price & Stock Snapshot Compare", "title": "Price & Stock Snapshot Compare", "kind": "pilot-tools", "blurb": "Extract saved product offers and compare snapshots for price drops and sellouts.", "intro": "Extract saved product offers and compare snapshots for price drops and sellouts.", "outputs": ["Product snapshot CSV", "Price and stock change CSV"]},
   {"id": "tool-seo-scorecard", "name": "SEO Keyword Scorecard", "title": "SEO Keyword Scorecard", "kind": "pilot-tools", "blurb": "Compare up to 30 keywords from two search performance exports.", "intro": "Compare up to 30 keywords from two search performance exports.", "outputs": ["Keyword scorecard CSV"]},
   {"id": "tool-vertical-clip", "name": "Vertical Video Clip Maker", "title": "Vertical Video Clip Maker", "kind": "pilot-tools", "blurb": "Trim and reframe a local video as a vertical clip with an optional caption.", "intro": "Trim and reframe a local video as a vertical clip with an optional caption.", "outputs": ["Vertical video clip"]},
