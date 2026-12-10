@@ -6,6 +6,7 @@ import ContractWins from '@/components/ContractWins';
 import DomainFinder from '@/components/DomainFinder';
 import LeadMagnetTool from '@/components/LeadMagnetTool';
 import OwnerEconomicsTool from '@/components/OwnerEconomicsTool';
+import JobPriorityTool from '@/components/JobPriorityTool';
 import EmailCheckTool from '@/components/EmailCheckTool';
 import ExtractTool from '@/components/ExtractTool';
 import HiringPulse from '@/components/HiringPulse';
@@ -332,6 +333,8 @@ export default function App() {
             <LeadCleanTool key={tool.id} tool={tool} />
           ) : tool.kind === 'email-check' ? (
             <EmailCheckTool key={tool.id} tool={tool} />
+          ) : tool.id === 'tool-job-priority' ? (
+            <JobPriorityTool key={tool.id} />
           ) : tool.kind === 'owner-economics' ? (
             <OwnerEconomicsTool key={tool.id} tool={tool} />
           ) : tool.kind === 'lead-magnet' ? (
