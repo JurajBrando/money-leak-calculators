@@ -1,164 +1,114 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Calculator, Users } from 'lucide-react';
 import Field from '@/components/Field';
 import { fieldValue } from '@/lib/fieldValue';
 import CopyLink from '@/components/CopyLink';
 import ResearchSection from '@/components/ResearchSection';
-import {
-  defaultValues,
-  money,
-  periodLabel,
-  type CalcDef,
-} from '@/lib/calculators';
+import { offerPages } from '@/lib/offerPages';
+import { trackTool } from '@/lib/toolAnalytics';
+import { defaultValues, money, periodLabel, type CalcDef } from '@/lib/calculators';
 
 interface CalcViewProps {
   calc: CalcDef;
   shareUrl: string;
-  categoryLabel: string;
 }
 
-export default function CalcView({
-  calc,
-  shareUrl,
-  categoryLabel,
-}: CalcViewProps) {
-  const [values, setValues] = useState<Record<string, number>>(() =>
-    defaultValues(calc),
-  );
+function jump(id: string) {
+  const section = document.getElementById(id);
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ block: 'start' });
+}
 
-  useEffect(() => {
-    setValues(defaultValues(calc));
-  }, [calc]);
-
-  const onChange = (id: string, raw: string) => {
-    const field = calc.fields.find((f) => f.id === id);
-    if (!field) return;
-    const next = fieldValue(field, raw);
-    setValues((v) => (v[id] === next ? v : { ...v, [id]: next }));
-  };
-
+export default function CalcView({ calc, shareUrl }: CalcViewProps) {
+  const [values, setValues] = useState<Record<string, number>>(() => defaultValues(calc));
   const result = useMemo(() => calc.compute(values), [calc, values]);
   const period = result.period ?? 'month';
+  const page = offerPages[calc.id];
+  const example = calc.fields.every((field) => values[field.id] === field.value);
+
+  const onChange = (id: string, raw: string) => {
+    const field = calc.fields.find((item) => item.id === id);
+    if (!field) return;
+    const next = fieldValue(field, raw);
+    setValues((current) => current[id] === next ? current : { ...current, [id]: next });
+  };
 
   return (
-    <div key={calc.id} className="flex flex-col gap-6 animate-rise">
-      <header className="max-w-[62ch]">
-        <p className="m-0 mb-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-          {categoryLabel} &middot; {calc.name}
-        </p>
-        <h2 className="text-balance text-[clamp(1.5rem,4.2vw,2.1rem)] font-semibold leading-[1.15] text-slate-900">
-          {calc.title}
-        </h2>
-        <p className="mt-2 text-[1rem] leading-relaxed text-slate-600">
-          {calc.intro}
-        </p>
+    <div className="ea-offer-page">
+      <a className="ea-back-link" href="#start"><ArrowLeft size={16} aria-hidden="true" /> Back to directory</a>
+      <header className="ea-offer-hero">
+        <div>
+          <h1>{calc.name}</h1>
+          <p className="ea-offer-problem">{page?.problem ?? calc.intro}</p>
+          <button type="button" className="ea-primary mt-5" onClick={() => jump('offer-calculator')}>
+            Use the free calculator <ArrowDown size={17} aria-hidden="true" />
+          </button>
+        </div>
+        {page && <section className="ea-buyer-fit" aria-labelledby="buyer-fit-heading">
+          <Users size={24} aria-hidden="true" />
+          <h2 id="buyer-fit-heading">Who it’s for</h2>
+          <p>{page.audience}</p>
+        </section>}
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <section
-          aria-labelledby="inputs-heading"
-          className="min-w-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
-        >
-          <h3
-            id="inputs-heading"
-            className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500"
-          >
-            Your numbers
-          </h3>
-          <p className="mb-4 mt-1 text-[0.85rem] text-slate-500">
-            Starting values are examples. Replace them with your own.
-          </p>
-          <div className="flex flex-col gap-[18px]">
-            {calc.fields.map((field) => (
-              <Field
-                key={field.id}
-                field={field}
-                value={values[field.id] ?? field.value}
-                onChange={onChange}
-              />
-            ))}
-          </div>
-        </section>
+      <section className="ea-offer-calculator" aria-labelledby="offer-calculator">
+        <div className="ea-offer-calculator-intro">
+          <h2 tabIndex={-1} id="offer-calculator"><Calculator size={23} aria-hidden="true" /> {calc.title}</h2>
+          <p>{calc.intro}</p>
+        </div>
+        <div className="ea-offer-workspace">
+          <section aria-labelledby="inputs-heading" className="ea-offer-inputs">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 id="inputs-heading">Your numbers</h3>
+              {!example && <button className="text-sm font-semibold text-teal-900 underline" type="button"
+                onClick={() => setValues(defaultValues(calc))}>Reset to example</button>}
+            </div>
+            <p className="mb-4 mt-1 text-sm text-slate-600">Replace the example values with your own. The estimate updates as you go.</p>
+            <div className="flex flex-col gap-[18px]">
+              {calc.fields.map((field) => <Field key={field.id} field={field} value={values[field.id] ?? field.value} onChange={onChange} />)}
+            </div>
+            <button type="button" className="ea-secondary mt-4 lg:hidden" onClick={() => jump('offer-results')}>
+              See your estimate <ArrowDown size={16} aria-hidden="true" />
+            </button>
+          </section>
 
-        <aside
-          aria-live="polite"
-          className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-[9rem]"
-        >
-          <div className="rounded-md bg-red-50 p-4">
-            <p className="m-0 text-[0.82rem] text-slate-600">{result.label}</p>
-            <p className="my-1 flex flex-wrap items-baseline gap-x-2">
-              <span className="break-words font-mono text-[clamp(2rem,8vw,2.7rem)] font-semibold leading-[1.1] text-red-800 tabular-nums">
-                {money(result.month)}
-              </span>
-              <span className="font-mono text-[0.8rem] font-medium uppercase tracking-[0.06em] text-red-800/75">
-                {periodLabel(period)}
-              </span>
-            </p>
-            <p className="m-0 text-[0.92rem] text-slate-700">
-              {period === 'month' ? (
-                <>
-                  That is{' '}
-                  <b className="font-mono tabular-nums">
-                    {money(result.month * 12)}
-                  </b>{' '}
-                  a year.
-                </>
-              ) : period === 'year' ? (
-                'A yearly figure, not a monthly one.'
-              ) : (
-                'A one-time total across the years you set, not a monthly figure.'
-              )}
-            </p>
-          </div>
-
-          <dl className="m-0 flex flex-col">
-            {result.rows.map(([label, val]) => (
-              <div
-                key={label}
-                className="flex justify-between gap-3 border-t border-slate-200 py-2 text-[0.9rem]"
-              >
-                <dt className="min-w-0 text-slate-500">{label}</dt>
-                <dd className="m-0 whitespace-nowrap text-right font-mono font-medium tabular-nums text-slate-900">
-                  {val}
-                </dd>
+          <aside className="ea-offer-results" aria-labelledby="offer-results">
+            <section className="ea-estimate" aria-live="polite">
+              <h3 id="offer-results" tabIndex={-1}>{example ? 'Example estimate' : 'Your estimate'}</h3>
+              <p>{result.label}</p>
+              <div className="ea-estimate-amount">
+                <strong>{money(result.month)}</strong>
+                <span>{periodLabel(period)}</span>
               </div>
-            ))}
-          </dl>
+              {period === 'month' && <p className="ea-estimate-period">{money(result.month * 12)} per year at the same rate</p>}
+            </section>
 
-          <p className="m-0 text-[0.8rem] leading-snug text-slate-500">
-            {result.note}
-          </p>
+            <dl className="ea-estimate-detail" aria-live="polite">
+              {result.rows.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+            <p className="ea-estimate-note">{result.note}</p>
 
-          <div className="border-t border-slate-200 pt-4">
-            <p className="mb-2.5 text-[0.95rem] leading-relaxed text-slate-700">
-              {calc.cta.text}
-            </p>
-            <a
-              href={calc.cta.url}
-              target="_blank"
-              rel="noopener sponsored"
-              className="inline-block rounded-md bg-teal-800 px-[18px] py-2.5 font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
-            >
-              {calc.cta.btn}
-            </a>
-            <p className="mt-2.5 text-[0.78rem] text-slate-500">
-              This is a referral link. If you sign up through it, I may earn a
-              commission at no extra cost to you.
-            </p>
-          </div>
+            <section className="ea-offer-next" aria-labelledby="offer-next-heading">
+              <h3 id="offer-next-heading">Your next step</h3>
+              <p>{page?.next ?? calc.cta.text}</p>
+              <a href={calc.cta.url} target="_blank" rel="noopener sponsored" className="ea-primary"
+                onClick={() => trackTool('offer_clicked', calc.id)}>
+                {calc.cta.btn}<ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+              <p className="ea-referral-note">Referral link. Efficient Ads may earn a commission at no extra cost to you.</p>
+              {page?.freeTool && <a className="ea-offer-free" href={'#' + page.freeTool.id}>
+                {page.freeTool.label}<ArrowRight size={16} aria-hidden="true" />
+              </a>}
+            </section>
 
-          <div className="border-t border-slate-200 pt-4">
-            <CopyLink url={shareUrl} />
-          </div>
-        </aside>
-      </div>
+            <div className="ea-share"><CopyLink url={shareUrl} /></div>
+          </aside>
+        </div>
+      </section>
 
-      {calc.research && (
-        <ResearchSection
-          key={calc.id}
-          research={calc.research}
-          name={calc.name}
-        />
-      )}
+      {calc.research && <ResearchSection research={calc.research} name={calc.name} />}
     </div>
   );
 }

@@ -102,3 +102,56 @@ body { background: #f8f9f4; }
   .ea-section-heading .ea-search { width: 100%; }
   #problems-heading { scroll-margin-top: 16px; }
 }
+.ea-offer-page { display: grid; gap: 25px; }
+.ea-back-link { width: fit-content; display: inline-flex; align-items: center; gap: 7px; color: #295442; font-size: .88rem; font-weight: 700; }
+.ea-back-link:hover { text-decoration: underline; }
+.ea-offer-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  align-items: center;
+  gap: clamp(20px, 5vw, 65px);
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: 20px;
+  background: #eaf0dc;
+}
+.ea-offer-hero h1 { font: 800 clamp(2.5rem, 6vw, 5.2rem)/1.02 var(--ea-heading); letter-spacing: -.07em; overflow-wrap: anywhere; }
+.ea-offer-problem { margin-top: 14px; max-width: 57ch; color: #394e42; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.55; }
+.ea-buyer-fit { background: #f9fbf3; border: 1px solid #d5e0cb; border-radius: 13px; padding: 21px; color: #214237; }
+.ea-buyer-fit h2 { font: 800 1.15rem/1.2 var(--ea-heading); margin-top: 9px; }
+.ea-buyer-fit p { color: #405447; font-size: .98rem; line-height: 1.5; margin-top: 7px; }
+.ea-offer-calculator-intro { margin-bottom: 16px; }
+.ea-offer-calculator-intro h2 { display: flex; align-items: baseline; gap: 10px; font: 800 clamp(1.45rem, 3.4vw, 2.2rem)/1.2 var(--ea-heading); letter-spacing: -.04em; }
+.ea-offer-calculator-intro h2 svg { flex: 0 0 auto; align-self: center; color: #295442; }
+.ea-offer-calculator-intro p { margin-top: 7px; max-width: 72ch; color: var(--ea-muted); }
+#offer-calculator, #offer-results { scroll-margin-top: 105px; }
+.ea-offer-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 16px; align-items: start; }
+.ea-offer-inputs, .ea-offer-results { min-width: 0; border: 1px solid var(--ea-line); background: white; border-radius: 14px; padding: clamp(16px, 2.4vw, 23px); }
+.ea-offer-inputs h3, .ea-offer-next h3 { font: 800 1.05rem var(--ea-heading); }
+.ea-estimate { background: #214237; color: #fff; padding: 17px; border-radius: 10px; }
+.ea-estimate h3 { width: fit-content; margin-bottom: 7px; font-size: .85rem; font-weight: 700; color: #d9ef8b; }
+.ea-estimate p { font-size: .9rem; color: #eef4ea; }
+.ea-estimate-amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; margin-block: 4px; }
+.ea-estimate-amount strong { font: 800 clamp(1.9rem, 4.2vw, 3.25rem)/1.1 var(--ea-heading); letter-spacing: -.042em; overflow-wrap: anywhere; }
+.ea-estimate-amount span { color: #dce8df; font-size: .86rem; }
+.ea-estimate .ea-estimate-period { color: #dce8df; font-size: .83rem; }
+.ea-estimate-detail { margin-top: 15px; }
+.ea-estimate-detail div { border-bottom: 1px solid #e8ece6; display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; font-size: .87rem; }
+.ea-estimate-detail dt { color: var(--ea-muted); overflow-wrap: anywhere; }
+.ea-estimate-detail dd { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.ea-estimate-note { margin-top: 10px; font-size: .8rem; color: var(--ea-muted); }
+.ea-offer-next { border-radius: 10px; margin-top: 16px; background: #edf1e8; padding: 15px; }
+.ea-offer-next > p { color: #405447; font-size: .9rem; margin-top: 6px; }
+.ea-offer-next .ea-primary { margin-top: 12px; }
+.ea-offer-next .ea-referral-note { font-size: .75rem; }
+.ea-offer-free { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #d9e3d6; color: #244c3c; font-weight: 700; font-size: .86rem; }
+.ea-offer-free:hover { text-decoration: underline; }
+.ea-offer-free svg { flex-shrink: 0; }
+.ea-share { margin-top: 13px; }
+@media (max-width: 760px) {
+  .ea-offer-hero, .ea-offer-workspace { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .ea-offer-hero { border-radius: 14px; }
+  .ea-offer-page { gap: 18px; }
+}
+@media (max-width: 650px) {
+  #offer-calculator, #offer-results { scroll-margin-top: 14px; }
+}

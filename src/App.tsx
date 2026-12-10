@@ -43,11 +43,9 @@ interface ChipDef {
 function Chip({
   chip,
   onSelect,
-  block,
 }: {
   chip: ChipDef;
   onSelect: (id: string) => void;
-  block?: boolean;
 }) {
   return (
     <button
@@ -56,20 +54,14 @@ function Chip({
       aria-current={chip.active ? 'page' : undefined}
       title={chip.hint}
       className={[
-        'flex items-center justify-between gap-4 rounded-md border text-left transition-colors',
-        block ? 'px-3 py-1.5 text-[0.86rem] font-medium leading-snug' : 'px-3.5 py-2 text-[0.92rem] font-medium',
+        'rounded-md border px-3.5 py-2 text-left text-[0.92rem] font-medium transition-colors',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800',
         chip.active
           ? 'border-teal-800 bg-teal-800 text-white'
           : 'border-slate-300 bg-white text-slate-700 hover:border-teal-700 hover:bg-stone-50 hover:text-teal-900',
       ].join(' ')}
     >
-      <span className="min-w-0">{chip.label}</span>
-      {block ? (
-        <span aria-hidden="true" className={chip.active ? 'flex-none text-white/70' : 'flex-none text-slate-400'}>
-          &rarr;
-        </span>
-      ) : null}
+      {chip.label}
     </button>
   );
 }
@@ -232,10 +224,11 @@ export default function App() {
   };
 
   const chipNav = chips.length ? (
-    <nav aria-label={`${category.label} calculators`} className="grid gap-2 md:grid-cols-2">
-      {chips.map((chip) => (
-        <Chip key={chip.id} chip={chip} onSelect={select} block />
-      ))}
+    <nav aria-labelledby="more-calculators" className="ea-catalogue">
+      <h2 id="more-calculators" className="mb-3">More calculators</h2>
+      <div className="flex flex-wrap gap-2">
+        {chips.map((chip) => <Chip key={chip.id} chip={chip} onSelect={select} />)}
+      </div>
     </nav>
   ) : null;
 
@@ -278,8 +271,6 @@ export default function App() {
 
       <main className="ea-main flex flex-col gap-6">
         {freeGroup && <Catalogue key={freeGroup.label} group={freeGroup} onSelect={select} />}
-
-        {route.home || freeGroup ? null : chipNav}
 
         {route.home ? (
           <OffersHome onFreeTools={() => selectTab(FREE_TOOLS_TAB)} />
@@ -327,11 +318,12 @@ export default function App() {
           )
         ) : (
           <CalcView
+            key={calc.id}
             calc={calc}
             shareUrl={shareUrl}
-            categoryLabel={category.label}
           />
         )}
+        {route.calc && chipNav}
       </main>
 
       <footer className="ea-footer">

@@ -14,17 +14,14 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
 
   return (
     <section aria-labelledby="research-heading" className="border-t border-slate-200 pt-7">
-      <p className="m-0 mb-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-        From the {name} site
-      </p>
       <h3
         id="research-heading"
         className="text-balance text-[clamp(1.2rem,3vw,1.5rem)] font-semibold leading-snug text-slate-900"
       >
-        Examples, use cases, a video introduction and what customers say
+        Learn more about {name}
       </h3>
       <p className="mt-1.5 max-w-[70ch] text-[0.9rem] leading-relaxed text-slate-600">
-        Copied from {source.label}, not written by me.
+        Product information and customer examples from {source.label}.
       </p>
 
       <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
@@ -60,7 +57,7 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
           {useCases && useCases.length > 0 && (
             <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
               <h4 className="m-0 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                Who it is for
+                Vendor-listed use cases
               </h4>
               <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
                 {useCases.map((useCase) => (
