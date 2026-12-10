@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { downloadCsv } from '@/lib/docread';
+import { exportCsv } from '@/lib/fullCsv';
 import { SITE, searchDomains, type DomainRow } from '@/lib/dnsniffer';
 import { daysSince, formatCount, shortDate } from '@/lib/format';
 import type { ToolDef } from '@/lib/tools';
@@ -24,18 +24,23 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [searched, setSearched] = useState('');
+  const [searchedTld, setSearchedTld] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
 
   const run = async (next?: string) => {
-    const term = query.trim();
+    const term = next ? searched : query.trim();
+    const zone = next ? searchedTld : tld;
     if (term.length < 3 || busy) return;
     setBusy(true);
     setError('');
     try {
-      const result = await searchDomains({ query: term, tld: tld || undefined, cursor: next ?? null, limit: 25 });
+      const result = await searchDomains({ query: term, tld: zone || undefined, cursor: next ?? null, limit: 25 });
       setRows(next ? [...rows, ...result.rows] : result.rows);
       setTotal(result.total);
       setCursor(result.cursor);
       setSearched(term);
+      setSearchedTld(zone);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The search did not answer.');
     } finally {
@@ -43,18 +48,40 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
     }
   };
 
-  const download = () => {
-    downloadCsv(
-      'domains-' + (searched || 'search') + '-' + Date.now() + '.csv',
-      ['domain', 'tld', 'certificate_issuer', 'cert_expires', 'first_seen'],
-      rows.map((row) => [
-        row.name,
-        row.tld,
-        issuer(row),
-        shortDate(row.cert_expires_at),
-        shortDate(firstSeen(row)),
-      ]),
-    );
+  const download = async () => {
+    setExporting(true);
+    setError('');
+    setExportStatus('Starting full export…');
+    try {
+      const saved = await exportCsv(
+        'domains-' + searched.replace(/[^a-z0-9.-]+/gi, '-') + '-' + Date.now() + '.csv',
+        ['domain', 'tld', 'certificate_issuer', 'cert_expires', 'first_seen'],
+        async (append) => {
+          let count = 0;
+          let next: string | null = null;
+          const cursors = new Set<string>();
+          do {
+            const result = await searchDomains({ query: searched, tld: searchedTld || undefined, cursor: next, limit: 100 });
+            if (result.cursor && cursors.has(result.cursor)) throw new Error('The domain index repeated a page. Export stopped.');
+            await append(result.rows.map((row) => [
+              row.name, row.tld, issuer(row), shortDate(row.cert_expires_at), shortDate(firstSeen(row)),
+            ]));
+            count += result.rows.length;
+            next = result.cursor;
+            if (next) cursors.add(next);
+            else if (count < result.total) throw new Error('The domain index ended before returning all matches.');
+            setExportStatus('Exported ' + formatCount(count) + ' rows');
+          } while (next);
+        },
+      );
+      if (!saved) setExportStatus('');
+      else setExportStatus((message) => message + ' · complete');
+    } catch (err) {
+      setExportStatus('');
+      setError(err instanceof Error ? err.message : 'The export did not finish.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -69,6 +96,7 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
         <p className="mt-2 text-[1rem] leading-relaxed text-slate-600">{tool.intro}</p>
       </header>
 
+      {exportStatus && <p role="status">{exportStatus}</p>}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="m-0 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
@@ -114,9 +142,10 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
               <button
                 type="button"
                 onClick={download}
+                disabled={busy || exporting}
                 className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
               >
-                Download CSV
+                Download all matches as CSV
               </button>
             ) : null}
             {rows.length ? (

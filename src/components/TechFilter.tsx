@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { downloadCsv } from '@/lib/docread';
+import { exportCsv } from '@/lib/fullCsv';
 import { formatCount } from '@/lib/format';
 import type { ToolDef } from '@/lib/tools';
 import {
@@ -34,6 +34,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
   const [onlyStack, setOnlyStack] = useState(true);
   const [exhausted, setExhausted] = useState(false);
   const [status, setStatus] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
   const [lastMode, setLastMode] = useState<'new' | 'more'>('new');
 
   const stackCount = useMemo(
@@ -90,42 +92,70 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
     void run('new', term);
   };
 
-  const download = () => {
-    downloadCsv(
-      'technology-' + slug(searched) + '-' + Date.now() + '.csv',
-      [
-        'host',
-        'name',
-        'basic_category',
-        'category',
-        'locality',
-        'region',
-        'country',
-        'emails',
-        'phones',
-        'technologies',
-        'popularity_rank',
-        'confidence',
-        'matched_sites',
-        'technology_listed',
-      ],
-      shown.map((row) => [
-        row.host,
-        row.name,
-        row.basicCategory,
-        row.category,
-        row.locality,
-        row.region,
-        row.country,
-        row.emails.join('; '),
-        row.phones.join('; '),
-        row.technologies,
-        row.popularityRank === null ? '' : String(row.popularityRank),
-        row.confidence === null ? '' : row.confidence.toFixed(3),
-        row.matchedSites === null ? '' : String(row.matchedSites),
-        listsTechnology(row, searched) ? 'yes' : 'no',
-      ]),
-    );
+  const download = async () => {
+    setExporting(true);
+    setError('');
+    setExportStatus('Starting full export…');
+    try {
+      const saved = await exportCsv(
+        'technology-' + slug(searched) + '-' + Date.now() + '.csv',
+        [
+          'host',
+          'name',
+          'basic_category',
+          'category',
+          'locality',
+          'region',
+          'country',
+          'emails',
+          'phones',
+          'technologies',
+          'popularity_rank',
+          'confidence',
+          'matched_sites',
+          'technology_listed',
+        ],
+      async (append) => {
+        let start = 0;
+        let written = 0;
+        while (true) {
+          const result = await searchTechnology(searched, start, {
+            onRetry: () => setExportStatus('Waiting for the technology index…'),
+          });
+          if (!result.rows.length && start < result.total) {
+            throw new Error('The technology index ended before returning all matches.');
+          }
+          const matching = onlyStack ? result.rows.filter((row) => listsTechnology(row, searched)) : result.rows;
+          await append(matching.map((row) => [
+              row.host,
+              row.name,
+              row.basicCategory,
+              row.category,
+              row.locality,
+              row.region,
+              row.country,
+              row.emails.join('; '),
+              row.phones.join('; '),
+              row.technologies,
+              row.popularityRank === null ? '' : String(row.popularityRank),
+              row.confidence === null ? '' : row.confidence.toFixed(3),
+              row.matchedSites === null ? '' : String(row.matchedSites),
+              listsTechnology(row, searched) ? 'yes' : 'no',
+          ]));
+          start += result.rows.length;
+          written += matching.length;
+          setExportStatus('Exported ' + formatCount(written) + ' rows');
+          if (!result.rows.length || start >= result.total) break;
+        }
+      });
+      if (!saved) setExportStatus('');
+      else setExportStatus((message) => message + ' · complete');
+    } catch (err) {
+      setExportStatus('');
+      setError(err instanceof Error ? err.message : 'The export did not finish.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const hasMore = rows.length > 0 && !exhausted && offset < total && rows.length < MAX_ROWS;
@@ -143,6 +173,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
         <p className="mt-2 text-[1rem] leading-relaxed text-slate-600">{tool.intro}</p>
       </header>
 
+      {exportStatus && <p role="status">{exportStatus}</p>}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="m-0 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
@@ -310,13 +341,14 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
               )}
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                {shown.length ? (
+                {rows.length ? (
                   <button
                     type="button"
                     onClick={download}
+                    disabled={busy || exporting}
                     className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
                   >
-                    Download {formatCount(shown.length)} rows as CSV
+                    Download all matches as CSV
                   </button>
                 ) : null}
                 {hasMore ? (

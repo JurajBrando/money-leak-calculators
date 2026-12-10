@@ -96,6 +96,8 @@ export interface ScanOptions {
   startGroup?: number;
   limit?: number;
   onProgress?: (progress: ScanProgress) => void;
+  onExportRows?: (rows: LeadRow[]) => Promise<void>;
+  release?: string;
 }
 
 /* ---------- the parquet reader ---------- */
@@ -662,7 +664,7 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
     matches: 0,
   });
 
-  const release = await latestRelease();
+  const release = options.release ?? await latestRelease();
   const queue = await countryQueue(release, country, report);
   if (!queue.length) {
     return {
@@ -679,14 +681,15 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
     };
   }
 
-  const sampled = queue.length > MAX_GROUPS && startGroup === 0;
+  const exporting = Boolean(options.onExportRows);
+  const sampled = !exporting && queue.length > MAX_GROUPS && startGroup === 0;
   const indexes = sampled
     ? sampleIndexes(queue.length, MAX_GROUPS)
     : Array.from(
         { length: Math.min(MAX_GROUPS, Math.max(0, queue.length - startGroup)) },
         (_, index) => startGroup + index,
       );
-  const selected = indexes.map((index) => queue[index]);
+  const selected = exporting ? queue : indexes.map((index) => queue[index]);
 
   const matcher = termMatcher(term);
   const api = await loadReader();
@@ -695,6 +698,7 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
   const seen = new Set<string>();
   let rowsScanned = 0;
   let groupsDone = 0;
+  let matches = 0;
   let capped = false;
 
   for (const chunk of buildChunks(selected)) {
@@ -721,19 +725,21 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
       if (lead.id && seen.has(lead.id)) continue;
       if (lead.id) seen.add(lead.id);
       rows.push(lead);
-      if (rows.length >= limit) {
+      matches += 1;
+      if (!exporting && rows.length >= limit) {
         capped = true;
         break;
       }
     }
 
+    if (options.onExportRows) await options.onExportRows(rows.splice(0));
     report?.({
       phase: 'scan',
       filesDone: 0,
       filesTotal: 0,
       groupsDone,
       groupsTotal: selected.length,
-      matches: rows.length,
+      matches,
     });
     if (capped) break;
     await tick();

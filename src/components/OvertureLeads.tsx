@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { downloadCsv } from '@/lib/docread';
+import { exportCsv } from '@/lib/fullCsv';
 import { formatCount } from '@/lib/format';
 import { OVERTURE_COUNTRIES, countryByCode } from '@/lib/overtureCountries';
 import {
@@ -9,6 +9,7 @@ import {
   type LeadRow,
   type LeadScan,
   type ScanProgress,
+  type ScanOptions,
 } from '@/lib/overtureleads';
 import type { ToolDef } from '@/lib/tools';
 
@@ -92,23 +93,23 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
+  const [applied, setApplied] = useState<ScanOptions | null>(null);
   const [lastMode, setLastMode] = useState<'new' | 'more'>('new');
 
   const country = countryByCode(countryCode) ?? countries[0];
 
   const run = async (mode: 'new' | 'more', termOverride?: string) => {
     if (busy) return;
-    const wanted = termOverride ?? term;
+    const filters = mode === 'more' && applied ? applied : { country, term: termOverride ?? term, city, contactOnly };
     setLastMode(mode);
     setBusy(true);
     setError('');
     setStatus('Reading the release index...');
     try {
       const result = await scanLeads({
-        country,
-        term: wanted,
-        city,
-        contactOnly,
+        ...filters,
         startGroup: mode === 'more' ? scan?.nextGroup ?? 0 : 0,
         onProgress: (progress) => setStatus(describe(progress)),
       });
@@ -118,6 +119,7 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
         return [...previous, ...result.rows.filter((row) => !seen.has(row.id || row.name + row.phone))];
       });
       setScan(result);
+      setApplied({ ...filters, release: result.release });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The scan did not finish.');
     } finally {
@@ -131,30 +133,48 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
     void run('new', value);
   };
 
-  const download = () => {
-    if (!scan) return;
-    downloadCsv(
-      'overture-' + scan.country.code.toLowerCase() + '-' + slug(term) + '-' + Date.now() + '.csv',
-      CSV_COLUMNS,
-      rows.map((row) => [
-        row.id,
-        row.name,
-        row.category,
-        row.taxonomy,
-        row.street,
-        row.city,
-        row.region,
-        row.postcode,
-        row.country,
-        row.phone,
-        row.website,
-        row.email,
-        row.social,
-        cell(row.lat),
-        cell(row.lon),
-        cell(row.confidence),
-      ]),
-    );
+  const download = async () => {
+    if (!applied) return;
+    setExporting(true);
+    setError('');
+    setExportStatus('Starting full export…');
+    try {
+      const saved = await exportCsv(
+        'overture-' + applied.country.code.toLowerCase() + '-' + slug(applied.term) + '-' + Date.now() + '.csv',
+        CSV_COLUMNS,
+        async (append) => {
+          await scanLeads({
+            ...applied,
+            onProgress: (progress) => setExportStatus(describe(progress)),
+            onExportRows: (batch) => append(batch.map((row) => [
+                row.id,
+                row.name,
+                row.category,
+                row.taxonomy,
+                row.street,
+                row.city,
+                row.region,
+                row.postcode,
+                row.country,
+                row.phone,
+                row.website,
+                row.email,
+                row.social,
+                cell(row.lat),
+                cell(row.lon),
+                cell(row.confidence),
+            ])),
+          });
+        },
+      );
+      if (!saved) setExportStatus('');
+      else setExportStatus('Full CSV export complete.');
+    } catch (err) {
+      setExportStatus('');
+      setError(err instanceof Error ? err.message : 'The export did not finish.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const hasMore =
@@ -282,6 +302,17 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
             </div>
           ) : null}
 
+          {applied && (
+            <button
+              type="button"
+              onClick={download}
+              disabled={busy || exporting}
+              className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
+            >
+              Download all matches as CSV
+            </button>
+          )}
+          {exportStatus && <p role="status">{exportStatus}</p>}
           {scan && rows.length ? (
             <div className="mt-5">
               <p className="m-0 text-[0.9rem] leading-relaxed text-slate-600">
@@ -364,13 +395,6 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={download}
-                  className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
-                >
-                  Download {formatCount(rows.length)} rows as CSV
-                </button>
                 {hasMore ? (
                   <button
                     type="button"
