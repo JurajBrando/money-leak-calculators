@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { parseCsv, type Csv } from '@/lib/datasets';
-import { downloadCsv } from '@/lib/docread';
-import { domainRows, findColumn, lookalikeReport, auditCampaigns } from '@/lib/leadMagnetTools';
+import { flushSync } from 'react-dom';
+import type { Csv } from '@/lib/datasets';
+import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
+import { domainRows, findColumn, lookalikeReport, matchUploadedLookalikes, repairCampaigns, type CampaignNaming } from '@/lib/leadMagnetTools';
 import type { ToolDef } from '@/lib/tools';
 
-const inputClass = 'w-full rounded-md border border-slate-300 bg-white p-2 text-slate-900';
-const buttonClass = 'rounded-md bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
+export const inputClass = 'w-full rounded-md border border-slate-300 bg-white p-2 text-slate-900';
+export const buttonClass = 'rounded-md bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
 const summary = new Intl.NumberFormat();
 
 interface Result extends Csv {
   message: string;
+  context?: string;
 }
 
-function FileField({ label, file, onChange, disabled }: {
+export function FileField({ label, file, onChange, disabled }: {
   label: string;
   file?: File;
   onChange: (file?: File) => void;
@@ -81,6 +83,9 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
   const [exclusions, setExclusions] = useState('');
   const [first, setFirst] = useState<File>();
   const [second, setSecond] = useState<File>();
+  const [domainsFile, setDomainsFile] = useState<File>();
+  const [naming, setNaming] = useState<CampaignNaming>({ style: 'preserve', source: '', medium: '', campaign: '' });
+  const [printing, setPrinting] = useState(false);
   const [result, setResult] = useState<Result>();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -99,25 +104,60 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
     setStatus(brand ? 'Searching the public domain index…' : 'Reading files in your browser…');
     try {
       if (brand) {
+        const header = ['candidate_domain', 'match_reason', 'observation_date', 'date_source', 'official_domain', 'source'];
+        const files = await Promise.all([first, second, domainsFile].map((file) => file ? readToolCsv(file) : undefined));
+        const [priorFile, warningFile, additional] = files;
+        const prior = priorFile ? domainRows(priorFile) : null;
         const rows = await lookalikeReport(domain, exclusions, (count) => setStatus('Checked ' + summary.format(count) + ' indexed domains…'), controller.signal);
-        const cutoff = Date.now() - 7 * 86400000;
-        const recent = rows.filter((row) => row[3] === 'Index first seen' && Date.parse(row[2]) >= cutoff).length;
+        const candidates = domainRows({ header, rows });
+        if (additional && domainsFile) {
+          for (const row of matchUploadedLookalikes(domain, exclusions, additional, domainsFile.name)) {
+            const existing = candidates.get(row[0].replace(/^www\./, ''));
+            if (!existing) candidates.set(row[0].replace(/^www\./, ''), [row]);
+            else if (!existing.some((entry) => entry[5] === row[5])) existing.push(row);
+          }
+        }
+        const warningReport = warningFile && second
+          ? checkWarnings({ header, rows: [...candidates.values()].flat() }, warningFile, second.name)
+          : null;
+        const warnings = warningReport ? domainRows(warningReport) : null;
+        let newCount = 0;
+        let exactCount = 0;
+        const records = [...candidates].map(([host, evidence]) => {
+          const recent = prior ? !prior.has(host) : false;
+          const hits = warnings?.get(host)?.filter((row) => row[1] === 'Exact warning-list match') ?? [];
+          newCount += Number(recent);
+          exactCount += Number(hits.length > 0);
+          const primary = evidence[0];
+          const row = [host, [...new Set(evidence.map((entry) => entry[1]))].join(' · '), primary[2], primary[3], primary[4],
+            [...new Set(evidence.map((entry) => entry[5]))].join(' · '), prior ? (recent ? 'New in this scan' : 'Seen before') : '',
+            hits.length ? 'Exact warning-list match' : warningFile ? 'No match in supplied list' : '',
+            hits.map((entry) => [entry[2], entry[3]].filter(Boolean).join(' — ')).join(' · ')];
+          return { row, rank: hits.length ? 0 : recent ? 1 : 2 };
+        }).sort((a, b) => a.rank - b.rank);
         setResult({
-          header: ['candidate_domain', 'match_reason', 'observation_date', 'date_source', 'official_domain', 'source'],
-          rows,
-          message: summary.format(rows.length) + ' lookalikes found.' + (recent ? ' ' + summary.format(recent) + ' first seen in the last 7 days.' : ''),
+          header: [...header, 'scan_comparison', 'warning_status', 'warning_evidence'],
+          rows: records.map(({ row }) => row),
+          message: [summary.format(records.length) + ' lookalikes',
+            prior ? summary.format(newCount) + ' new against prior scan' : '',
+            warningFile ? summary.format(exactCount) + ' exact warning-list matches' : ''].filter(Boolean).join(' · '),
+          context: 'Store checked: ' + domain.trim() + ' · ' + new Date().toLocaleDateString()
+            + (first ? ' · Prior scan: ' + first.name : '') + (second ? ' · Warning list: ' + second.name : ''),
         });
       } else if (first) {
-        const csv = parseCsv(await first.text());
+        const csv = await readToolCsv(first);
         if (audit) {
-          const rows = auditCampaigns(csv);
+          const rows = repairCampaigns(csv, naming);
+          const changed = rows.filter((row) => row[2] && row[1] !== row[2]).length;
+          const review = rows.filter((row) => row[3] === 'Review').length;
           setResult({
-            header: ['data_row', 'url', 'issues', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'],
-            rows,
-            message: summary.format(rows.length) + ' of ' + summary.format(csv.rows.length) + ' campaign rows need review.',
+            header: ['data_row', 'original_url', 'suggested_url', 'status', 'issues'],
+            rows: [...rows.filter((row) => row[3] !== 'OK'), ...rows.filter((row) => row[3] === 'OK')],
+            message: summary.format(changed) + ' URLs with suggested changes · ' + summary.format(review) + ' need review',
+            context: first.name + ' · ' + new Date().toLocaleDateString(),
           });
         } else if (second) {
-          const other = parseCsv(await second.text());
+          const other = await readToolCsv(second);
           setResult(difference ? compare(csv, other) : checkWarnings(csv, other, second.name));
         }
       }
@@ -134,6 +174,11 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
   const clearResult = () => {
     setResult(undefined);
     setError('');
+  };
+
+  const printReport = () => {
+    flushSync(() => setPrinting(true));
+    try { window.print(); } finally { setPrinting(false); }
   };
 
   return (
@@ -155,7 +200,11 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
               <textarea className={inputClass} placeholder="One domain per line" value={exclusions} disabled={busy}
                 onChange={(event) => { setExclusions(event.target.value); clearResult(); }} />
             </label>
-            <p className="text-sm text-slate-600">Searches DNSniffer for domains containing your brand spelling. Similar names are candidates for review. Dates describe observations in the source.</p>
+            <p className="text-sm text-slate-600">DNSniffer supplies indexed domains containing your brand spelling. An optional domain export adds single-character typos and swaps. Similar names are candidates for review. Dates describe observations in the source.</p>
+            <FileField label="Prior scan CSV (optional)" file={first} disabled={busy} onChange={(file) => { setFirst(file); clearResult(); }} />
+            <FileField label="Warning-list CSV (optional)" file={second} disabled={busy} onChange={(file) => { setSecond(file); clearResult(); }} />
+            <FileField label="Additional domain export CSV (optional)" file={domainsFile} disabled={busy} onChange={(file) => { setDomainsFile(file); clearResult(); }} />
+            <p className="text-sm text-slate-600">Files stay in your browser.</p>
           </>
         ) : (
           <>
@@ -163,6 +212,29 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
               file={first} disabled={busy} onChange={(file) => { setFirst(file); clearResult(); }} />
             {!audit && <FileField label={warning ? 'Warning-list CSV' : 'Newer lookalike CSV'}
               file={second} disabled={busy} onChange={(file) => { setSecond(file); clearResult(); }} />}
+            {audit && (
+              <fieldset className="grid gap-2 sm:grid-cols-2">
+                <label className="grid gap-1">
+                  UTM naming style
+                  <select className={inputClass} value={naming.style} disabled={busy} onChange={(event) => {
+                    setNaming({ ...naming, style: event.target.value }); clearResult();
+                  }}>
+                    <option value="preserve">Keep existing spelling</option>
+                    <option value="lowercase">Lowercase</option>
+                    <option value="hyphen">Lowercase with hyphens</option>
+                    <option value="underscore">Lowercase with underscores</option>
+                  </select>
+                </label>
+                {(['source', 'medium', 'campaign'] as const).map((tag) => (
+                  <label key={tag} className="grid gap-1">
+                    Default {tag} (optional)
+                    <input className={inputClass} value={naming[tag]} disabled={busy} onChange={(event) => {
+                      setNaming({ ...naming, [tag]: event.target.value }); clearResult();
+                    }} />
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <p className="text-sm text-slate-600">
               {audit ? 'Include a URL column such as url, campaign_url, or final_url.'
                 : warning ? 'Include a domain or URL column in both files. Use source and date columns in the warning list to carry them into the report.'
@@ -172,7 +244,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
         )}
         <div className="flex flex-wrap gap-3">
           <button className={buttonClass} disabled={busy || (!brand && (!first || (!audit && !second)))}>
-            {brand ? 'Find lookalikes' : difference ? 'Compare exports' : warning ? 'Check warning list' : 'Audit campaign URLs'}
+            {brand ? 'Find lookalikes' : difference ? 'Compare exports' : warning ? 'Check warning list' : 'Preview URL fixes'}
           </button>
           {brand && busy && <button type="button" className="px-3 text-teal-900 underline" onClick={() => active.current?.abort()}>Cancel scan</button>}
         </div>
@@ -180,30 +252,48 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
       {status && <p role="status" className="mt-3 text-slate-600">{status}</p>}
       {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
       {result && (
-        <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="tool-print-report mt-5 rounded-lg border border-slate-200 bg-white p-5">
+          <h3 className="mb-1 text-lg font-bold">{brand ? 'Brand protection report' : tool.name}</h3>
+          {result.context && <p className="mb-2 break-words text-sm text-slate-600">{result.context}</p>}
+          <div className="flex flex-wrap items-center gap-3">
             <p role="status" className="font-semibold">{result.message}</p>
-            <button type="button" className={buttonClass} onClick={() => downloadCsv(tool.id.slice(5) + '.csv', result.header, result.rows)}>
-              {audit ? 'Download cleanup CSV' : 'Download full CSV'}
+            <button type="button" className={buttonClass + ' print:hidden'} onClick={() => downloadToolCsv(tool.id.slice(5) + '.csv', result.header, result.rows)}>
+              {audit ? 'Download corrected URLs CSV' : 'Download full CSV'}
             </button>
+            <button type="button" className={buttonClass + ' print:hidden'} onClick={printReport}>Print / Save PDF</button>
           </div>
           {result.rows.length > 0 && (
             <div className="mt-4 overflow-x-auto">
-              {result.rows.length > 25 && <p className="mb-2 text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
+              {result.rows.length > 25 && !printing && <p className="mb-2 text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
               <table className="w-full text-left text-sm">
                 <thead><tr>{result.header.map((name, index) => <th key={index} scope="col" className="border-b p-2">{name.replace(/_/g, ' ')}</th>)}</tr></thead>
-                <tbody>{result.rows.slice(0, 25).map((row, index) => (
+                <tbody>{(printing ? result.rows : result.rows.slice(0, 25)).map((row, index) => (
                   <tr key={index}>{result.header.map((_, column) => <td key={column} className="max-w-sm break-all border-b p-2">{row[column]}</td>)}</tr>
                 ))}</tbody>
               </table>
             </div>
           )}
-          {brand && <p className="mt-4 text-sm">
-            <a className="text-teal-900 underline" href="#tool-lookalike-comparison">Compare against a previous scan</a>
-            {' · '}
-            <a className="text-teal-900 underline" href="#tool-fake-shop-warnings">Check a fake shop warning list</a>
-          </p>}
-          {audit && <p className="mt-4 text-sm">Once your tags are consistent, <a className="text-teal-900 underline" href="#hyros">explore HYROS ad attribution</a> to see how campaign data can tie back to sales.</p>}
+          {brand && (
+            <div className="mt-4 text-sm">
+              <h4 className="font-semibold">Next steps</h4>
+              <ol className="list-decimal space-y-1 pl-5">
+                <li>Confirm which domains belong to you or an authorized partner.</li>
+                <li>Review exact warning-list matches and new lookalikes first. Record the source and date for anything you escalate.</li>
+                <li>Save this CSV as your baseline for the next scan.</li>
+              </ol>
+              <p className="mt-2 print:hidden">Want to see how Burton handled lookalike sites? <a className="text-teal-900 underline" href="https://odysee.com/@A.I.Sales:8/How-Burton-proactively-stopped-4K+-scam-websites-before-they-stole-its-customers'-payment-details:0">Watch the optional walkthrough</a>.</p>
+            </div>
+          )}
+          {(difference || warning) && <div className="mt-4 text-sm">
+            <h4 className="font-semibold">Next steps</h4>
+            <p>{difference ? 'Check whether newly listed domains are yours or belong to an authorized partner. Save the newer scan for your next comparison.'
+              : 'Verify exact matches against the named warning list and check the report date before escalating.'}</p>
+          </div>}
+          {audit && <div className="mt-4 text-sm">
+            <h4 className="font-semibold">Next steps</h4>
+            <p>Resolve conflicting tags and duplicates, check the suggested links, then import the approved URLs into your campaign workflow.</p>
+            <p className="mt-2 print:hidden"><a className="text-teal-900 underline" href="#hyros">Explore HYROS ad attribution</a> to connect campaigns to sales.</p>
+          </div>}
         </section>
       )}
     </article>

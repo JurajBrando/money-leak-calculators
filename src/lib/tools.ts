@@ -3,6 +3,7 @@ export type ToolKind =
   | 'site-order'
   | 'lead-list'
   | 'email-check'
+  | 'owner-economics'
   | 'lead-magnet'
   | 'domains'
   | 'tech-filter'
@@ -27,10 +28,12 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
-  {"id": "tool-brand-lookalikes", "name": "Brand Lookalike Report", "kind": "lead-magnet", "title": "Find domains that resemble your store", "blurb": "Search indexed domains for your brand, exclude domains you own, and export the evidence.", "intro": "Search indexed domains for your brand, exclude domains you own, and export the evidence.", "outputs": ["Full lookalike CSV"]},
+  {"id": "tool-product-ad-limits", "name": "Product Advertising Limits", "kind": "owner-economics", "title": "Which products can you afford to advertise?", "blurb": "Calculate break-even ROAS and acquisition limits per product.", "intro": "Upload a product or order-line CSV to calculate break-even ROAS and the maximum acquisition cost per product. The file stays in your browser.", "outputs": ["Product advertising limits CSV"]},
+  {"id": "tool-missed-lead-calculator", "name": "Missed Lead Calculator", "kind": "owner-economics", "title": "How many extra bookings would cover better follow-up?", "blurb": "Calculate the bookings needed to cover better follow-up.", "intro": "Estimate the value of missed inquiries and how many extra jobs or appointments would cover the monthly cost of better follow-up.", "outputs": ["Missed lead estimate CSV"]},
+  {"id": "tool-brand-lookalikes", "name": "Brand Protection Report", "kind": "lead-magnet", "title": "Find domains that resemble your store", "blurb": "Search indexed domains for your brand, exclude domains you own, and export the evidence.", "intro": "Search indexed domains for your brand, exclude domains you own, and export the evidence.", "outputs": ["Full lookalike CSV"]},
   {"id": "tool-lookalike-comparison", "name": "New Lookalike Comparison", "kind": "lead-magnet", "title": "See which lookalikes appeared since your last scan", "blurb": "Compare two scan exports locally and download the newly found domains.", "intro": "Compare two scan exports locally and download the newly found domains.", "outputs": ["New domains CSV"]},
   {"id": "tool-fake-shop-warnings", "name": "Fake Shop Warning List Check", "kind": "lead-magnet", "title": "Check lookalikes against a fake shop warning list", "blurb": "Compare your candidate domains with a warning-list CSV and see exact matches with their source and date.", "intro": "Compare your candidate domains with a warning-list CSV and see exact matches with their source and date.", "outputs": ["Warning matches CSV"]},
-  {"id": "tool-campaign-tagging", "name": "Campaign Tagging Audit", "kind": "lead-magnet", "title": "Find campaign tagging problems before they affect reporting", "blurb": "Check campaign URLs for missing, inconsistent, repeated, or duplicate UTM tags.", "intro": "Check campaign URLs for missing, inconsistent, repeated, or duplicate UTM tags.", "outputs": ["Cleanup CSV"]},
+  {"id": "tool-campaign-tagging", "name": "Fix My Campaign URLs", "kind": "lead-magnet", "title": "Fix your campaign URLs", "blurb": "Check campaign URLs for missing, inconsistent, repeated, or duplicate UTM tags.", "intro": "Check campaign URLs for missing, inconsistent, repeated, or duplicate UTM tags.", "outputs": ["Cleanup CSV"]},
   {"id":"tool-gleif","name":"GLEIF company search","blurb":"Search legal names and LEIs; inspect reported parent relationships.","kind":"business-intelligence","title":"GLEIF company search","intro":"Search legal names and LEIs; inspect reported parent relationships.","outputs":["Preview and downloadable results"]},
   {"id":"tool-ownership","name":"Corporate ownership","blurb":"Look up direct and ultimate accounting-consolidating parents by LEI.","kind":"business-intelligence","title":"Corporate ownership","intro":"Look up direct and ultimate accounting-consolidating parents by LEI.","outputs":["Preview and downloadable results"]},
   {"id":"tool-government","name":"Government contracts","blurb":"Search US federal contract awards by keyword and dates.","kind":"business-intelligence","title":"Government contracts","intro":"Search US federal contract awards by keyword and dates.","outputs":["Preview and downloadable results"]},

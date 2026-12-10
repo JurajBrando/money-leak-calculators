@@ -86,8 +86,10 @@ export async function lookalikeReport(input: string, exclusions: string, progres
 const required = ['utm_source', 'utm_medium', 'utm_campaign'];
 const tracked = [...required, 'utm_id', 'utm_term', 'utm_content'];
 
+const campaignUrlColumn = (csv: Csv) => findColumn(csv, ['url', 'campaign_url', 'destination_url', 'landing_page_url', 'landing_page', 'final_url', 'link', 'website']);
+
 export function auditCampaigns(csv: Csv): string[][] {
-  const column = findColumn(csv, ['url', 'campaign_url', 'destination_url', 'landing_page_url', 'landing_page', 'final_url', 'link', 'website']);
+  const column = campaignUrlColumn(csv);
   if (column < 0) throw new Error('Use a CSV with a URL column, such as final_url or campaign_url.');
   const variations = new Map<string, Set<string>>();
   const signatures = new Map<string, number>();
@@ -137,4 +139,98 @@ export function auditCampaigns(csv: Csv): string[][] {
     if ((signatures.get(signature) ?? 0) > 1) issues.push('Duplicate tags for the same landing page');
     return issues.length ? [[String(index + 1), value, [...new Set(issues)].join('; '), ...tracked.map((key) => tags.get(key)?.join(' | ') ?? '')]] : [];
   });
+}
+
+export interface CampaignNaming {
+  style: string;
+  source: string;
+  medium: string;
+  campaign: string;
+}
+
+export function repairCampaigns(csv: Csv, naming: CampaignNaming): string[][] {
+  const column = campaignUrlColumn(csv);
+  if (column < 0) throw new Error('Use a CSV with a URL column, such as final_url or campaign_url.');
+  const problems = new Map(auditCampaigns(csv).map(([row, , issues]) => [row, issues]));
+  const defaults = [naming.source, naming.medium, naming.campaign];
+  const format = (value: string) => {
+    const clean = value.trim();
+    if (naming.style === 'preserve') return clean;
+    const lower = clean.toLowerCase();
+    if (naming.style === 'lowercase') return lower;
+    return lower.replace(/[\s_-]+/g, naming.style === 'underscore' ? '_' : '-');
+  };
+  return csv.rows.map((row, index) => {
+    const original = row[column] ?? '';
+    const number = String(index + 1);
+    const notes = problems.get(number);
+    try {
+      const url = new URL(original.trim());
+      if (!/^https?:$/.test(url.protocol)) throw new Error();
+      const before = url.search;
+      const params = new URLSearchParams(before);
+      const review: string[] = [];
+      tracked.forEach((tag) => {
+        const keys = [...new Set([...params.keys()].filter((key) => key.toLowerCase() === tag))];
+        const values = [...new Set(keys.flatMap((key) => params.getAll(key)).map(format).filter(Boolean))];
+        if (values.length > 1) {
+          review.push('Choose a value for ' + tag);
+          return;
+        }
+        const requiredIndex = required.indexOf(tag);
+        const value = values[0] ?? format(defaults[requiredIndex] ?? '');
+        if (!value && requiredIndex >= 0) review.push('Supply ' + tag);
+        if (keys.length === 1 && keys[0] === tag && params.getAll(tag).length === 1 && params.get(tag) === value) return;
+        keys.forEach((key) => params.delete(key));
+        if (value) params.append(tag, value);
+      });
+      const changed = params.toString() !== new URLSearchParams(before).toString();
+      if (changed) {
+        // Keep the original URL's non-UTM query bytes and encoding intact.
+        const rawQuery = before.slice(1).split('&').filter(Boolean);
+        const changedKeys = new Set([...new Set([...new URLSearchParams(before).keys(), ...params.keys()])].filter((key) =>
+          JSON.stringify(new URLSearchParams(before).getAll(key)) !== JSON.stringify(params.getAll(key))));
+        const kept = rawQuery.filter((part) => {
+          const key = new URLSearchParams(part).keys().next().value;
+          return !key || !changedKeys.has(key);
+        });
+        const replacements = new URLSearchParams([...params].filter(([key]) => changedKeys.has(key)));
+        url.search = [...kept, replacements.toString()].filter(Boolean).join('&');
+      }
+      const corrected = changed ? url.href : original;
+      if (notes?.includes('Duplicate tags for the same landing page')) review.push('Review duplicate campaign URLs');
+      const status = review.length || (!changed && notes) ? 'Review' : changed ? 'Suggested fix' : 'OK';
+      return [number, original, corrected, status, [notes, ...review].filter(Boolean).join('; ')];
+    } catch {
+      return [number, original, '', 'Review', notes ?? 'Invalid URL'];
+    }
+  });
+}
+
+export function matchUploadedLookalikes(input: string, exclusions: string, csv: Csv, source: string): string[][] {
+  const official = parseDomain(hostname(input), { allowPrivateDomains: true });
+  const brand = official.domainWithoutSuffix ?? '';
+  const ignored = [official.domain, ...exclusions.split(/[\s,]+/).filter(Boolean).map(hostname)]
+    .filter((name): name is string => !!name).map((name) => name.replace(/^www\./, ''));
+  const date = findColumn(csv, ['first_seen', 'observation_date', 'date']);
+  const rows: string[][] = [];
+  for (const [domain, entries] of domainRows(csv)) {
+    if (ignored.some((name) => domain === name || domain.endsWith('.' + name))) continue;
+    const label = parseDomain(domain, { allowPrivateDomains: true }).domainWithoutSuffix ?? '';
+    if (!label || !brand) continue;
+    let reason = '';
+    if (label === brand) reason = 'Same brand, different suffix';
+    else if (label.includes(brand)) reason = 'Brand appears within domain name';
+    else if (brand.length >= 4) {
+      const firstDifference = [...label].findIndex((character, i) => character !== brand[i]);
+      const at = firstDifference < 0 ? Math.min(label.length, brand.length) : firstDifference;
+      if (label.length === brand.length && at < label.length) {
+        if (label[at] === brand[at + 1] && label[at + 1] === brand[at] && label.slice(at + 2) === brand.slice(at + 2)) reason = 'Adjacent characters swapped';
+        else if (label.slice(at + 1) === brand.slice(at + 1)) reason = 'One character replaced';
+      } else if (brand.length === label.length + 1 && brand.slice(at + 1) === label.slice(at)) reason = 'One character omitted';
+      else if (label.length === brand.length + 1 && label.slice(at + 1) === brand.slice(at)) reason = 'One character added';
+    }
+    if (reason) rows.push([domain, reason, entries[0][date] ?? '', entries[0][date] ? 'Uploaded observation' : '', official.domain ?? '', source]);
+  }
+  return rows;
 }
