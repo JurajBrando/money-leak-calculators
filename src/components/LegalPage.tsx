@@ -15,6 +15,19 @@ function ContactEmail() {
   return <a className="font-semibold text-teal-900 underline underline-offset-4 break-all" href={'mailto:' + contact}>{contact}</a>;
 }
 
+function OperatorDetails() {
+  return (
+    <dl className="space-y-2">
+      <div><dt className="font-semibold">Registered business name</dt><dd>Juraj Brandobur</dd></div>
+      <div><dt className="font-semibold">Registered place of business</dt><dd>Dukelská 1388/47, 900 01 Modra, Slovakia</dd></div>
+      <div><dt className="font-semibold">Business identification number (IČO)</dt><dd>46598014</dd></div>
+      <div><dt className="font-semibold">Trade register (Živnostenský register)</dt><dd>
+        Okresný úrad Pezinok, no. 130-22359 · <a className="underline" href="https://rpo.minv.sk/new/organization/3577442">Official register entry</a>
+      </dd></div>
+    </dl>
+  );
+}
+
 export default function LegalPage({ page }: { page: LegalPageId }) {
   return (
     <article className="mx-auto w-full max-w-3xl space-y-6 rounded-xl border border-slate-200 bg-white p-5 text-slate-800 sm:p-9 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_p+p]:mt-3">
@@ -25,8 +38,17 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
           <Mail className="mt-1 shrink-0" size={18} aria-hidden="true" />
           <div><p className="font-semibold">Efficient Ads · A.I. Marketing</p><p><ContactEmail /></p></div>
         </div>
+        <section>
+          <h2>Website operator</h2>
+          <OperatorDetails />
+        </section>
       </>}
       {page === 'privacy' && <>
+        <section>
+          <h2>Data controller</h2>
+          <OperatorDetails />
+          <p className="mt-3">For privacy questions or requests, email <ContactEmail />.</p>
+        </section>
         <section>
           <h2>Visiting the site</h2>
           <p>Efficient Ads is hosted on GitHub Pages. Hosting providers receive technical request information such as your IP address and requested page to deliver and secure the site. See the <a className="underline" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
@@ -43,7 +65,7 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
         <section>
           <h2>Email and privacy requests</h2>
           <p>If you email us, we receive your address, message, and any attachments through Gmail. We use this information to respond and handle the request, based on our legitimate interest in managing correspondence. We keep it for as long as needed for those purposes and any applicable legal obligations.</p>
-          <p>Where the GDPR applies, you may request access, correction, erasure, restriction or portability, and object to processing where applicable. Email <ContactEmail />. You may also complain to the <a className="underline" href="https://dataprotection.gov.sk/">Slovak Office for Personal Data Protection</a> or your local supervisory authority.</p>
+          <p>Where the GDPR applies, you may request access, correction, erasure, restriction or portability, and object to processing where applicable. You may also complain to the <a className="underline" href="https://dataprotection.gov.sk/">Slovak Office for Personal Data Protection</a> or your local supervisory authority.</p>
         </section>
       </>}
       {page === 'terms' && <>
