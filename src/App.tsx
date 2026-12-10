@@ -26,6 +26,7 @@ import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { getResource } from '@/lib/resources';
 import { getTool } from '@/lib/tools';
 import FreeCatalogue from '@/components/FreeCatalogue';
+import LegalPage, { legalLinks, type LegalPageId } from '@/components/LegalPage';
 
 const FREE_TOOLS_TAB = 'Free Tools';
 const FREE_RESOURCES_TAB = 'Free Resources';
@@ -68,6 +69,7 @@ function Chip({
 
 interface Route {
   home: boolean;
+  legal?: LegalPageId;
   library?: 'tools' | 'resources';
   calc: string | null;
   tool: string | null;
@@ -80,6 +82,7 @@ function routeFromHash(): Route {
   if (h === 'free-tools' || h === 'free-resources') return {
     home: false, library: h === 'free-tools' ? 'tools' : 'resources', calc: null, tool: null, resource: null,
   };
+  if (Object.prototype.hasOwnProperty.call(legalLinks, h)) return { home: false, legal: h as LegalPageId, calc: null, tool: null, resource: null };
   if (getTool(h)) return { home: false, calc: null, tool: h, resource: null };
   if (getResource(h)) return { home: false, calc: null, tool: null, resource: h };
   return { home: false, calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
@@ -151,7 +154,7 @@ export default function App() {
     if (target) select(target.calcs[0].id);
   };
 
-  const activeTab = route.home ? RECOMMENDED_TAB
+  const activeTab = route.legal ? undefined : route.home ? RECOMMENDED_TAB
     : tool || route.library === 'tools' ? FREE_TOOLS_TAB
     : resource || route.library === 'resources' ? FREE_RESOURCES_TAB
     : category.label;
@@ -223,7 +226,9 @@ export default function App() {
           <ArrowLeft size={16} aria-hidden="true" /> Back to {tool ? FREE_TOOLS_TAB : FREE_RESOURCES_TAB}
         </a>}
 
-        {route.home ? (
+        {route.legal ? (
+          <LegalPage key={route.legal} page={route.legal} />
+        ) : route.home ? (
           <OffersHome onFreeTools={() => selectTab(FREE_TOOLS_TAB)} />
         ) : route.library ? (
           <FreeCatalogue key={route.library} kind={route.library} />
@@ -282,6 +287,11 @@ export default function App() {
       <footer className="ea-footer">
         <div className="ea-footer-inner flex flex-wrap justify-between gap-3">
           <p>Calculators provide estimates. Efficient Ads may earn a commission from referral links at no extra cost to you.</p>
+          <nav aria-label="Site information" className="flex flex-wrap gap-x-4 gap-y-2">
+            {Object.entries(legalLinks).map(([id, label]) => (
+              <a key={id} href={'#' + id} className="underline underline-offset-4" aria-current={route.legal === id ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>
           {route.home && <a className="underline" href="https://unsplash.com/photos/QckxruozjRg">Photo by Annie Spratt</a>}
         </div>
       </footer>
