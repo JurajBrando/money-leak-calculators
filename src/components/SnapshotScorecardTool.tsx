@@ -46,11 +46,12 @@ export default function SnapshotScorecardTool({ seo }: { seo: boolean }) {
   };
 
   return (
-    <article className="mt-6">
-      <h2 className="text-2xl font-bold">{seo ? 'SEO Keyword Scorecard' : 'Price & Stock Snapshot Compare'}</h2>
-      <p className="mt-2 text-slate-600">Files stay in your browser. No signup required.</p>
-      {!seo && <form className="my-4 grid max-w-3xl gap-3 rounded-lg border border-slate-200 bg-white p-5" onSubmit={(event) => { void run(event, true); }}>
-        <h3 className="font-bold">Extract a snapshot from a saved product page</h3>
+    <article>
+      <header className="ea-library-hero mb-4"><h1>{seo ? 'SEO Keyword Scorecard' : 'Price & Stock Snapshot Compare'}</h1>
+      <p>Files stay in your browser. No signup required.</p></header>
+      <div className={seo ? 'ea-tool-layout' : 'ea-tool-layout ea-tool-layout-pair'}>
+      {!seo && <form className="ea-tool-panel" onSubmit={(event) => { void run(event, true); }}>
+        <h3 className="ea-panel-title">Extract a snapshot from a saved product page</h3>
         <p className="text-sm text-slate-600">Upload a saved HTML page with Product structured data. It needs a SKU, price, and currency. Stock is marked unknown when unavailable.</p>
         <label className="grid gap-1">Saved HTML product page
           <input type="file" accept=".html,.htm,text/html" disabled={busy} onChange={(event) => setHtml(event.target.files?.[0])} />
@@ -63,8 +64,8 @@ export default function SnapshotScorecardTool({ seo }: { seo: boolean }) {
         </label>
         <div><button className={buttonClass} disabled={!html || busy}>Extract product snapshot</button></div>
       </form>}
-      <form className="my-4 grid max-w-3xl gap-3 rounded-lg border border-slate-200 bg-white p-5" onSubmit={(event) => { void run(event); }}>
-        <h3 className="font-bold">{seo ? 'Compare two search performance exports' : 'Compare two product snapshots'}</h3>
+      <form className="ea-tool-panel" onSubmit={(event) => { void run(event); }}>
+        <h3 className="ea-panel-title">{seo ? 'Compare two search performance exports' : 'Compare two product snapshots'}</h3>
         <p className="text-sm text-slate-600">{seo
           ? 'Use one row per query with clicks, impressions, and average position. The scorecard shows up to 30 current keywords ranked by impressions. Positive position improvement means a higher ranking.'
           : 'Use CSVs with seller, sku, price, currency, and stock columns. Stock values are in_stock, out_of_stock, or unknown. Only matched rows are compared.'}</p>
@@ -74,6 +75,7 @@ export default function SnapshotScorecardTool({ seo }: { seo: boolean }) {
           {seo ? 'Build SEO scorecard' : 'Compare price and stock'}
         </button></div>
       </form>
+      </div>
       {busy && <p role="status">Reading files…</p>}
       {error && <p role="alert" className="text-red-800">{error}</p>}
       {result && <section className="mt-4 rounded-lg border border-slate-200 bg-white p-5">

@@ -155,3 +155,53 @@ body { background: #f8f9f4; }
 @media (max-width: 650px) {
   #offer-calculator, #offer-results { scroll-margin-top: 14px; }
 }
+.ea-library { display: grid; gap: 23px; }
+.ea-library-hero { padding: clamp(20px, 4vw, 40px); border-radius: 17px; background: #eaf0dc; }
+.ea-library-hero h1 { margin: 0; color: var(--ea-ink); font: 800 clamp(1.95rem, 5vw, 3.75rem)/1.08 var(--ea-heading); letter-spacing: -.055em; }
+.ea-library-hero p { margin-block: 9px 0; max-width: 70ch; color: #405447; }
+.ea-library-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); gap: 10px; }
+.ea-library-filter { min-width: 0; display: flex; align-items: center; gap: 9px; border: 1px solid var(--ea-line); border-radius: 9px; background: #fff; padding-inline: 11px; color: #315645; }
+.ea-library-filter select { min-width: 0; width: 100%; background: transparent; padding-block: 10px; font-size: .9rem; }
+.ea-library-group h2 { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; font: 800 1.21rem var(--ea-heading); }
+.ea-library-group h2 svg { flex: 0 0 auto; color: #31614c; }
+.ea-library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.ea-library-card, .ea-tool-panel { min-width: 0; border: 1px solid var(--ea-line); border-radius: 12px; background: white; padding: 15px; }
+.ea-library-card { display: flex; align-items: flex-start; flex-direction: column; }
+.ea-library-card h3, .ea-panel-title { font: 800 1rem/1.26 var(--ea-heading); }
+.ea-library-card p { margin: 6px 0 12px; font-size: .88rem; color: var(--ea-muted); }
+.ea-library-card .ea-action { margin-top: auto; }
+.ea-free-detail { gap: 14px; }
+.ea-free-detail > article, .ea-free-detail > div { min-width: 0; margin-top: 0; }
+.ea-tool-layout { display: grid; gap: 12px; }
+.ea-tool-layout-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.ea-tool-panel { display: grid; gap: 11px; }
+.ea-action,
+.ea-free-detail :is(button[type="submit"],button:not([type]),button.bg-teal-800,button.border-teal-800,a.bg-teal-800,a.border-teal-800,a[download]) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px;
+  max-width: 100%; padding: 8px 13px; border: 1px solid transparent; border-radius: 8px;
+  font-size: .88rem; font-weight: 700; line-height: 1.3; text-decoration: none; cursor: pointer;
+}
+.ea-action-primary, .ea-free-detail :is(button[type="submit"],button:not([type]),button.bg-teal-800,a.bg-teal-800) { background: #214237; border-color: #214237; color: white; }
+.ea-action-primary:hover, .ea-free-detail :is(button[type="submit"],button:not([type]),button.bg-teal-800,a.bg-teal-800):hover { background: #305a49; }
+.ea-action-secondary, .ea-free-detail :is(button.border-teal-800,a.border-teal-800,a[download]:not(.ea-action-primary)) { background: white; border-color: #a7bdb0; color: #214237; }
+.ea-action-secondary:hover, .ea-free-detail :is(button.border-teal-800,a.border-teal-800,a[download]:not(.ea-action-primary)):hover { background: #edf4eb; }
+.ea-free-detail :is(.ea-action,button):disabled { opacity: .53; cursor: not-allowed; }
+.ea-field, .ea-free-detail :is(input[type="number"],input[type="file"]) {
+  display: block; min-width: 0; max-width: 100%; width: 100%; min-height: 40px;
+  border: 1px solid #b8c8be; border-radius: 8px; padding: 8px 10px; background: #fff; color: #172c25; font-size: .92rem;
+}
+.ea-free-detail input[type="file"] { padding: 4px; font-size: .83rem; }
+.ea-free-detail input[type="file"]::file-selector-button {
+  margin-right: 9px; padding: 7px 10px; border: 1px solid #b8c8be; border-radius: 6px;
+  color: #214237; background: #edf4eb; font: inherit; font-weight: 700; cursor: pointer;
+}
+.ea-free-detail :is(form,fieldset,label) { min-width: 0; }
+.ea-free-detail :is(input,select,textarea):focus-visible { outline: 2px solid #2b6f56; outline-offset: 1px; }
+@media print {
+  .ea-free-detail .print\:hidden { display: none !important; }
+}
+@media (max-width: 900px) { .ea-library-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 650px) {
+  .ea-library { gap: 16px; }
+  .ea-library-controls,.ea-library-grid,.ea-tool-layout-pair { grid-template-columns: minmax(0,1fr); }
+}

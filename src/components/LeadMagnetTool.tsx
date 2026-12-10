@@ -7,8 +7,10 @@ import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
 import { domainRows, findColumn, lookalikeReport, matchUploadedLookalikes, repairCampaigns, type CampaignNaming } from '@/lib/leadMagnetTools';
 import type { ToolDef } from '@/lib/tools';
 
-export const inputClass = 'w-full rounded-md border border-slate-300 bg-white p-2 text-slate-900';
-export const buttonClass = 'rounded-md bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
+import { fieldClass, primaryAction, secondaryAction } from '@/lib/toolUi';
+
+export const inputClass = fieldClass;
+export const buttonClass = primaryAction;
 const summary = new Intl.NumberFormat();
 
 interface Result extends Csv {
@@ -255,7 +257,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           <button className={buttonClass} disabled={busy || (!brand && (!first || (!audit && !second)))}>
             {brand ? 'Find lookalikes' : difference ? 'Compare exports' : warning ? 'Check warning list' : 'Preview URL fixes'}
           </button>
-          {brand && busy && <button type="button" className="px-3 text-teal-900 underline" onClick={() => active.current?.abort()}>Cancel scan</button>}
+          {brand && busy && <button type="button" className={secondaryAction} onClick={() => active.current?.abort()}>Cancel scan</button>}
         </div>
       </form>
       {status && <p role="status" className="mt-3 text-slate-600">{status}</p>}

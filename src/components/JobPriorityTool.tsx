@@ -1,3 +1,4 @@
+import { secondaryAction } from '@/lib/toolUi';
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { buttonClass, inputClass } from './LeadMagnetTool';
@@ -105,15 +106,15 @@ export default function JobPriorityTool() {
                   onChange={(event) => update(job.id, field, event.target.value)} />
               </label>
             ))}
-            {jobs.length > 1 && <button type="button" className="px-2 py-2 text-sm text-teal-900 underline" aria-label={'Remove job ' + (index + 1)}
+            {jobs.length > 1 && <button type="button" className={secondaryAction} aria-label={'Remove job ' + (index + 1)}
               onClick={() => { setJobs(jobs.filter((entry) => entry.id !== job.id)); setRanked([]); setError(''); }}>Remove</button>}
           </fieldset>
         ))}
         <div className="flex flex-wrap gap-3">
           <button className={buttonClass}>Rank jobs</button>
-          <button type="button" disabled={jobs.length >= worksheetRows} className="px-2 text-teal-900 underline disabled:text-slate-500"
+          <button type="button" disabled={jobs.length >= worksheetRows} className={secondaryAction}
             onClick={() => { setJobs([...jobs, emptyJob(nextId)]); setNextId(nextId + 1); }}>Add job</button>
-          <button type="button" className="px-2 text-teal-900 underline" onClick={() => print('blank')}>Print blank worksheet</button>
+          <button type="button" className={secondaryAction} onClick={() => print('blank')}>Print blank worksheet</button>
         </div>
         {jobs.length >= worksheetRows && <p className="text-sm text-slate-600">Eight jobs fit on one worksheet.</p>}
         {error && <p role="alert" className="text-red-800">{error}</p>}
@@ -128,7 +129,7 @@ export default function JobPriorityTool() {
           <p className="text-sm text-slate-600">Review low or negative contributions before quoting. Check deadlines and whether the jobs fit your available hours before committing.</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={buttonClass} onClick={() => print('filled')}>Print ranked worksheet</button>
-            <button type="button" className="px-2 text-teal-900 underline" onClick={() => downloadToolCsv('job-priority.csv',
+            <button type="button" className={secondaryAction} onClick={() => downloadToolCsv('job-priority.csv',
               [...headers.slice(0, 3), resource, ...headers.slice(4)],
               ranked.map(({ job, contribution, rate }) => [job.name, job.revenue, job.costs, job.hours, contribution.toFixed(2), rate.toFixed(2)]))}>Download ranking CSV</button>
             <a className="px-2 py-2 text-teal-900 underline" href={resource === 'Treatment-room hours' ? '#dermis' : '#quoteiq'}>

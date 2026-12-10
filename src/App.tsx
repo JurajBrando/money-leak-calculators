@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChartNoAxesColumnIncreasing, Search } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesColumnIncreasing } from 'lucide-react';
 import CalcView from '@/components/CalcView';
 import BusinessDataTool from '@/components/BusinessDataTool';
 import BusinessIntelligence from '@/components/BusinessIntelligence';
@@ -23,9 +23,9 @@ import OvertureLeads from '@/components/OvertureLeads';
 import ResourceView from '@/components/ResourceView';
 import TechFilter from '@/components/TechFilter';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
-import { RESOURCES, getResource } from '@/lib/resources';
-import { TOOLS, getTool } from '@/lib/tools';
-import { resourceLabel, toolLabel } from '@/lib/labels';
+import { getResource } from '@/lib/resources';
+import { getTool } from '@/lib/tools';
+import FreeCatalogue from '@/components/FreeCatalogue';
 
 const FREE_TOOLS_TAB = 'Free Tools';
 const FREE_RESOURCES_TAB = 'Free Resources';
@@ -66,41 +66,9 @@ function Chip({
   );
 }
 
-function Catalogue({ group, onSelect }: {
-  group: { label: string; items: ChipDef[] };
-  onSelect: (id: string) => void;
-}) {
-  const [query, setQuery] = useState('');
-  const [showAll, setShowAll] = useState(false);
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const matching = group.items.filter((item) => words.every((word) => (item.label + ' ' + item.hint).toLowerCase().includes(word)));
-  const visible = words.length || showAll ? matching : matching.filter((item, index) => index < 8 || item.active);
-  return (
-    <nav aria-label={group.label} className="ea-catalogue">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2>{group.label}</h2>
-        <label className="ea-search">
-          <Search size={17} aria-hidden="true" />
-          <span className="sr-only">Search {group.label.toLowerCase()}</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={'Search ' + group.label.toLowerCase()} />
-        </label>
-      </div>
-      {words.length > 0 && <p className="ea-search-status" role="status">{matching.length} {matching.length === 1 ? 'match' : 'matches'}</p>}
-      {visible.length ? (
-        <div className="flex flex-wrap gap-2">
-          {visible.map((chip) => <Chip key={chip.id} chip={chip} onSelect={onSelect} />)}
-        </div>
-      ) : <p className="text-sm text-slate-600">No results. Try a different keyword.</p>}
-      {!words.length && group.items.length > 8 && (
-        <button type="button" className="mt-3 text-sm font-semibold text-teal-900 underline" aria-expanded={showAll}
-          onClick={() => setShowAll(!showAll)}>{showAll ? 'Show fewer' : 'Show all ' + group.items.length}</button>
-      )}
-    </nav>
-  );
-}
-
 interface Route {
   home: boolean;
+  library?: 'tools' | 'resources';
   calc: string | null;
   tool: string | null;
   resource: string | null;
@@ -109,6 +77,9 @@ interface Route {
 function routeFromHash(): Route {
   const h = window.location.hash.replace('#', '');
   if (!h || h === 'start') return { home: true, calc: null, tool: null, resource: null };
+  if (h === 'free-tools' || h === 'free-resources') return {
+    home: false, library: h === 'free-tools' ? 'tools' : 'resources', calc: null, tool: null, resource: null,
+  };
   if (getTool(h)) return { home: false, calc: null, tool: h, resource: null };
   if (getResource(h)) return { home: false, calc: null, tool: null, resource: h };
   return { home: false, calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
@@ -145,8 +116,8 @@ export default function App() {
 
   const tabs = [
     ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
-    { label: FREE_TOOLS_TAB, count: TOOLS.length },
-    { label: FREE_RESOURCES_TAB, count: RESOURCES.length },
+    { label: FREE_TOOLS_TAB },
+    { label: FREE_RESOURCES_TAB },
   ];
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
@@ -158,28 +129,6 @@ export default function App() {
     active: c.id === calc.id && !route.home,
   })), [category, calc.id, route.home]);
 
-  const freeGroup = useMemo(() => {
-    if (tool) return {
-      label: FREE_TOOLS_TAB,
-      items: TOOLS.map((t) => ({
-        id: t.id,
-        label: toolLabel(t),
-        hint: t.blurb,
-        active: t.id === tool.id,
-      })),
-    };
-    if (resource) return {
-      label: FREE_RESOURCES_TAB,
-      items: RESOURCES.map((r) => ({
-        id: r.id,
-        label: resourceLabel(r),
-        hint: r.blurb,
-        active: r.id === resource.id,
-      })),
-    };
-    return null;
-  }, [tool, resource]);
-
   const select = (id: string) => {
     window.location.hash = id;
     setRoute(routeFromHash());
@@ -187,11 +136,11 @@ export default function App() {
 
   const selectTab = (label: string) => {
     if (label === FREE_TOOLS_TAB) {
-      select(tool?.id ?? TOOLS[0].id);
+      select('free-tools');
       return;
     }
     if (label === FREE_RESOURCES_TAB) {
-      select(resource?.id ?? RESOURCES[0].id);
+      select('free-resources');
       return;
     }
     if (label === RECOMMENDED_TAB) {
@@ -203,8 +152,8 @@ export default function App() {
   };
 
   const activeTab = route.home ? RECOMMENDED_TAB
-    : tool ? FREE_TOOLS_TAB
-    : resource ? FREE_RESOURCES_TAB
+    : tool || route.library === 'tools' ? FREE_TOOLS_TAB
+    : resource || route.library === 'resources' ? FREE_RESOURCES_TAB
     : category.label;
 
   const onTypeKey = (
@@ -269,11 +218,15 @@ export default function App() {
         </div>
       </header>
 
-      <main className="ea-main flex flex-col gap-6">
-        {freeGroup && <Catalogue key={freeGroup.label} group={freeGroup} onSelect={select} />}
+      <main className={'ea-main flex flex-col gap-6' + (tool || resource ? ' ea-free-detail' : '')}>
+        {(tool || resource) && <a className="ea-back-link" href={tool ? '#free-tools' : '#free-resources'}>
+          <ArrowLeft size={16} aria-hidden="true" /> Back to {tool ? FREE_TOOLS_TAB : FREE_RESOURCES_TAB}
+        </a>}
 
         {route.home ? (
           <OffersHome onFreeTools={() => selectTab(FREE_TOOLS_TAB)} />
+        ) : route.library ? (
+          <FreeCatalogue key={route.library} kind={route.library} />
         ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (

@@ -1,8 +1,7 @@
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 
-const inputClass = 'w-full rounded-md border border-slate-300 bg-white p-2 text-slate-900';
-const actionClass = 'rounded-md bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
+import { fieldClass as inputClass, primaryAction as actionClass, secondaryAction } from '@/lib/toolUi';
 const tags = [
   { key: 'utm_source', label: 'Source', placeholder: 'newsletter', required: true },
   { key: 'utm_medium', label: 'Medium', placeholder: 'email', required: true },
@@ -110,9 +109,9 @@ export default function CampaignQrBuilder() {
                 value={result.link} onFocus={(event) => event.target.select()} />
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-teal-900">
-              <button type="button" className="underline" onClick={() => { void copy(); }}>Copy link</button>
-              <a className="underline" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
-              <a className="underline" href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
+              <button type="button" className={secondaryAction} onClick={() => { void copy(); }}>Copy link</button>
+              <a className={secondaryAction} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
+              <a className={secondaryAction} href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
             </div>
             {copyStatus && <p role="status" className="mt-2 text-sm text-slate-600">{copyStatus}</p>}
           </div>

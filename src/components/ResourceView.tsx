@@ -1,3 +1,4 @@
+import { primaryAction, secondaryAction } from '@/lib/toolUi';
 import { useEffect, useState } from 'react';
 import type { ResourceCommand, ResourceDef } from '@/lib/resources';
 import DomainDatasets from '@/components/DomainDatasets';
@@ -28,7 +29,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[0.75rem] font-medium text-slate-700 transition hover:border-slate-400 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+      className={secondaryAction}
     >
       {copied ? 'Copied' : 'Copy'}
     </button>
@@ -57,13 +58,13 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
 
   return (
     <div className="flex flex-col gap-6 animate-rise">
-      <header className="max-w-[62ch]">
+      <header className="ea-library-hero">
         <p className="m-0 mb-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
           Free resource &middot; {resource.name}
         </p>
-        <h2 className="text-balance text-[clamp(1.5rem,4.2vw,2.1rem)] font-semibold leading-[1.15] text-slate-900">
+        <h1>
           {resource.title}
-        </h2>
+        </h1>
         <p className="mt-2 text-[1rem] leading-relaxed text-slate-600">{resource.intro}</p>
       </header>
 
@@ -72,7 +73,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="m-0 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-            Get it
+            Downloads and access
           </h3>
 
           {resource.panel ? (
@@ -96,7 +97,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
                   href={primary.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-md border border-teal-800 px-[18px] py-2 text-[0.92rem] font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
+                  className={secondaryAction}
                 >
                   {primary.label}
                 </a>
@@ -110,7 +111,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
                   href={primary.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-md bg-teal-800 px-[18px] py-2.5 font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                  className={primaryAction}
                 >
                   {primary.label}
                 </a>

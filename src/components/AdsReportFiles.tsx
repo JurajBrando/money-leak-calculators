@@ -110,7 +110,7 @@ export default function AdsReportFiles() {
                     <a
                       key={file.path}
                       href={adsFileUrl(file.path)}
-                      className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[0.75rem] font-medium text-teal-900 hover:border-teal-800"
+                      className="ea-action ea-action-secondary flex-none"
                     >
                       Part {file.part}
                     </a>

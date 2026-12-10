@@ -1,3 +1,4 @@
+import { secondaryAction } from '@/lib/toolUi';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
 import { exportPortraitClip } from '@/lib/portraitClip';
@@ -89,7 +90,7 @@ export default function VerticalClipTool() {
         <p className="text-sm text-slate-600">Clips can be up to 60 seconds. Keep this tab open while the clip exports in real time. The download is WebM or MP4, depending on browser support.</p>
         <div className="flex flex-wrap gap-3">
           <button className={buttonClass} disabled={!duration || busy}>Export vertical clip</button>
-          {busy && <button className="text-teal-900 underline" type="button" onClick={() => activity.current?.abort()}>Cancel export</button>}
+          {busy && <button className={secondaryAction} type="button" onClick={() => activity.current?.abort()}>Cancel export</button>}
         </div>
         {busy && <p role="status">Exporting… {Math.round(Math.max(0, Math.min(1, progress)) * 100)}%</p>}
         {error && <p role="alert" className="text-red-800">{error}</p>}
@@ -97,7 +98,7 @@ export default function VerticalClipTool() {
       {output && <section className="mt-4 rounded-lg border border-slate-200 bg-white p-5">
         <h3 className="mb-2 font-bold">Exported clip</h3>
         <video className="mb-3 max-h-96 rounded bg-slate-900" src={output.url} controls playsInline />
-        <a className={buttonClass + ' inline-block'} href={output.url} download={'vertical-clip.' + output.extension}>Download vertical clip</a>
+        <a className={buttonClass} href={output.url} download={'vertical-clip.' + output.extension}>Download vertical clip</a>
       </section>}
     </article>
   );

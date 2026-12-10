@@ -53,7 +53,7 @@ export default function WdcFiles() {
             <span className="font-mono text-[0.76rem] text-slate-600">part_{index}.gz</span>
             <a
               href={wdcPart(current.id, index)}
-              className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[0.75rem] font-medium text-teal-900 hover:border-teal-800"
+              className="ea-action ea-action-secondary flex-none"
             >
               Download
             </a>

@@ -151,7 +151,7 @@ export default function DomainDatasets() {
                 {row.download_url ? (
                   <a
                     href={datasetUrl(row.download_url)}
-                    className="mt-0.5 flex-none rounded border border-slate-300 bg-white px-2 py-0.5 text-[0.75rem] font-medium text-teal-900 hover:border-teal-800"
+                    className="ea-action ea-action-secondary flex-none"
                   >
                     Download
                   </a>
@@ -170,7 +170,7 @@ export default function DomainDatasets() {
             <button
               type="button"
               onClick={loadMore}
-              className="mt-2 text-[0.82rem] font-medium text-teal-900 underline underline-offset-2"
+              className="ea-action ea-action-secondary mt-2"
             >
               Load more files
             </button>
