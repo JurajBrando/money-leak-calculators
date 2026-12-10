@@ -20,6 +20,12 @@ import { TOOLS, getTool } from '@/lib/tools';
 import { resourceLabel, toolLabel } from '@/lib/labels';
 
 const FREE_TAB = 'Free Tools & Data';
+/** Tools with enough reach to sit in the top bar, not inside Free Tools. */
+const TOOL_TABS = ['tool-domains', 'tool-tech-filter', 'tool-overture-leads'];
+const toolTabLabel = (id: string): string => {
+  const found = getTool(id);
+  return found ? toolLabel(found) : id;
+};
 const RECOMMENDED_TAB = 'Recommended Software';
 
 interface ChipDef {
@@ -106,12 +112,15 @@ export default function App() {
     [route.resource],
   );
 
-  const tabs = useMemo(
+  const freeTools = useMemo(() => TOOLS.filter((t) => !TOOL_TABS.includes(t.id)), []);
+
+  const tabs = useMemo<{ label: string; count?: number }[]>(
     () => [
       ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
-      { label: FREE_TAB, count: TOOLS.length + RESOURCES.length },
+      ...TOOL_TABS.map((id) => ({ label: toolTabLabel(id) })),
+      { label: FREE_TAB, count: freeTools.length + RESOURCES.length },
     ],
-    [],
+    [freeTools],
   );
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
@@ -125,9 +134,10 @@ export default function App() {
   );
 
   const chips = useMemo<ChipDef[]>(() => {
+    if (tool && TOOL_TABS.includes(tool.id)) return [];
     if (tool || resource)
       return [
-        ...TOOLS.map((t) => ({
+        ...freeTools.map((t) => ({
           id: t.id,
           label: toolLabel(t),
           hint: `${t.name} ? ${t.blurb}`,
@@ -146,14 +156,15 @@ export default function App() {
       hint: c.blurb,
       active: c.id === calc.id && !route.home,
     }));
-  }, [tool, resource, viewCategory, calc, route.home]);
+  }, [tool, resource, viewCategory, calc, route.home, freeTools]);
 
   const freeGroups = useMemo(() => {
     if (!(tool || resource)) return null;
+    if (tool && TOOL_TABS.includes(tool.id)) return null;
     return [
       {
         label: 'Free tools',
-        items: TOOLS.map((t) => ({
+        items: freeTools.map((t) => ({
           id: t.id,
           label: toolLabel(t),
           hint: `${t.name} ? ${t.blurb}`,
@@ -170,7 +181,7 @@ export default function App() {
         })),
       },
     ];
-  }, [tool, resource]);
+  }, [tool, resource, freeTools]);
 
   const select = (id: string) => {
     window.location.hash = id;
@@ -178,8 +189,13 @@ export default function App() {
   };
 
   const selectTab = (label: string) => {
+    const toolTab = TOOL_TABS.find((id) => toolTabLabel(id) === label);
+    if (toolTab) {
+      select(toolTab);
+      return;
+    }
     if (label === FREE_TAB) {
-      select(TOOLS[0].id);
+      select(freeTools[0].id);
       return;
     }
     if (label === RECOMMENDED_TAB) {
@@ -190,7 +206,13 @@ export default function App() {
     if (target) select(target.calcs[0].id);
   };
 
-  const activeTab = route.home ? RECOMMENDED_TAB : tool || resource ? FREE_TAB : category.label;
+  const activeTab = route.home
+    ? RECOMMENDED_TAB
+    : tool && TOOL_TABS.includes(tool.id)
+      ? toolTabLabel(tool.id)
+      : tool || resource
+        ? FREE_TAB
+        : category.label;
 
   const onTypeKey = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -257,16 +279,18 @@ export default function App() {
                 ].join(' ')}
               >
                 {tab.label}
-                <span
-                  className={[
-                    'rounded-full px-1.5 py-0.5 font-mono text-[0.68rem] tabular-nums',
-                    isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-200/80 text-slate-600',
-                  ].join(' ')}
-                >
-                  {tab.count}
-                </span>
+                {tab.count === undefined ? null : (
+                  <span
+                    className={[
+                      'rounded-full px-1.5 py-0.5 font-mono text-[0.68rem] tabular-nums',
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-200/80 text-slate-600',
+                    ].join(' ')}
+                  >
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}

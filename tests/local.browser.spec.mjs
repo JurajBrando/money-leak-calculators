@@ -39,3 +39,12 @@ test('Overture lead list renders its controls',async({page})=>{
  await expect(page.getByRole('button',{name:'Build the list',exact:true})).toBeEnabled();
  await expect(page.getByText('Only rows with a phone, a website or an email')).toBeVisible();
 });
+test('the three data tools have their own top tabs',async({page})=>{
+ await page.goto('/#start');
+ for(const name of ['Find 381M domains by keyword','Find sites by the tech they run','Build a lead list from the map']) await expect(page.getByRole('tab',{name,exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Build a lead list from the map',exact:true}).click();
+ await expect(page.locator('main h2')).toHaveText('Build a business lead list from Overture Maps');
+ await expect(page.getByRole('tab',{name:'Build a lead list from the map',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.getByRole('tab',{name:/Free Tools & Data/}).click();
+ await expect(page.locator('main h2')).not.toHaveText('Build a business lead list from Overture Maps');
+});
