@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
 
@@ -99,6 +100,10 @@ export default function ProfitabilityTool() {
               <dt>{label}</dt><dd className="text-right font-semibold tabular-nums">{value}</dd>
             </div>
           ))}</dl>
+          <div className="mt-3"><ReportCsv name="profitability-report" rows={[
+            ...[...fields, ...additional].map(({ key, label }) => [label, values[key] || '0']),
+            ['Status', result.message], ...result.rows,
+          ]} /></div>
           <p className="mt-2 text-sm text-slate-600">Operating break-even rounds up to whole units and excludes interest and income taxes. Total operating costs include COGS.</p>
         </section>
       )}
@@ -116,7 +121,12 @@ export default function ProfitabilityTool() {
           </div>
           <div><button className={buttonClass}>Calculate ROI</button></div>
         </form>
-        {roi && <p role="status" className="mt-3 rounded-md bg-teal-50 p-3 font-semibold">ROI is {roi}.</p>}
+        {roi && <div className="mt-3 grid gap-2 rounded-md bg-teal-50 p-3">
+          <p role="status" className="font-semibold">ROI is {roi}.</p>
+          <div><ReportCsv name="investment-return" label="Download ROI CSV" rows={[
+            ['Investment cost', values.investment], ['Total investment proceeds', values.proceeds], ['ROI', roi],
+          ]} /></div>
+        </div>}
       </section>
       <p className="mt-4 text-sm text-slate-600">No signup. Your numbers stay in this browser.</p>
     </article>

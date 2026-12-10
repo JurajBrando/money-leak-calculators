@@ -30,7 +30,7 @@ export interface ResourceDef {
 }
 
 export const RESOURCES: ResourceDef[] = [
-  {"id":"res-sec-form-d","name":"SEC Form D offerings","blurb":"US exempt offering filings","title":"Research private capital raising filings","intro":"Quarterly structured Form D notices from the SEC. Filings are not proof that a funding round closed or that the issuer is a startup.","facts":[{"label":"Refresh","value":"Quarterly bulk files; filings throughout the year"},{"label":"Format","value":"ZIP / tab-separated data"}],"links":[{"label":"Download Form D data","href":"https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets","note":"Official quarterly files."},{"label":"Search EDGAR","href":"https://www.sec.gov/edgar/search/","note":"Search recent filings and verify the underlying record."}]},
+  {"id":"res-sec-form-d","name":"SEC Form D offerings","blurb":"US exempt offering filings","title":"Research private capital raising filings","intro":"Quarterly structured Form D notices from the SEC. Filings are not proof that a funding round closed or that the issuer is a startup.","facts":[{"label":"Refresh","value":"Quarterly bulk files; filings throughout the year"},{"label":"Format","value":"ZIP / tab-separated data"}],"links":[{"label":"Download Form D data","href":"https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets","note":"Official quarterly files."},{"label":"Search EDGAR","href":"https://www.sec.gov/edgar/search/","note":"Search recent filings and verify the underlying record."},{"label":"Open the Form D catalog on Data.gov","href":"https://catalog.data.gov/dataset/form-d-data-sets","note":"Alternate index of quarterly SEC download links."},{"label":"Browse a third-party Form D CSV export","href":"https://huggingface.co/datasets/weio-ops/sec-form-d","note":"Community-processed SEC data. Check its dates and methodology before use."}]},
   {
   "id": "res-alltheplaces",
   "name": "AllThePlaces",
@@ -177,6 +177,11 @@ export const RESOURCES: ResourceDef[] = [
       "label": "Documentation / upstream",
       "href": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
       "note": "Check coverage and usage terms."
+    },
+    {
+      "label": "Financial statements and notes on Data.gov",
+      "href": "https://catalog.data.gov/dataset/financial-statement-and-notes-data-sets",
+      "note": "Alternate index for SEC financial statements and notes ZIPs."
     }
   ],
   "caution": "Check source timestamps, coverage and reuse terms before using data commercially. Public records do not imply permission for unsolicited outreach."
@@ -487,9 +492,9 @@ COPY (
         note: 'The product page, the schema and the release notes.',
       },
       {
-        label: 'Why it is gated',
-        href: 'https://medium.com/@foursquare/evolving-fsq-os-places-fa7a3f5197cd',
-        note: 'Foursquare\u2019s own note on the change and what stays free.',
+        label: 'How to request gated access',
+        href: 'https://huggingface.co/docs/hub/datasets-gated',
+        note: 'Hugging Face instructions for requesting dataset access.',
       },
     ],
   },

@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { secondaryAction } from '@/lib/toolUi';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
@@ -99,6 +100,10 @@ export default function VerticalClipTool() {
         <h3 className="mb-2 font-bold">Exported clip</h3>
         <video className="mb-3 max-h-96 rounded bg-slate-900" src={output.url} controls playsInline />
         <a className={buttonClass} href={output.url} download={'vertical-clip.' + output.extension}>Download vertical clip</a>
+        <div className="mt-2"><ReportCsv name="vertical-clip-settings" rows={[
+          ['Start time (seconds)', start], ['End time (seconds)', end], ['Framing', fit], ['Caption', caption],
+          ['Source audio', audio ? 'Kept' : 'Muted'], ['Export format', output.extension],
+        ]} /></div>
       </section>}
     </article>
   );

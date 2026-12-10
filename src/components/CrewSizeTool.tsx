@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
@@ -114,6 +115,22 @@ function CrewComparison() {
               : meaningfulDays < 0 ? 'The alternative takes ' + number.format(-meaningfulDays) + (meaningfulDays === -1 ? ' more working day.' : ' more working days.')
                 : 'The alternative saves no working time.'}</p>
           )}
+          <div className="mt-3"><ReportCsv name="crew-size-comparison" rows={[
+            ['Start date', start], ['Remaining work hours', work], ['Paid hours per person', paid],
+            ['Productive hours per person', productive], ['Labor cost per hour', rate],
+            ...([['Current', current, result.baseline], ['Alternative', alternative, result.proposed]] as const).flatMap(([label, crew, estimate]) => [
+              [label + ' crew size', crew.people], [label + ' daily coordination hours', crew.coordination],
+              [label + ' one-time onboarding hours', crew.onboarding],
+              [label + ' net crew-hours per day', estimate ? String(estimate.capacity) : 'Unavailable'],
+              [label + ' working days', estimate ? estimate.workdays.toFixed(2) : 'Unavailable'],
+              [label + ' finish date', estimate ? crewFinishDate(start, estimate.workdays) : 'Unavailable'],
+              [label + ' labor cost', estimate ? estimate.laborCost.toFixed(2) : 'Unavailable'],
+            ]),
+            ['Working days saved', meaningfulDays?.toFixed(2) ?? 'Unavailable'],
+            ['Labor cost change', costChange?.toFixed(2) ?? 'Unavailable'],
+            ['Extra labor cost per working day saved', meaningfulDays !== null && meaningfulDays > 0 && costChange !== null
+              ? (costChange / meaningfulDays).toFixed(2) : 'Unavailable'],
+          ]} /></div>
           <p className="mt-2 text-sm text-slate-600">For project crashing, compare the cost per working day saved with the value of finishing sooner. Check that the work being shortened controls the finish date.</p>
         </section>
       )}
@@ -148,6 +165,10 @@ function OverheadCalculator() {
           ? number.format(jobs) + (jobs === 1 ? ' job' : ' jobs') + ' per month to cover overhead.'
           : 'These jobs do not generate positive contribution at the current price and cost.'}</p>
         <p className="text-sm">Contribution per job is {money.format(contribution)}.</p>
+        <div className="mt-2"><ReportCsv name="overhead-break-even" label="Download break-even CSV" rows={[
+          ['Monthly fixed overhead', overhead], ['Average revenue per job', price], ['Average variable cost per job', cost],
+          ['Contribution per job', contribution.toFixed(2)], ['Jobs to break even', contribution > 0.000000001 ? String(jobs) : 'Unavailable'],
+        ]} /></div>
       </div>}
     </section>
   );

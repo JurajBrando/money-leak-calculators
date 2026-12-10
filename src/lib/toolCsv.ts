@@ -18,9 +18,6 @@ export async function readToolCsv(file: File): Promise<Csv> {
   });
 }
 
-// Keep spreadsheet programs from interpreting imported labels or evidence as formulas.
 export function downloadToolCsv(name: string, header: string[], rows: string[][]) {
-  const safe = (value: string) => /^[\s]*[=+@-]|^[\t\r\n]/.test(value) && !/^-?\d+(?:\.\d+)?$/.test(value)
-    ? "'" + value : value;
-  downloadCsv(name, header.map(safe), rows.map((row) => row.map(safe)));
+  downloadCsv(name, header, rows);
 }

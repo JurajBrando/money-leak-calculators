@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 
@@ -113,6 +114,9 @@ export default function CampaignQrBuilder() {
               <a className={secondaryAction} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
               <a className={secondaryAction} href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
             </div>
+            <div className="mt-2"><ReportCsv name="campaign-link" rows={[
+              ['Destination', destination], ...tags.map(({ key }) => [key, values[key]?.trim() ?? '']), ['Campaign link', result.link],
+            ]} /></div>
             {copyStatus && <p role="status" className="mt-2 text-sm text-slate-600">{copyStatus}</p>}
           </div>
           <img className="w-40 rounded border border-slate-200" src={result.png} width={160} height={160} alt="QR code for the campaign link" />

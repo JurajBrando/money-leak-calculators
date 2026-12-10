@@ -22,8 +22,11 @@ export const MAX_PAGES = 3;
 const MAX_IMAGE_SIDE = 2000;
 const MAX_CELLS = 10;
 
-const escapeCell = (value: string): string =>
-  /[",\n\r]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
+const escapeCell = (value: string): string => {
+  const startsWithFormula = /^\s*[=+@-]|^[\t\r\n]/.test(value) && !/^-?\d+(?:\.\d+)?$/.test(value);
+  const cell = startsWithFormula ? "'" + value : value;
+  return /[",\n\r]/.test(cell) ? '"' + cell.replace(/"/g, '""') + '"' : cell;
+};
 
 export function toCsv(columns: string[], rows: string[][]): string {
   const lines = [columns.map(escapeCell).join(',')];
@@ -40,7 +43,7 @@ export function downloadCsv(name: string, columns: string[], rows: string[][]): 
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* ---------- lines -> table ---------- */

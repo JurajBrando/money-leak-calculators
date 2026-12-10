@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { useState } from 'react';
 import type { ToolDef } from '@/lib/tools';
 import { table,csv,jsonRows,normalizeName,matchCompanies,lookupGLEIF,ownership,contracts,funding,dns,freshness } from '@/lib/businessIntelligence';
@@ -72,6 +73,6 @@ export default function BusinessIntelligence({tool}:{tool:ToolDef}){
   {mode==='government'&&<p><a className="text-teal-800 underline" href="https://www.usaspending.gov/search" target="_blank" rel="noreferrer">Official USAspending search</a></p>}
   {mode==='funding'&&<p><a className="text-teal-800 underline" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noreferrer">Verify US offering filings in EDGAR</a></p>}
   {error&&<p role="alert" className="text-red-700">{error} {!local&&'The public endpoint may be unavailable, rate limited, or block browser requests.'}</p>}
-  {ran&&<><p role="status">{rows.length} results</p><button disabled={!rows.length} className="rounded border border-teal-800 px-4 py-2 disabled:opacity-50" onClick={download}>Download {output===null?'CSV':format==='csv-to-json'?'JSON':'JSONL'}</button><div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{headers.map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,30).map((r,i)=><tr key={i}>{headers.map(h=><td key={h} className="border-t p-2 break-all">{r[h]??''}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview up to 30 rows; export includes all returned results.</p></>}
+  {ran&&<><p role="status">{rows.length} results</p><button disabled={!rows.length} className="rounded border border-teal-800 px-4 py-2 disabled:opacity-50" onClick={download}>Download {output===null?'CSV':format==='csv-to-json'?'JSON':'JSONL'}</button>{output!==null && <div className="inline-block ml-2"><ReportCsv name={mode+'-report'} header={headers} rows={rows.map(row=>headers.map(key=>row[key]??''))} /></div>}<div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{headers.map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,30).map((r,i)=><tr key={i}>{headers.map(h=><td key={h} className="border-t p-2 break-all">{r[h]??''}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview up to 30 rows; export includes all returned results.</p></>}
  </section>;
 }

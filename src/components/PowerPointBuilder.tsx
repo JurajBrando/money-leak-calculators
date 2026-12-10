@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
 
@@ -94,7 +95,13 @@ export default function PowerPointBuilder() {
         ))}
         <div><button className={buttonClass} disabled={busy}>{busy ? 'Building slides…' : 'Download editable PowerPoint'}</button></div>
         {error && <p role="alert" className="text-red-800">{error}</p>}
-        {done && <p role="status">PowerPoint download started.</p>}
+        {done && <div className="grid gap-2">
+          <p role="status">PowerPoint download started.</p>
+          <div><ReportCsv name="powerpoint-brief" rows={[
+            ['Deck type', report ? 'Brand protection report' : 'Client proposal'],
+            ...fields.map((field) => [report && 'report' in field ? field.report : field.label, values[field.key]]),
+          ]} /></div>
+        </div>}
       </form>
     </article>
   );

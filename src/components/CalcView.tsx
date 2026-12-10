@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Calculator, Users } from 'lucide-react';
 import Field from '@/components/Field';
@@ -103,7 +104,18 @@ export default function CalcView({ calc, shareUrl }: CalcViewProps) {
               </a>}
             </section>
 
-            <div className="ea-share"><CopyLink url={shareUrl} /></div>
+            <div className="ea-share flex flex-wrap items-center gap-2">
+              <ReportCsv name={calc.id + '-estimate'} header={['section', 'metric', 'value']} rows={[
+                ['report', 'calculator', calc.name],
+                ...calc.fields.map((field) => ['input', field.label, String(values[field.id])]),
+                ['result', result.label, String(result.month)],
+                ['result', 'period', period],
+                ...(period === 'month' ? [['result', 'Annualized estimate', String(result.month * 12)]] : []),
+                ...result.rows.map(([metric, value]) => ['result', metric, value]),
+                ['report', 'assumptions', result.note],
+              ]} />
+              <CopyLink url={shareUrl} />
+            </div>
           </aside>
         </div>
       </section>

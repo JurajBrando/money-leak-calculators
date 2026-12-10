@@ -1,3 +1,4 @@
+import ReportCsv from '@/components/ReportCsv';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -208,6 +209,14 @@ function DiscountCalculator({ products, importedFeeRate }: {
               : 'No sales volume can preserve your current contribution at this discount.'}</p>
         <p className="mt-1 text-sm">Discounted price {decimal.format(result.salePrice)} · Contribution per discounted unit {decimal.format(result.saleContribution)} · Current total contribution {decimal.format(result.baseContribution)}</p>
         {result.lift !== null && <p className="mt-1 text-sm">Required volume lift before rounding to whole units is {number.format(result.lift)}%.</p>}
+        <div className="mt-3"><ReportCsv name="discount-volume" label="Download discount CSV" rows={[
+          ['Product', product?.name ?? 'Manual entry'], ['Current price', String(product?.price ?? +price)],
+          ['Current units', units], ['Discount (%)', discount], ['Percentage fee', String(product ? importedFeeRate : +fees)],
+          ['Discounted price', result.salePrice.toFixed(2)], ['Contribution per discounted unit', result.saleContribution.toFixed(2)],
+          ['Current total contribution', result.baseContribution.toFixed(2)], ['Total units needed', result.saleUnits?.toString() ?? 'Unavailable'],
+          ['Extra units needed', result.saleUnits === null ? 'Unavailable' : String(result.saleUnits - +units)],
+          ['Volume lift (%)', result.lift?.toFixed(2) ?? 'Unavailable'],
+        ]} /></div>
       </div>}
     </section>
   );
