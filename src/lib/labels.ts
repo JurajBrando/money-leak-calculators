@@ -1,5 +1,18 @@
 /** Tab labels for the free tools and datasets, written as the benefit first. */
 export const TOOL_LABELS: Record<string, string> = {
+  'tool-price-stock': 'Price & Stock Snapshot Compare',
+  'tool-seo-scorecard': 'Compare SEO keyword performance',
+  'tool-vertical-clip': 'Turn a video segment into a vertical clip',
+  'tool-powerpoint-builder': 'Build an editable PowerPoint',
+  'tool-am-i-profitable': 'Am I Profitable?',
+  'tool-crew-size': 'See whether a larger crew finishes sooner',
+  'tool-job-priority': 'Rank jobs by contribution per hour',
+  'tool-product-ad-limits': 'Find your ad spend and discount limits',
+  'tool-missed-lead-calculator': 'Estimate the value of missed inquiries',
+  'tool-brand-lookalikes': 'Find domains that resemble your brand',
+  'tool-lookalike-comparison': 'Compare two lookalike scans',
+  'tool-fake-shop-warnings': 'Check domains against a fake shop list',
+  'tool-campaign-tagging': 'Build and fix campaign URLs',
   'tool-gleif': "Find a company's real owner",
   'tool-ownership': 'Trace who ultimately owns a company',
   'tool-government': 'See who just won a federal contract',
