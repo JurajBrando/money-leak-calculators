@@ -243,7 +243,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                               <div className="text-[0.75rem] text-slate-400">{place(row)}</div>
                             </td>
                             <td className="px-2 py-1.5 align-top font-mono text-[0.78rem] text-slate-500">
-                              {row.country || '&mdash;'}
+                              {row.country || '\u2014'}
                             </td>
                             <td className="px-2 py-1.5 align-top">
                               <div
