@@ -20,6 +20,9 @@ function OperatorDetails() {
     <dl className="space-y-2">
       <div><dt className="font-semibold">Registered business name</dt><dd>Juraj Brandobur</dd></div>
       <div><dt className="font-semibold">Registered place of business</dt><dd>Dukelská 1388/47, 900 01 Modra, Slovakia</dd></div>
+      <div><dt className="font-semibold">Business phone</dt><dd>
+        <a className="text-teal-900 underline underline-offset-4" href="tel:+421952611657">+421 952 611 657</a>
+      </dd></div>
       <div><dt className="font-semibold">Business identification number (IČO)</dt><dd>46598014</dd></div>
       <div><dt className="font-semibold">Trade register (Živnostenský register)</dt><dd>
         Okresný úrad Pezinok, no. 130-22359 · <a className="underline" href="https://rpo.minv.sk/new/organization/3577442">Official register entry</a>
