@@ -28,6 +28,7 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
+  {"id": "tool-am-i-profitable", "name": "Am I Profitable?", "kind": "owner-economics", "title": "Am I profitable?", "blurb": "Calculate profit, margins, markup, break-even units, and ROI.", "intro": "Check the profitability of one product or service for a period.", "outputs": ["Profit and margins", "Break-even units", "Return on investment"]},
   {"id": "tool-crew-size", "name": "Crew Size Calculator", "kind": "owner-economics", "title": "Will adding another person help us finish sooner?", "blurb": "Compare crew finish dates and labor costs, and calculate jobs to cover overhead.", "intro": "Compare crew sizes with time for onboarding and coordination.", "outputs": ["Crew comparison", "Jobs to cover overhead"]},
   {"id": "tool-job-priority", "name": "Job Priority Calculator", "kind": "owner-economics", "title": "Which jobs should you take first?", "blurb": "Rank jobs by contribution per constrained hour.", "intro": "Compare jobs or appointments using the same time constraint.", "outputs": ["One-page job priority worksheet", "Ranking CSV"]},
   {"id": "tool-product-ad-limits", "name": "Product Advertising Limits", "kind": "owner-economics", "title": "Which products can you afford to advertise?", "blurb": "Calculate break-even ROAS and acquisition limits per product.", "intro": "Upload a product or order-line CSV to calculate break-even ROAS and the maximum acquisition cost per product. The file stays in your browser.", "outputs": ["Product advertising limits CSV"]},
