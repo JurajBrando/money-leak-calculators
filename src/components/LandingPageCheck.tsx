@@ -41,7 +41,7 @@ export default function LandingPageCheck() {
     { area: 'Accessibility', score: report.accessibilityScore, available: report.hasAccessibility, icon: Accessibility },
   ];
 
-  const printRows = sections?.flatMap((section) => report?.fixes.filter((fix) => fix.area === section.area)
+  const reportRows = sections?.flatMap((section) => report?.fixes.filter((fix) => fix.area === section.area)
     .map((fix, i) => [fix.area, String(i + 1), fix.title, fix.action, fix.evidence]) ?? []) ?? [];
 
   return (
@@ -78,9 +78,9 @@ export default function LandingPageCheck() {
               context={[report.url, report.date, ...sections.map((section) => section.area + ' ' + scoreLabel(section.score))].filter(Boolean).join(' · ')}
               note={(report.device === 'Mobile' ? '' : 'Run a Lighthouse Mobile audit for mobile-specific findings. ') + ranking}
               header={['Area', 'Priority within area', 'Finding', 'What to fix', 'Lighthouse evidence', 'Audit ID', 'Page', 'Device', 'Report date']}
-              printHeader={['Area', 'Priority', 'Finding', 'What to fix', 'Lighthouse evidence']}
-              rows={printRows.map((row, i) => [...row, report.fixes[i].id, report.url, report.device, report.date])}
-              printRows={printRows}
+              printHeader={['Priority', 'Finding', 'What to fix', 'Lighthouse evidence']}
+              rows={reportRows.map((row, i) => [...row, report.fixes[i].id, report.url, report.device, report.date])}
+              printRows={reportRows.map(([area, rank, title, action, evidence]) => [area + ' #' + rank, title, action, evidence])}
             />
           </div>
           {report.device !== 'Mobile' && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Run a Lighthouse Mobile audit for mobile-specific findings.</p>}

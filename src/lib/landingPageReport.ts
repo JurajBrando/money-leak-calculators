@@ -17,7 +17,7 @@ const object = (value: unknown): JsonObject =>
 const string = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const number = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : 0;
 const score = (value: unknown) => typeof value === 'number' && value >= 0 && value <= 1 ? value : null;
-const plainText = (value: unknown) => string(value).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+const plainText = (value: unknown) => string(value).replace(/\s*\[Learn more[^\]]*\]\([^)]+\)\.?/gi, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
 
 const actions: Record<string, string> = {
   'render-blocking-insight': 'Defer scripts and styles that are unnecessary for the initial view. Keep critical styles available before first paint.',
@@ -25,6 +25,9 @@ const actions: Record<string, string> = {
   'image-delivery-insight': 'Resize and compress the flagged images, and serve responsive image sizes.',
   'properly-size-images': 'Serve image sizes that match the rendered dimensions, using responsive image sources where appropriate.',
   'unused-javascript': 'Remove unused code and split features so the landing page loads only what it needs.',
+  'largest-contentful-paint-element': 'Find the largest element shown in the audit. Prioritize its image or font, then inspect server response and render delays.',
+  'uses-long-cache-ttl': 'Set a longer cache lifetime for static assets that use versioned filenames.',
+  'cache-insight': 'Set a longer cache lifetime for static assets that use versioned filenames.',
   'lcp-discovery-insight': 'Make the main content image discoverable in the initial HTML. Remove lazy loading from it and consider fetchpriority="high".',
   'cls-culprits-insight': 'Reserve space for images, embeds and banners before they load. Check the elements listed in the original audit.',
   'color-contrast': 'Increase the contrast of the flagged text and its background, including in interactive states.',
@@ -73,7 +76,7 @@ export function readLandingPageReport(source: unknown) {
       const evidence = [
         savingMs ? 'Up to ' + numericLabel.format(savingMs) + ' ms estimated' : '',
         savingBytes ? numericLabel.format(savingBytes / 1024) + ' KiB estimated' : '',
-        string(audit.displayValue),
+        !savingMs && !savingBytes ? string(audit.displayValue) : '',
       ].filter(Boolean);
       const items = Array.isArray(details.items) ? details.items.length : 0;
       if (area === 'Accessibility' && items) evidence.push(items + (items === 1 ? ' affected element' : ' affected elements'));
