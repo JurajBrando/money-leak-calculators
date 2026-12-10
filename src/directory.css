@@ -227,7 +227,10 @@ body { background: #f8f9f4; }
 .ea-report-records dt { font-weight: 700; font-size: .78rem; }
 .ea-report-records dd { white-space: pre-wrap; font-size: .85rem; }
 .ea-report-note { margin-top: 12px; color: #405447; font-size: .85rem; }
+.ea-report-compact th:first-child { width: 30%; }
+.ea-report-compact th:nth-child(2) { width: 28%; }
 @media print {
+  html:has(.ea-report-preview[open]), body:has(> .ea-report-preview[open]) { background: white !important; }
   body:has(> .ea-report-preview[open]) > :not(.ea-report-preview[open]) { display: none !important; }
   .ea-report-preview[open] {
     position: static; inset: auto; margin: 0; width: auto; max-width: none; height: auto; max-height: none;

@@ -7,7 +7,7 @@ import CopyLink from '@/components/CopyLink';
 import ResearchSection from '@/components/ResearchSection';
 import { offerPages } from '@/lib/offerPages';
 import { trackTool } from '@/lib/toolAnalytics';
-import { defaultValues, money, periodLabel, type CalcDef } from '@/lib/calculators';
+import { defaultValues, money, periodLabel, type CalcDef, type FieldDef } from '@/lib/calculators';
 
 interface CalcViewProps {
   calc: CalcDef;
@@ -18,6 +18,16 @@ function jump(id: string) {
   const section = document.getElementById(id);
   section?.focus({ preventScroll: true });
   section?.scrollIntoView({ block: 'start' });
+}
+
+const reportNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
+const reportDollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+function formatReportInput(kind: FieldDef['kind'], value: number) {
+  if (kind === 'money') return reportDollars.format(value);
+  const number = reportNumber.format(value);
+  if (kind === 'pct') return number + '%';
+  return kind === 'x' ? number + '×' : number;
 }
 
 export default function CalcView({ calc, shareUrl }: CalcViewProps) {
@@ -106,7 +116,13 @@ export default function CalcView({ calc, shareUrl }: CalcViewProps) {
 
             <div className="ea-share flex flex-wrap items-center gap-2">
               <ReportCsv name={calc.id + '-estimate'} title={calc.name + ' estimate'}
-                summary={result.label + ' · ' + money(result.month) + ' ' + periodLabel(period)} header={['section', 'metric', 'value']} rows={[
+                summary={result.label + ' · ' + money(result.month) + ' ' + periodLabel(period)}
+                printHeader={['Section', 'Metric', 'Value']} printRows={[
+                  ...calc.fields.map((field) => ['Input', field.label, formatReportInput(field.kind, values[field.id])]),
+                  ...(period === 'month' ? [['Result', 'Annualized estimate', money(result.month * 12) + ' per year']] : []),
+                  ...result.rows.map(([metric, value]) => ['Result', metric, value]),
+                  ...(result.note ? [['Assumptions', 'How this was estimated', result.note]] : []),
+                ]} header={['section', 'metric', 'value']} rows={[
                 ['report', 'calculator', calc.name],
                 ...calc.fields.map((field) => ['input', field.label, String(values[field.id])]),
                 ['result', result.label, String(result.month)],

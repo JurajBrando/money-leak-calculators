@@ -11,13 +11,14 @@ interface PrintReportProps {
   context?: string;
   note?: string;
   label?: string;
+  compact?: boolean;
 }
 
 const printLimit = 100;
 const displayHeader = (label: string) => label.replace(/_/g, ' ');
 
 export default function PrintReport({
-  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF',
+  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF', compact = false,
 }: PrintReportProps) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,7 +52,7 @@ export default function PrintReport({
               <X size={16} aria-hidden="true" /> Close preview
             </button>
           </div>
-          <article className="ea-report-document">
+          <article className={compact ? "ea-report-document ea-report-compact" : "ea-report-document"}>
             <header>
               <p className="ea-report-brand">Efficient Ads</p>
               <h1 id={titleId}>{title}</h1>

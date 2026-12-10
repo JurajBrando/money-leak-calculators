@@ -18,6 +18,36 @@ interface Result extends Csv {
   context?: string;
 }
 
+const brandPrintLimit = 7;
+
+function brandEvidenceRank(row: string[]): number {
+  if (row[7] === 'Exact warning-list match') return 0;
+  if (row[1].includes('Brand with a retail or official term')) return 1;
+  if (/One character|Adjacent characters/.test(row[1])) return 2;
+  if (row[1].includes('Same brand, different suffix')) return 3;
+  return 4;
+}
+
+function BrandPrintReport({ result }: { result: Result }) {
+  const strongest = [...result.rows].sort((a, b) => brandEvidenceRank(a) - brandEvidenceRank(b)
+    || Number(b[6] === 'New in this scan') - Number(a[6] === 'New in this scan')
+    || b[2].localeCompare(a[2]) || a[0].localeCompare(b[0]));
+  const shorten = (value: string, limit: number) => value.length > limit ? value.slice(0, limit - 1) + '…' : value;
+  const rows = strongest.slice(0, brandPrintLimit).map(([domain, reason, date, dateSource, , source, , warning, evidence]) => [
+    shorten(domain, 60),
+    warning === 'Exact warning-list match' ? warning : reason.split(' · ')[0],
+    shorten(warning === 'Exact warning-list match' && evidence ? evidence : source, 60),
+    date ? shorten(date.slice(0, 10) + (dateSource ? ' · ' + dateSource : ''), 46) : '—',
+  ]);
+  const coverage = strongest.length > brandPrintLimit
+    ? 'Showing the top ' + brandPrintLimit + ' of ' + strongest.length.toLocaleString() + ' matches. '
+    : '';
+  return <PrintReport compact title="Brand Protection Report" header={['Domain', 'Why it matters', 'Evidence source', 'Observed']}
+    rows={rows} summary={result.message} context={result.context?.split(/ · (?:Prior scan|Warning list):/)[0]}
+    note={coverage + 'Review the source and verify ownership before taking action. The CSV contains the full evidence and domain names.'} />;
+}
+
+
 export function FileField({ label, file, onChange, disabled }: {
   label: string;
   file?: File;
@@ -268,9 +298,8 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
             }}>
               {audit ? 'Download corrected URLs CSV' : 'Download full CSV'}
             </button>
-            <PrintReport title={brand ? 'Brand Protection Report' : tool.name} header={result.header} rows={result.rows}
-              summary={result.message} context={result.context}
-              note={brand ? 'Confirm ownership and review the original warning sources before escalating. Save the CSV as your next scan baseline.' : undefined} />
+            {brand ? <BrandPrintReport result={result} /> : <PrintReport title={tool.name} header={result.header}
+              rows={result.rows} summary={result.message} context={result.context} />}
           </div>
           {result.rows.length > 0 && (
             <div className="mt-4 overflow-x-auto">

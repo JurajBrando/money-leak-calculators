@@ -4,7 +4,7 @@ import { downloadToolCsv } from '@/lib/toolCsv';
 import { secondaryAction } from '@/lib/toolUi';
 
 export default function ReportCsv({
-  name, title, rows, header = ['metric', 'value'], label = 'Download report CSV', summary, context, note,
+  name, title, rows, header = ['metric', 'value'], label = 'Download report CSV', summary, context, note, printHeader, printRows,
 }: {
   name: string;
   title?: string;
@@ -14,6 +14,8 @@ export default function ReportCsv({
   summary?: string;
   context?: string;
   note?: string;
+  printHeader?: string[];
+  printRows?: string[][];
 }) {
   const reportTitle = title ?? name.replace(/-/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
   return (
@@ -21,7 +23,7 @@ export default function ReportCsv({
       <button className={secondaryAction} type="button" onClick={() => downloadToolCsv(name + '.csv', header, rows)}>
         <Download size={16} aria-hidden="true" /> {label}
       </button>
-      <PrintReport title={reportTitle} rows={rows} header={header} summary={summary} context={context} note={note} />
+      <PrintReport title={reportTitle} rows={printRows ?? rows} header={printHeader ?? header} summary={summary} context={context} note={note} />
     </div>
   );
 }
