@@ -11,6 +11,7 @@ import LeadCleanTool from '@/components/LeadCleanTool';
 import NewCompanies from '@/components/NewCompanies';
 import OffersHome from '@/components/OffersHome';
 import ResourceView from '@/components/ResourceView';
+import TechFilter from '@/components/TechFilter';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { RESOURCES, getResource } from '@/lib/resources';
 import { OFFERS } from '@/lib/offers';
@@ -306,6 +307,8 @@ export default function App() {
             <EmailCheckTool key={tool.id} tool={tool} />
           ) : tool.kind === 'domains' ? (
             <DomainFinder key={tool.id} tool={tool} />
+          ) : tool.kind === 'tech-filter' ? (
+            <TechFilter key={tool.id} tool={tool} />
           ) : tool.kind === 'hiring' ? (
             <HiringPulse key={tool.id} tool={tool} />
           ) : tool.kind === 'new-companies' ? (

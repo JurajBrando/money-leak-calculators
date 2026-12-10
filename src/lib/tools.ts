@@ -4,6 +4,7 @@ export type ToolKind =
   | 'lead-list'
   | 'email-check'
   | 'domains'
+  | 'tech-filter'
   | 'hiring'
   | 'new-companies'
   | 'contracts'
@@ -128,6 +129,22 @@ export const TOOLS: ToolDef[] = [
       'A CSV of what you see, ready for a spreadsheet',
     ],
     hint: 'Three letters or more. Pick a TLD to cut the noise.',
+  },
+  {
+    id: 'tool-tech-filter',
+    name: 'Technology filter',
+    blurb: '33.4M business sites by the software they run',
+    kind: 'tech-filter',
+    title: 'Find the businesses that run a technology',
+    intro:
+      'Type a technology — Shopify, Klaviyo, WordPress, HubSpot — and see how many of 33,374,164 business websites list it, a preview of the companies with their category, country and emails, and a CSV of the rows. The search runs from this tab against the public index, with no key and no account.',
+    outputs: [
+      'How many rows the index returns for the technology',
+      'Host, company, category, country and emails on every preview row',
+      'The full technology list on each row, so you can check the match',
+      'A CSV of the rows that list it in their stack',
+    ],
+    hint: 'The index searches every column, so a few rows can match on the company name. The stack switch keeps them out of the CSV.',
   },
   {
     id: 'tool-hiring',
