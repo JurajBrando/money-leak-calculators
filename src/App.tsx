@@ -9,6 +9,9 @@ import OwnerEconomicsTool from '@/components/OwnerEconomicsTool';
 import JobPriorityTool from '@/components/JobPriorityTool';
 import CrewSizeTool from '@/components/CrewSizeTool';
 import ProfitabilityTool from '@/components/ProfitabilityTool';
+import SnapshotScorecardTool from '@/components/SnapshotScorecardTool';
+import PowerPointBuilder from '@/components/PowerPointBuilder';
+import VerticalClipTool from '@/components/VerticalClipTool';
 import EmailCheckTool from '@/components/EmailCheckTool';
 import ExtractTool from '@/components/ExtractTool';
 import HiringPulse from '@/components/HiringPulse';
@@ -291,6 +294,12 @@ export default function App() {
             <LeadCleanTool key={tool.id} tool={tool} />
           ) : tool.kind === 'email-check' ? (
             <EmailCheckTool key={tool.id} tool={tool} />
+          ) : tool.id === 'tool-price-stock' || tool.id === 'tool-seo-scorecard' ? (
+            <SnapshotScorecardTool key={tool.id} seo={tool.id === 'tool-seo-scorecard'} />
+          ) : tool.id === 'tool-vertical-clip' ? (
+            <VerticalClipTool key={tool.id} />
+          ) : tool.id === 'tool-powerpoint-builder' ? (
+            <PowerPointBuilder key={tool.id} />
           ) : tool.id === 'tool-am-i-profitable' ? (
             <ProfitabilityTool key={tool.id} />
           ) : tool.id === 'tool-crew-size' ? (

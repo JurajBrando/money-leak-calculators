@@ -3,6 +3,7 @@ export type ToolKind =
   | 'site-order'
   | 'lead-list'
   | 'email-check'
+  | 'pilot-tools'
   | 'owner-economics'
   | 'lead-magnet'
   | 'domains'
@@ -28,6 +29,10 @@ export interface ToolDef {
 }
 
 export const TOOLS: ToolDef[] = [
+  {"id": "tool-price-stock", "name": "Price & Stock Snapshot Compare", "title": "Price & Stock Snapshot Compare", "kind": "pilot-tools", "blurb": "Extract saved product offers and compare snapshots for price drops and sellouts.", "intro": "Extract saved product offers and compare snapshots for price drops and sellouts.", "outputs": ["Product snapshot CSV", "Price and stock change CSV"]},
+  {"id": "tool-seo-scorecard", "name": "SEO Keyword Scorecard", "title": "SEO Keyword Scorecard", "kind": "pilot-tools", "blurb": "Compare up to 30 keywords from two search performance exports.", "intro": "Compare up to 30 keywords from two search performance exports.", "outputs": ["Keyword scorecard CSV"]},
+  {"id": "tool-vertical-clip", "name": "Vertical Video Clip Maker", "title": "Vertical Video Clip Maker", "kind": "pilot-tools", "blurb": "Trim and reframe a local video as a vertical clip with an optional caption.", "intro": "Trim and reframe a local video as a vertical clip with an optional caption.", "outputs": ["Vertical video clip"]},
+  {"id": "tool-powerpoint-builder", "name": "Editable PowerPoint Builder", "title": "Editable PowerPoint Builder", "kind": "pilot-tools", "blurb": "Generate an editable proposal or brand report from a brief.", "intro": "Generate an editable proposal or brand report from a brief.", "outputs": ["Editable PowerPoint deck"]},
   {"id": "tool-am-i-profitable", "name": "Am I Profitable?", "kind": "owner-economics", "title": "Am I profitable?", "blurb": "Calculate profit, margins, markup, break-even units, and ROI.", "intro": "Check the profitability of one product or service for a period.", "outputs": ["Profit and margins", "Break-even units", "Return on investment"]},
   {"id": "tool-crew-size", "name": "Crew Size Calculator", "kind": "owner-economics", "title": "Will adding another person help us finish sooner?", "blurb": "Compare crew finish dates and labor costs, and calculate jobs to cover overhead.", "intro": "Compare crew sizes with time for onboarding and coordination.", "outputs": ["Crew comparison", "Jobs to cover overhead"]},
   {"id": "tool-job-priority", "name": "Job Priority Calculator", "kind": "owner-economics", "title": "Which jobs should you take first?", "blurb": "Rank jobs by contribution per constrained hour.", "intro": "Compare jobs or appointments using the same time constraint.", "outputs": ["One-page job priority worksheet", "Ranking CSV"]},
