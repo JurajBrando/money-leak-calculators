@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
+import CampaignQrBuilder from './CampaignQrBuilder';
 import type { Csv } from '@/lib/datasets';
 import { downloadToolCsv, readToolCsv } from '@/lib/toolCsv';
 import { domainRows, findColumn, lookalikeReport, matchUploadedLookalikes, repairCampaigns, type CampaignNaming } from '@/lib/leadMagnetTools';
@@ -187,6 +188,12 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
         <h2 className="text-2xl font-bold text-slate-950">{tool.title}</h2>
         <p className="mt-2 text-slate-600">{tool.intro}</p>
       </header>
+      {audit && (
+        <>
+          <CampaignQrBuilder />
+          <h3 className="mb-2 text-xl font-bold">Audit campaign URLs in a CSV</h3>
+        </>
+      )}
       <form onSubmit={run} className="grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
         {brand ? (
           <>
