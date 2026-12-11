@@ -1,3 +1,4 @@
+import ReportPromo from '@/components/ReportPromo';
 import { secondaryAction } from '@/lib/toolUi';
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -132,6 +133,7 @@ export default function JobPriorityTool() {
             <button type="button" className={secondaryAction} onClick={() => downloadToolCsv('job-priority.csv',
               [...headers.slice(0, 3), resource, ...headers.slice(4)],
               ranked.map(({ job, contribution, rate }) => [job.name, job.revenue, job.costs, job.hours, contribution.toFixed(2), rate.toFixed(2)]))}>Download ranking CSV</button>
+            <ReportPromo title="Job priority ranking" finding={ranked[0].rate > 0 ? "Top contribution per constrained hour: " + number.format(ranked[0].rate) : "No entered job has a positive contribution."} />
             <a className="px-2 py-2 text-teal-900 underline" href={resource === 'Treatment-room hours' ? '#dermis' : '#quoteiq'}>
               {resource === 'Treatment-room hours' ? 'Explore Dermis' : 'Explore QuoteIQ'}
             </a>
