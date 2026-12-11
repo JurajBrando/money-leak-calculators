@@ -14,7 +14,8 @@ export type ToolKind =
   | 'new-companies'
   | 'contracts'
   | 'business-data'
-  | 'business-intelligence';
+  | 'business-intelligence'
+  | 'outbound-app';
 
 export interface ToolDef {
   id: string;
@@ -236,6 +237,22 @@ export const TOOLS: ToolDef[] = [
       'A CSV of the rows you filter to',
     ],
     hint: 'Values are only present on about a quarter of the rows.',
+  },
+  {
+    id: 'tool-lead-studio',
+    name: 'Lead Studio Lite',
+    blurb: 'Local-first outbound desk: 25M contacts, multi-mailbox sending, unified inbox',
+    kind: 'outbound-app',
+    title: 'Your own outbound desk, on your computer',
+    intro:
+      'Lead Studio Lite is a free Windows app that runs the whole outbound loop — sourcing, enrichment, sequencing, sending and answering — on data you own. Start from 25.2M contacts, verify every address, send multi-step sequences from as many mailboxes as you own, and read every reply in one unified inbox. No account, no subscription, no cloud — your list never leaves your computer.',
+    outputs: [
+      'Free Python source download',
+      'Built-in contact verification',
+      'Multi-mailbox email sequences',
+      'Unified reply inbox',
+    ],
+    hint: 'Requires Python 3.9+ to run. Windows only.',
   },
 ];
 

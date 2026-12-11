@@ -23,6 +23,7 @@ import OffersHome from '@/components/OffersHome';
 import OvertureLeads from '@/components/OvertureLeads';
 import ResourceView from '@/components/ResourceView';
 import TechFilter from '@/components/TechFilter';
+import LeadStudioTool from '@/components/LeadStudioTool';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { getResource } from '@/lib/resources';
 import { getTool } from '@/lib/tools';
@@ -274,6 +275,8 @@ export default function App() {
             <NewCompanies key={tool.id} tool={tool} />
           ) : tool.kind === 'contracts' ? (
             <ContractWins key={tool.id} tool={tool} />
+          ) : tool.kind === 'outbound-app' ? (
+            <LeadStudioTool key={tool.id} />
           ) : (
             <ExtractTool key={tool.id} tool={tool} />
           )
