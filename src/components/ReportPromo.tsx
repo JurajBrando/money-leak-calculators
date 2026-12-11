@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 const duration = 15_000;
+const freeDownload = 'Download reports, resources, and data for free.';
 
 function buildMarketingScenes(title: string, finding: string, dataset: boolean): string[] {
   if (title === 'Lead Studio Lite') {
     return [
       '25 million contacts. Who will you reach next?',
       'Send from multiple inboxes. See every reply in one place.',
-      'Comment Hi to get it',
+      freeDownload,
     ];
   }
 
@@ -36,7 +37,7 @@ function buildMarketingScenes(title: string, finding: string, dataset: boolean):
   return [
     hook.slice(0, 115),
     payoff.slice(0, 160),
-    dataset ? 'Comment “Hi” to get the download.' : 'Run the numbers free at efficientads.eu',
+    freeDownload,
   ];
 }
 
