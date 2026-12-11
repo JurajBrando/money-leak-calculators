@@ -30,10 +30,11 @@ import { getTool } from '@/lib/tools';
 import FreeCatalogue from '@/components/FreeCatalogue';
 import LegalPage, { legalLinks, type LegalPageId } from '@/components/LegalPage';
 
-const LIST_TABS = [
+const FEATURED_TOOL_TABS = [
   { label: 'Free Tech List', id: 'tool-tech-filter' },
   { label: 'Free Lead List', id: 'tool-overture-leads' },
   { label: 'Free Domain List', id: 'tool-domains' },
+  { label: 'Free Agent Email Software', id: 'tool-lead-studio' },
 ];
 
 const FREE_TOOLS_TAB = 'Free Tools';
@@ -128,7 +129,7 @@ export default function App() {
   const tabs = [
     ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
     { label: FREE_TOOLS_TAB },
-    ...LIST_TABS,
+    ...FEATURED_TOOL_TABS,
     { label: FREE_RESOURCES_TAB },
   ];
 
@@ -147,8 +148,8 @@ export default function App() {
   };
 
   const selectTab = (label: string) => {
-    const list = LIST_TABS.find(tab => tab.label === label);
-    if (list) { select(list.id); return; }
+    const featuredTool = FEATURED_TOOL_TABS.find(tab => tab.label === label);
+    if (featuredTool) { select(featuredTool.id); return; }
     if (label === FREE_TOOLS_TAB) {
       select('free-tools');
       return;
@@ -166,7 +167,7 @@ export default function App() {
   };
 
   const activeTab = route.legal ? undefined : route.home ? RECOMMENDED_TAB
-    : tool || route.library === 'tools' ? (LIST_TABS.find(tab => tab.id === tool?.id)?.label ?? FREE_TOOLS_TAB)
+    : tool || route.library === 'tools' ? (FEATURED_TOOL_TABS.find(tab => tab.id === tool?.id)?.label ?? FREE_TOOLS_TAB)
     : resource || route.library === 'resources' ? FREE_RESOURCES_TAB
     : category.label;
 
