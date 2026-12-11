@@ -1,3 +1,4 @@
+import ReportPromo from '@/components/ReportPromo';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { Printer, X } from 'lucide-react';
@@ -28,6 +29,9 @@ export default function PrintReport({
   const shown = rows.slice(0, printLimit);
   const wide = header.length > 6;
 
+  const metric = header[0]?.toLowerCase() === 'metric' ? rows.find(row => row[0] && /^[-+\d\s$€£,.%x/]+(?:\s*(?:per month|per year|hours|days))?$/i.test(row[1] ?? '')) : undefined;
+  const finding = summary || (metric ? metric.join(' · ') : rows.length.toLocaleString() + ' results in the full report.');
+
   const start = () => {
     flushSync(() => setOpen(true));
     dialog.current?.showModal();
@@ -42,6 +46,7 @@ export default function PrintReport({
       <button ref={trigger} className={secondaryAction + ' print:hidden'} type="button" onClick={start}>
         <Printer size={16} aria-hidden="true" /> {label}
       </button>
+      <ReportPromo title={title} finding={finding} />
       {open && createPortal(
         <dialog ref={dialog} onClose={close} className="ea-report-preview" aria-labelledby={titleId}>
           <style media="print">{'@page { margin: 14mm; }'}</style>

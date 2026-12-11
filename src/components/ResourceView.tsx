@@ -1,3 +1,4 @@
+import ReportPromo from '@/components/ReportPromo';
 import { primaryAction, secondaryAction } from '@/lib/toolUi';
 import { useEffect, useState } from 'react';
 import type { ResourceCommand, ResourceDef } from '@/lib/resources';
@@ -127,6 +128,8 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
               <p className="m-0 mt-2 text-[0.82rem] text-slate-500">{primary.note}</p>
             </>
           )}
+
+          <div className="mt-3"><ReportPromo title={resource.title} finding={primary.note || resource.intro} /></div>
 
           {resource.commands && resource.commands.length ? (
             <>
