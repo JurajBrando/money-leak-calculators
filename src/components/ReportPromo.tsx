@@ -48,7 +48,7 @@ async function render(scenes: string[], signal: AbortSignal) {
       let frame = 0;
       let timer = 0;
       const clean = () => {
-        cancelAnimationFrame(frame);
+        window.clearInterval(frame);
         window.clearTimeout(timer);
         signal.removeEventListener('abort', abort);
       };
@@ -65,14 +65,14 @@ async function render(scenes: string[], signal: AbortSignal) {
         else reject(new Error('Video rendering was interrupted. Keep the report tab visible and reopen the report.'));
       };
       let frames = 0;
-      const draw = (now: number) => {
+      const draw = () => {
         frames += 1;
-        paint(ctx, scenes, now - start);
-        frame = requestAnimationFrame(draw);
+        paint(ctx, scenes, performance.now() - start);
+
       };
       recorder.start();
       signal.addEventListener('abort', abort, { once: true });
-      frame = requestAnimationFrame(draw);
+      frame = window.setInterval(draw, 1000 / 30);
       timer = window.setTimeout(() => recorder.stop(), duration);
     });
   } finally {
