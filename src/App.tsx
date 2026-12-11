@@ -282,9 +282,9 @@ export default function App() {
             key={calc.id}
             calc={calc}
             shareUrl={shareUrl}
+            moreCalculators={route.calc ? chipNav : null}
           />
         )}
-        {route.calc && chipNav}
       </main>
 
       <footer className="ea-footer">

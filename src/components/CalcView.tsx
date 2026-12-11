@@ -1,5 +1,5 @@
 import ReportCsv from '@/components/ReportCsv';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Calculator, Users } from 'lucide-react';
 import Field from '@/components/Field';
 import { fieldValue } from '@/lib/fieldValue';
@@ -10,6 +10,7 @@ import { trackTool } from '@/lib/toolAnalytics';
 import { defaultValues, money, periodLabel, type CalcDef, type FieldDef } from '@/lib/calculators';
 
 interface CalcViewProps {
+  moreCalculators?: ReactNode;
   calc: CalcDef;
   shareUrl: string;
 }
@@ -30,7 +31,7 @@ function formatReportInput(kind: FieldDef['kind'], value: number) {
   return kind === 'x' ? number + '×' : number;
 }
 
-export default function CalcView({ calc, shareUrl }: CalcViewProps) {
+export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewProps) {
   const [values, setValues] = useState<Record<string, number>>(() => defaultValues(calc));
   const result = useMemo(() => calc.compute(values), [calc, values]);
   const period = result.period ?? 'month';
@@ -61,6 +62,8 @@ export default function CalcView({ calc, shareUrl }: CalcViewProps) {
           <p>{page.audience}</p>
         </section>}
       </header>
+
+      {moreCalculators}
 
       <section className="ea-offer-calculator" aria-labelledby="offer-calculator">
         <div className="ea-offer-calculator-intro">
