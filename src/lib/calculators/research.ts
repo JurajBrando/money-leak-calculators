@@ -32,6 +32,7 @@ export const RESEARCH: Record<string, Research> = {
       'Agencies running client accounts',
     ],
     reviews: [
+      {"quote": "Our investment in Hyros has paid for itself many times over.", "author": "Jay Shetty Ad Team", "url": "https://hyros.com/our-results"},
       {
         quote:
           'You have transparency in all ad tracking, the people that are attracted to HYROS, are psychos (about numbers/tracking growth) like me.',
@@ -447,8 +448,11 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@phantombuster-official',
       length: '10:52',
     },
+    reviews: [
+      {"quote": "It’s not a nice to have, it’s a must-have.", "author": "Morgan Dinkel, Head of Growth at Nothing2Install", "url": "https://phantombuster.com/blog/customer-stories/nothing2install-case-study/"},
+    ],
     source: { label: 'phantombuster.com pricing', url: 'https://phantombuster.com/pricing' },
-    note: 'PhantomBuster publishes no customer quotes on its own site, so none are shown here. The saving is the researcher time replaced, valued at whatever an hour of that work costs you.',
+    note: 'The saving is the researcher time replaced, valued at whatever an hour of that work costs you.',
   },
   boast: {
     examples: [
@@ -640,156 +644,8 @@ export const RESEARCH: Record<string, Research> = {
       'Agencies reporting on client accounts',
     ],
     reviews: [
-      {
-        quote:
-          'You have transparency in all ad tracking, the people that are attracted to HYROS, are psychos (about numbers/tracking growth) like me.',
-        author: 'Alex Hormozi, acquisition.com',
-      },
-      {
-        quote:
-          'Hyros has had a massive impact when tracking and optimizing ads for peak revenue. Crunching the data of our 100k+ active education businesses almost all of the ones doing >7-figures per month in revenue swear by Hyros. Not using it is leaving tons of growth, scale, and revenue on the table.',
-        author: 'Whop, whop.com',
-      },
-      {
-        quote:
-          'In just 6 months, Hyros allowed us to scale our ad spend by 43% for Business Mastery and over 100% for Unleash The Power Within.',
-        author: 'Tony Robbins Ad Team, tonyrobbins.com',
-      },
-      {
-        quote:
-          'Everybody who uses it in my mastermind swears by it. The ROI increase from increased tracking accuracy outweighs the cost. It’s a simple math decision.',
-        author: 'Sam Ovens, Skool.com',
-      },
-      {
-        quote:
-          'With HYROS, I can see exactly where my sales are coming from and we are already 300% more profitable within 72 hours of using the software.',
-        author: 'Dan Henry, closedeals.com',
-      },
-      {
-        quote:
-          'Before Hyros it wasn\'t easy to track exactly where our best customers were coming from. Now we easily see which ads to scale and which ones to stop. Our investment in Hyros has paid for itself many times over.',
-        author: 'Jay Shetty Ad Team',
-      },
-      {
-        quote:
-          'We’ve been attributing sales through Hyros and it’s been a game-changer. With clearer visibility into what’s actually converting, we were able to scale our paid ad campaigns from $5,000/month to $13,000/month confidently. Hyros gives us an extra layer of data attribution that we didn’t have before.',
-        author: 'DaptaTech, daptatech.com',
-      },
-      {
-        quote:
-          'Hyros is the only attribution tool we trust. From trials to High LTV Customers — it’s a must-have to know exactly which ads are worth scaling.',
-        author: 'iClosed.io, AI scheduler built for high ticket',
-      },
-      {
-        quote:
-          'HYROS revolutionized our decision making process by providing real-time data on Google ads.',
-        author: 'Playboy team, American men\'s lifestyle magazine',
-      },
-      {
-        quote:
-          'Hyros has been critical for figuring out where our best customers are really coming from. These days the path from click to sale is a mess, but not with Hyros. We finally know what to double down on and what\'s just burning cash.',
-        author: 'Impact Theory, impacttheory.com',
-      },
-      {
-        quote:
-          'If you don’t use Hyros you aren’t even woke. Buy Hyros.',
-        author: 'Frank Kern, FrankKern.com',
-      },
-      {
-        quote:
-          'We use HYROS because it offers us clear insights. HYROS stands out. HYROS is a solid choice.',
-        author: 'ClickFunnels, clickfunnels.com',
-      },
-      {
-        quote:
-          'Made the switch from Twhale to HYROS. The tech is amazing. 5 star, highly recommend.',
-        author: 'Matt Schmitt, Legendary 9 figure',
-      },
-      {
-        quote:
-          'Has made such a huge difference in the GC camp. Has helped us really see what’s really going on.',
-        author: 'Grant Cardone Ad Team, #1 sales and marketing trainer',
-      },
-      {
-        quote:
-          '#1 ad tracking software, you need to know where you ad dollars are giving you the most return to scale efficiently. if you spend any money on ads, Hyros will change your business.',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'From never able to crack 2:1 ROAS to scaling to 4:1 ROAS with Hyros.',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'We made millions on the front end after implementing HYROS. We increased 100 MRR within 2 months of implementation. From 4 to 8 ROAS is a huge needle mover for us.',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'After using switching FB pixel to Hyros Tracking, we saw results bump 20% in a postive direction',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'The data in Meta is completely inaccurate, I know what campaigns & creatives are working and what to scale, especially when I am running 300k/m',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Could not scale our ad campaigns without Hyros',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Since integrating with Hyros, we\'ve been able to make smarter data driven decisions that directly improve our ROI with our clients',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'See which ads to scale, see which ads to kill. I don\'t think there\'s a better software outthere',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Hyros helped me identify winning campaigns and helped me with under/over reporting if ad platforms. With Hyros we constantly have a 10+ ROAS. Highly recommend.',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'I would not run an ad without attaching Hyros. Thanks to Hyros, we have accurate reporting. With Hyros we are able to live in reality and get reality based reporting.',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'I can see EXACTLY where cutomers came from. You need accurate data & Hyros takes care of that',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          '$1.7 million dollars in 17 days all from the help of Hyros',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Recently implemented Hyros and I had a 23% increase in ROAS in 1 week for my Ecom store',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Tracked & attributed $75 million through Hyros',
-        author: 'Lucas, via hyros.com',
-      },
-      {
-        quote:
-          'With Hyros, Steve was able to save his ecom store 6 figures on ad spend while still increasing revenue',
-        author: 'HYROS customer, via hyros.com',
-      },
-      {
-        quote:
-          'Using Hyros, Leo can optimize his ads to see which ads bring in the biggest clients',
-        author: 'Leo, via hyros.com',
-      },
+      {"quote": "Within 5 days of implementation, we saw a 14.44% boost in revenue.", "author": "Joshua Palmer, Direct Hearing (beta test)", "url": "https://hyros.com/air/results"},
+      {"quote": "Since using HYROS AIR, I’ve seen a 4.65% increase in revenue.", "author": "Rebecca Francis", "url": "https://hyros.com/air/results"},
     ],
     video: {
       title: 'How HYROS Feeds Ad Platform AI For Better ROIS (AI Series Part 1)',
@@ -906,6 +762,7 @@ export const RESEARCH: Record<string, Research> = {
       'Teams fighting fake sites and impersonation on social media',
     ],
     reviews: [
+      {"quote": "We managed to restore our customers’ trust by taking down 22,000 listings while removing over $2.5 million worth of counterfeits", "author": "Evan Feldstein, Vice General Manager and General Counsel at FOREO", "url": "https://brand.redpoints.com/wp-content/uploads/2021/07/red-points-press-kit-2021-1-1.pdf#page=7"},
       {
         quote:
           'Through Red Points’ tech, the people and the team, we’ve been able to reach a 95% automation rate, detecting 110 fraud sites in peak seasons on a monthly basis.',
@@ -967,8 +824,10 @@ export const RESEARCH: Record<string, Research> = {
       'Customer follow-up and scheduling',
       'Assistants hired from the Philippines, Latin America and South Africa',
     ],
+    reviews: [
+      {"quote": "Overall, it’s been a smooth, professional experience from start to finish.", "author": "Medical billing company, name withheld in case study", "url": "https://ataraxismgmt.com/improved-medical-billing-operations-with-a-fully-vetted-medical-biller/"},
+    ],
     source: { label: 'ataraxismgmt.com', url: 'https://ataraxismgmt.com/' },
-    note: 'Ataraxis shows testimonials as images on its site, so there is no quote text to reproduce here.',
   },
   synder: {
     examples: [
@@ -992,6 +851,7 @@ export const RESEARCH: Record<string, Research> = {
       'Accounting firms closing books for many clients',
     ],
     reviews: [
+      {"quote": "Being able to automate with Synder became a must.", "author": "Andrew Malek, founder and CTO at Pawp", "url": "https://synder.com/blog/wp-content/uploads/sites/5/2024/08/Accounting-Automation-for-Midsize-Business.pdf#page=1"},
       {
         quote:
           'Instead of a bookkeeper spending 40 hours a month manually reviewing thousands of transactions, Synder does it all automatically, the moment the charge happens. Which means we save 480 hours and almost $24K yearly.',
@@ -1310,6 +1170,9 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@Keapgrowing',
       length: '5:31',
     },
+    reviews: [
+      {"quote": "Keap helped me grow my business from a quarter million to $16.5 million.", "author": "Donald Miller, founder of Business Made Simple", "url": "https://keap.com/customer-stories/business-made-simple"},
+    ],
     source: { label: 'keap.com', url: 'https://keap.com/' },
     note: 'Keap presents customer stories as videos and images. Its written endorsements come from partners and educators, not customers, so none are quoted here.',
   },
@@ -1488,8 +1351,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@Sendrhq',
       length: '13:00',
     },
+    reviews: [
+      {"quote": "We stopped living in spreadsheets—and started booking meetings consistently.", "author": "Zoe Mak, Marketing at Financial Times", "url": "https://www.sendr.ai/book-a-demo"},
+    ],
     source: { label: 'sendr.ai', url: 'https://sendr.ai/' },
-    note: 'Sendr’s site describes the product in detail but publishes no named customer quotes.',
   },
   modulario: {
     examples: [
@@ -1550,8 +1415,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@decodo_official',
       length: '34:03',
     },
+    reviews: [
+      {"quote": "Using Decodo residential IPs, we can provide better service to our customers.", "author": "Fraser Rushton, CEO quoted in Decodo case study", "url": "https://decodo.com/case-studies/scrape-without-ip-blocks"},
+    ],
     source: { label: 'decodo.com', url: 'https://decodo.com/' },
-    note: 'Decodo shows its testimonials as images, so there is no quote text to reproduce.',
   },
   ambassador: {
     examples: [
@@ -1582,8 +1449,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@Getambassador',
       length: '9:35',
     },
+    reviews: [
+      {"quote": "Ambassador’s service was exemplary.", "author": "CRM manager, financial services company (name withheld)", "url": "https://getambassador.com/wp-content/uploads/2025/02/Case-Study-B2C-Financial-Services.pdf#page=1"},
+    ],
     source: { label: 'getambassador.com', url: 'https://getambassador.com/' },
-    note: 'Ambassador’s site is demo-led and publishes no customer quotes.',
   },
   webglobe: {
     examples: [
@@ -1798,8 +1667,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@whitepressglobal',
       length: '58:39',
     },
+    reviews: [
+      {"quote": "I think the biggest advantage WhitePress® brings is that they're using local translators.", "author": "Judith Lewis, deCabbit", "url": "https://www.whitepress.com/us/"},
+    ],
     source: { label: 'whitepress.com', url: 'https://www.whitepress.com/' },
-    note: 'WhitePress publishes customer stories as images and PDFs, so there is no quote text to reproduce.',
   },
   pingenerator: {
     examples: [
@@ -1829,8 +1700,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@PinGeneratorApp',
       length: '8:55',
     },
+    reviews: [
+      {"quote": "Bulk pinning to different boards works amazing and is super quick.", "author": "Alan Smith", "url": "https://pingenerator.com/pricing"},
+    ],
     source: { label: 'pingenerator.com', url: 'https://pingenerator.com/' },
-    note: 'Pin Generator publishes a review score but no readable customer quotes on its homepage.',
   },
   bundle: {
     examples: [
@@ -1931,8 +1804,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@Dropshipio',
       length: '1:12',
     },
+    reviews: [
+      {"quote": "Really love using the product library tool to discover new winning products and see detailed insights about the market", "author": "Anping Huang, Trustpilot review republished by Dropship", "url": "https://www.dropship.io/"},
+    ],
     source: { label: 'dropship.io', url: 'https://dropship.io/' },
-    note: 'Dropship.io shows a review score but no readable customer quotes on its homepage.',
   },
   quoteiq: {
     examples: [
@@ -1961,8 +1836,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@MyQuoteIQ',
       length: '22:52',
     },
+    reviews: [
+      {"quote": "Before, an estimate would take a couple days maybe. QuoteIQ just makes it all in one and pretty simple to do.", "author": "Michael “Kyle” Reeves, owner of Top Tier Washing", "url": "https://myquoteiq.com/testimonials/"},
+    ],
     source: { label: 'quoteiq.app', url: 'https://quoteiq.app/' },
-    note: 'QuoteIQ’s site describes features but publishes no customer quotes.',
   },
   dermis: {
     examples: [
@@ -1992,8 +1869,10 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@dermisapp',
       length: '8:46',
     },
+    reviews: [
+      {"quote": "We tested out our first Automated Offer. It made us £9,5K worth of sales in 2 days.", "author": "Snowvia", "url": "https://dermis.app/book-a-call-2"},
+    ],
     source: { label: 'dermis.app', url: 'https://www.dermis.app/' },
-    note: 'Dermis’s site is a short product page and publishes no customer quotes.',
   },
   apollo: {
     examples: [
@@ -2080,6 +1959,7 @@ export const RESEARCH: Record<string, Research> = {
       'Teams filling missing emails and phones in an existing CRM',
     ],
     reviews: [
+      {"quote": "We built our entire customer base 100% with Seamless.AI data.", "author": "Steve Schmidt, interviewed in the Nexvoo customer story", "url": "https://seamless.ai/presidents-club-winners/steve-schmidt-d"},
       {
         quote:
           'I love that it provides accurate contact details, including email addresses and mobile numbers, on more than 9 out of 10 occasions. It\'s an intuitive system, and having trialed other systems, the data accuracy is the best I\'ve seen.',
@@ -2271,6 +2151,7 @@ export const RESEARCH: Record<string, Research> = {
       'Agencies running prospecting for several clients from one workspace',
     ],
     reviews: [
+      {"quote": "The AI account briefs cut pre-call research by 22 minutes per call.", "author": "Marcus Thornton, VP of Sales at Workstream, as attributed by Sendburg", "url": "https://send-burg.com/customers"},
       {
         quote:
           'We evaluated ZoomInfo, Apollo, and Sendburg across three dimensions: data quality, feature breadth, and total cost of ownership. Sendburg matched ZoomInfo on data accuracy at 8% of the annual cost, with AI features neither competitor has built.',
@@ -2388,6 +2269,7 @@ export const RESEARCH: Record<string, Research> = {
       'Firms in Slovakia, Czechia and Hungary that need local invoicing',
     ],
     reviews: [
+      {"quote": "With FLOWii, we managed to automate many small processes. Which saved us a lot of time.", "author": "Milan Paprčka, CBS", "url": "https://www.flowii.com/en/references/"},
       {
         quote:
           'FLOWii helped us automate a number of small processes, and thanks to that we saved a lot of time.',
