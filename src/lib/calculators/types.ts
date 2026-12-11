@@ -32,6 +32,7 @@ export interface ResearchExample {
 }
 
 export interface ResearchReview {
+  url?: string;
   quote: string;
   author: string;
 }

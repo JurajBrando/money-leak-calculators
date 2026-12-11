@@ -59,7 +59,7 @@ export default function WdcFiles() {
             >
               Download
             </a>
-            <DatasetFilePromo key={current.id + index} title={current.label + " web data · Part " + index} finding={"One shard of the " + current.label + " extraction. Full collection: " + formatCount(current.hosts) + " sites."} />
+            <DatasetFilePromo key={current.id + index} title={current.label + " web data · Part " + index} finding={"The full collection spans " + formatCount(current.hosts) + " websites."} />
           </li>
         ))}
       </ul>

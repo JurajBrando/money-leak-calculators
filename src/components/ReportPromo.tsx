@@ -3,18 +3,32 @@ import { useEffect, useState } from 'react';
 const duration = 15_000;
 
 function buildMarketingScenes(title: string, finding: string, dataset: boolean): string[] {
-  const cleanTitle = title.replace(/^Efficient Ads[:\s]*/i, '').trim();
   const proof = finding.trim();
-  const startsWithCount = /^\d[\d,.\s]*(?:[kmb]\b)?\s/i.test(proof);
-  const hook = /^HYROS estimate$/i.test(cleanTitle)
-    ? 'How much ad budget are you wasting without AI tracking?'
-    : dataset ? cleanTitle
-    : startsWithCount ? proof : cleanTitle.replace(/ estimate$/i, ' · What could it cost you?');
-  const payoff = hook === proof ? cleanTitle : proof;
+  const context = title + ' ' + proof;
+  const benefits: [RegExp, string][] = [
+    [/hyros|ad budget|attribution/i, 'How much ad budget are you wasting without AI tracking?'],
+    [/tech(nology|nologies)|software stack/i, 'Find buyers by the software they already use.'],
+    [/lookalike|brand protection/i, 'How many sites are borrowing your brand name?'],
+    [/domain|registered names/i, 'Find the domains your competitors haven’t spotted.'],
+    [/overture|map lead|business locations|local business/i, 'Find businesses you can pitch in your next market.'],
+    [/ads transparency/i, 'See who’s buying ads before you plan your next campaign.'],
+    [/open roles|hiring/i, 'Find companies that are hiring right now.'],
+    [/quote|missed lead|inquir/i, 'How much revenue slips away when nobody follows up?'],
+    [/discount|profit|margin/i, 'How many more sales will that discount cost you?'],
+    [/restaurant/i, 'Find restaurants for your next local campaign.'],
+    [/doctor|hospital/i, 'Find healthcare organizations for your next list.'],
+    [/company|companies|business/i, 'Find companies for your next prospect list.'],
+  ];
+  const tailored = benefits.find(([pattern]) => pattern.test(context))?.[1];
+  const countFirst = /^\d[\d,.\s]*(?:[kmb]\b)?\s/i.test(proof);
+  const hook = !dataset && countFirst ? proof : tailored ?? (dataset
+    ? 'Spend less time hunting for business data.'
+    : 'What are the numbers telling you to change?');
+  const payoff = hook === proof ? tailored ?? 'Get the detail behind the number.' : proof;
   return [
     hook.slice(0, 115),
     payoff.slice(0, 160),
-    dataset ? 'Comment “Hi” to get the download.' : 'Get the full report at efficientads.eu',
+    dataset ? 'Comment “Hi” to get the download.' : 'Run the numbers free at efficientads.eu',
   ];
 }
 

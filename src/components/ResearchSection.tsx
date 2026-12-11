@@ -8,8 +8,7 @@ interface ResearchSectionProps {
 
 export default function ResearchSection({ research, name }: ResearchSectionProps) {
   const { examples, useCases, reviews, video, source, note } = research;
-  const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? reviews : reviews?.slice(0, 4);
+  const [slide, setSlide] = useState(0);
   const videoId = video?.url.split('v=')[1]?.split('&')[0];
 
   return (
@@ -21,7 +20,7 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
         Learn more about {name}
       </h3>
       <p className="mt-1.5 max-w-[70ch] text-[0.9rem] leading-relaxed text-slate-600">
-        Product information and customer examples from {source.label}.
+        Product information from {source.label}.
       </p>
 
       <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
@@ -124,48 +123,6 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
           </div>
         )}
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-baseline justify-between gap-2">
-            <h4 className="m-0 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-slate-500">
-              What customers say
-            </h4>
-            {reviews && reviews.length > 0 && (
-              <span className="font-mono text-[0.72rem] tabular-nums text-slate-400">
-                {reviews.length}
-              </span>
-            )}
-          </div>
-          {reviews && reviews.length > 0 ? (
-            <div className="mt-3 flex flex-col gap-3">
-              {shown?.map((review) => (
-                <figure
-                  key={review.quote}
-                  className="m-0 rounded-md border-l-2 border-teal-700 bg-slate-50 py-3 pl-3.5 pr-3"
-                >
-                  <blockquote className="m-0 text-[0.89rem] leading-relaxed text-slate-700">
-                    “{review.quote}”
-                  </blockquote>
-                  <figcaption className="mt-2 text-[0.78rem] font-medium leading-snug text-slate-900">
-                    {review.author}
-                  </figcaption>
-                </figure>
-              ))}
-              {reviews.length > 4 && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded((v) => !v)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[0.82rem] font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
-                >
-                  {expanded ? 'Show fewer' : `Show all ${reviews.length} reviews`}
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="mt-2 text-[0.85rem] leading-relaxed text-slate-500">
-              No customer quotes are published on {source.label}.
-            </p>
-          )}
-        </div>
         </div>
       </div>
 
@@ -186,6 +143,26 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
           {note}
         </p>
       )}
+      {!!reviews?.length && <section aria-label="What customers say" className="mt-8 w-full rounded-lg border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h4 className="font-semibold">What customers say</h4>
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Previous review" disabled={slide === 0} onClick={() => setSlide(slide - 1)}>←</button>
+            <span aria-live="polite">{slide + 1} / {reviews.length}</span>
+            <button type="button" aria-label="Next review" disabled={slide === reviews.length - 1} onClick={() => setSlide(slide + 1)}>→</button>
+          </div>
+        </div>
+        <div className="mt-3 overflow-hidden">
+          <div className="flex motion-safe:transition-transform motion-safe:duration-300" style={{ transform: `translateX(-${slide * 100}%)` }}>
+            {reviews.map((review, index) => <figure key={index} aria-hidden={slide !== index} className="m-0 w-full shrink-0 rounded-md bg-slate-50 p-5">
+              <blockquote className="m-0 text-lg text-slate-800">“{review.quote}”</blockquote>
+              <figcaption className="mt-3 text-sm text-slate-600">{review.author}
+                {review.url && <> · <a tabIndex={slide === index ? 0 : -1} className="underline" href={review.url} target="_blank" rel="noopener">Source</a></>}
+              </figcaption>
+            </figure>)}
+          </div>
+        </div>
+      </section>}
     </section>
   );
 }

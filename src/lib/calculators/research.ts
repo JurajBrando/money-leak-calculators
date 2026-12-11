@@ -223,8 +223,12 @@ export const RESEARCH: Record<string, Research> = {
       channelUrl: 'https://www.youtube.com/@Wise',
       length: '11:36',
     },
+    reviews: [
+      { quote: 'Manually, it was close to half a day. With Wise Business, it came down to minutes, and now seconds.', author: 'Braden Yuill, founder of Virtual Coworker', url: 'https://wise.com/au/blog/virtual-coworker-case-study' },
+      { quote: 'I chose Wise because it’s very easy to use, we save money and it’s perfect for paying a remote team.', author: 'Simon Treulle, Pangolia', url: 'https://wise.com/imaginary-v2/images/3f1628373b212ca54c1ac73c68d69b72-WISE-2024-Annual-Report-and-Accounts.pdf#page=27' },
+    ],
     source: { label: 'wise.com pricing', url: 'https://wise.com/us/pricing/' },
-    note: 'Wise publishes no customer quotes on its own site, so none are shown here. A bank FX fee is rarely itemised; it sits in the gap between the mid-market rate and the rate you are given, and the markup field is an estimate you set.',
+    note: 'A bank FX fee is rarely itemised; it sits in the gap between the mid-market rate and the rate you are given, and the markup field is an estimate you set.',
   },
   systeme: {
     examples: [
