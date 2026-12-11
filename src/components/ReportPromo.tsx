@@ -2,6 +2,42 @@ import { useEffect, useState } from 'react';
 
 const duration = 15_000;
 
+function buildMarketingScenes(title: string, finding: string): string[] {
+  const cleanTitle = title.replace(/^Efficient Ads[:\s]*/i, '').trim();
+  let scene1 = cleanTitle;
+
+  const titlePrefixes = ['Your', 'The', 'This', 'Key', 'Critical', 'Essential'];
+  const hasPrefix = titlePrefixes.some(p => cleanTitle.toLowerCase().startsWith(p.toLowerCase()));
+  if (!hasPrefix && !cleanTitle.match(/^[A-Z][a-z]+\s+(Calculator|Report|Analysis|Tool|Insight|Guide|Audit|Check|Score)/i)) {
+    scene1 = 'Your ' + cleanTitle.charAt(0).toLowerCase() + cleanTitle.slice(1);
+  }
+  if (scene1.length > 115) {
+    scene1 = scene1.slice(0, 115);
+  }
+
+  let scene2 = finding.trim();
+  const actionVerbs = ['discovered', 'revealed', 'uncovered', 'found', 'shows', 'indicates', 'highlights', 'demonstrates', 'confirms', 'identifies'];
+  const hasActionVerb = actionVerbs.some(word => scene2.toLowerCase().startsWith(word.toLowerCase()));
+  if (!hasActionVerb) {
+    if (scene2.match(/^\d+/)) {
+      scene2 = 'Analysis shows ' + scene2;
+    } else if (scene2.toLowerCase().startsWith('top ')) {
+      scene2 = 'We found ' + scene2;
+    } else if (scene2.toLowerCase().startsWith('no ')) {
+      scene2 = 'Our analysis ' + scene2;
+    } else {
+      scene2 = 'Key insight: ' + scene2;
+    }
+  }
+  if (scene2.length > 175) {
+    scene2 = scene2.slice(0, 175);
+  }
+
+  const scene3 = 'Unlock the full report at efficientads.eu';
+
+  return [scene1, scene2, scene3];
+}
+
 function paint(ctx: CanvasRenderingContext2D, scenes: string[], ms: number) {
   const index = Math.min(2, Math.floor(ms / 5000));
   const bg = ctx.createLinearGradient(0, 0, 720, 1280);
@@ -91,7 +127,7 @@ export default function ReportPromo({ title, finding }: { title: string; finding
     setVideo(undefined);
     setError('');
     const timer = window.setTimeout(() => {
-      void render([title.slice(0, 115), finding.slice(0, 175), 'Get the full download at Efficient Ads.'], controller.signal)
+      void render(buildMarketingScenes(title, finding), controller.signal)
         .then(blob => {
           if (controller.signal.aborted) return;
           url = URL.createObjectURL(blob);
