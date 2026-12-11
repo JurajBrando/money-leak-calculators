@@ -262,7 +262,7 @@ export default function ExtractTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
-              <PrintReport title={tool.title} header={table.columns} rows={table.rows} note={note} />
+              <PrintReport promo={[table.rows.length + (tool.kind === 'invoice' ? ' invoice rows extracted.' : ' site-order rows extracted.'), 'Review the line items before sending them to your team.']} title={tool.title} header={table.columns} rows={table.rows} note={note} />
               </div>
             ) : null}
           </div>

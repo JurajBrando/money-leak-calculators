@@ -93,7 +93,7 @@ export default function LeadCleanTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
-              <PrintReport title={tool.title} header={['Email', 'Domain', 'Verdict']}
+              <PrintReport promo={[result.dropped + ' addresses flagged before your next send.', result.kept + ' passed the cleanup checks. See each verdict.']} title={tool.title} header={['Email', 'Domain', 'Verdict']}
                 rows={result.rows.map((row) => [row.email, row.domain, row.verdict])} />
               </div>
             ) : null}

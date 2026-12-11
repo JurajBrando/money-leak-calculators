@@ -43,7 +43,8 @@ function BrandPrintReport({ result }: { result: Result }) {
     ? 'Showing the top ' + brandPrintLimit + ' of ' + strongest.length.toLocaleString() + ' matches on this page. '
     : '';
   return <PrintReport compact title="Brand Protection Report" header={['Domain', 'Why it matters', 'Evidence source', 'Observed']}
-    rows={rows} summary={result.message} context={result.context?.split(/ · (?:Prior scan|Warning list):/)[0]}
+    rows={rows} promo={[strongest.length.toLocaleString() + ' domains resemble the brand in this scan.',
+      strongest.length ? (result.context?.includes('Warning list:') ? strongest.filter(row => row[7] === 'Exact warning-list match').length + ' exact warning-list matches. Check the sources.' : 'See the matching names and why each was flagged.') : 'Save this scan as a baseline for your next sale.']} summary={result.message} context={result.context?.split(/ · (?:Prior scan|Warning list):/)[0]}
     note={coverage + 'Review the source and verify ownership before taking action.' + (rows.length ? ' Full evidence follows.' : '')}
     appendix={strongest.length > 0 && (
       <section className="ea-report-appendix">

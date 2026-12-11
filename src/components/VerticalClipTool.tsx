@@ -100,7 +100,7 @@ export default function VerticalClipTool() {
         <h3 className="mb-2 font-bold">Exported clip</h3>
         <video className="mb-3 max-h-96 rounded bg-slate-900" src={output.url} controls playsInline />
         <a className={buttonClass} href={output.url} download={'vertical-clip.' + output.extension}>Download vertical clip</a>
-        <div className="mt-2"><ReportCsv name="vertical-clip-settings" rows={[
+        <div className="mt-2"><ReportCsv name="vertical-clip-settings" promo={['How will your footage fit a vertical screen?', 'Save the clip settings for your next edit.']} rows={[
           ['Start time (seconds)', start], ['End time (seconds)', end], ['Framing', fit], ['Caption', caption],
           ['Source audio', audio ? 'Kept' : 'Muted'], ['Export format', output.extension],
         ]} /></div>

@@ -139,7 +139,7 @@ export default function OvertureFiles() {
             >
               {progress ? 'Starting ' + progress.done + ' of ' + progress.total + '...' : 'Download all ' + files.length}
             </button>
-            {!!files.length && <ReportPromo title="Overture Maps download bundle" finding={files.length.toLocaleString() + ' files · ' + humanSize(total) + ' of open map data'} dataset />}
+            {!!files.length && <ReportPromo title="Overture Maps download bundle" finding={files.length.toLocaleString() + ' files · ' + humanSize(total) + ' of open map data'} detail="Choose the map layers you need for your territory." dataset />}
           </div>
 
           <p className="m-0 mt-1.5 text-[0.78rem] text-slate-500">
@@ -165,7 +165,7 @@ export default function OvertureFiles() {
                 >
                   Download
                 </a>
-                <DatasetFilePromo title={"Overture Maps · " + shortName(file.name)} finding={humanSize(file.size) + " of open map data in this file."} />
+                <DatasetFilePromo title={"Overture Maps · " + shortName(file.name)} finding={humanSize(file.size) + " of open map data in one file."} detail={"Map layer · " + shortName(file.name)} />
               </li>
             ))}
           </ul>

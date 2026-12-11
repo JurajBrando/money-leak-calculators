@@ -114,7 +114,7 @@ export default function CampaignQrBuilder() {
               <a className={secondaryAction} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
               <a className={secondaryAction} href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
             </div>
-            <div className="mt-2"><ReportCsv name="campaign-link" rows={[
+            <div className="mt-2"><ReportCsv name="campaign-link" promo={['Which campaign brought that scan?', 'One tagged link and a QR code for the same destination.']} rows={[
               ['Destination', destination], ...tags.map(({ key }) => [key, values[key]?.trim() ?? '']), ['Campaign link', result.link],
             ]} /></div>
             {copyStatus && <p role="status" className="mt-2 text-sm text-slate-600">{copyStatus}</p>}

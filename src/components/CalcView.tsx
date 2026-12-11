@@ -120,6 +120,10 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
 
             <div className="ea-share flex flex-wrap items-center gap-2">
               <ReportCsv name={calc.id + '-estimate'} title={calc.name + ' estimate'}
+                promo={[
+                  money(result.month) + ' ' + periodLabel(period) + ' · ' + result.label.replace(/ per (month|year)$/i, '').toLowerCase(),
+                  period === 'month' ? money(result.month * 12) + ' over a year at the same rate.' : 'See which inputs drive this estimate.',
+                ]}
                 summary={result.label + ' · ' + money(result.month) + ' ' + periodLabel(period)}
                 printHeader={['Section', 'Metric', 'Value']} printRows={[
                   ...calc.fields.map((field) => ['Input', field.label, formatReportInput(field.kind, values[field.id])]),

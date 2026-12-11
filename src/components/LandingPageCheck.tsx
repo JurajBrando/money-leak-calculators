@@ -74,7 +74,7 @@ export default function LandingPageCheck() {
               <p className="break-all text-sm text-slate-600">{[report.url, report.date].filter(Boolean).join(' · ')}</p>
             </div>
             <ReportCsv name="landing-page-check" title="Landing Page Check"
-              summary={report.device + ' audit · ' + report.fixes.length + ' actionable findings'}
+              promo={[report.fixes.length + ' fixes surfaced in this ' + report.device + ' audit.', report.fixes[0]?.title ?? 'Keep this audit to compare against your next release.']} summary={report.device + ' audit · ' + report.fixes.length + ' actionable findings'}
               context={[report.url, report.date, ...sections.map((section) => section.area + ' ' + scoreLabel(section.score))].filter(Boolean).join(' · ')}
               note={(report.device === 'Mobile' ? '' : 'Run a Lighthouse Mobile audit for mobile-specific findings. ') + ranking}
               header={['Area', 'Priority within area', 'Finding', 'What to fix', 'Lighthouse evidence', 'Audit ID', 'Page', 'Device', 'Report date']}

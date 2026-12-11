@@ -100,7 +100,7 @@ export default function ProfitabilityTool() {
               <dt>{label}</dt><dd className="text-right font-semibold tabular-nums">{value}</dd>
             </div>
           ))}</dl>
-          <div className="mt-3"><ReportCsv name="profitability-report" rows={[
+          <div className="mt-3"><ReportCsv name="profitability-report" promo={[result.message, result.rows.find(([label]) => label === 'Net profit')?.join(' · ') ?? 'See what remains after costs, interest and taxes.']} rows={[
             ...[...fields, ...additional].map(({ key, label }) => [label, values[key] || '0']),
             ['Status', result.message], ...result.rows,
           ]} /></div>
@@ -123,7 +123,7 @@ export default function ProfitabilityTool() {
         </form>
         {roi && <div className="mt-3 grid gap-2 rounded-md bg-teal-50 p-3">
           <p role="status" className="font-semibold">ROI is {roi}.</p>
-          <div><ReportCsv name="investment-return" label="Download ROI CSV" rows={[
+          <div><ReportCsv name="investment-return" promo={[roi + ' return on your investment.', 'See how your proceeds compare with the upfront cost.']} label="Download ROI CSV" rows={[
             ['Investment cost', values.investment], ['Total investment proceeds', values.proceeds], ['ROI', roi],
           ]} /></div>
         </div>}

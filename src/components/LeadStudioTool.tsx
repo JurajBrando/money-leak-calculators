@@ -46,7 +46,7 @@ export default function LeadStudioTool() {
 
       <section className="ea-tool-download">
         <h2>Download</h2>
-        <ReportPromo title="Lead Studio Lite" finding="Find prospects, manage campaigns, and handle replies in one desktop workspace." dataset />
+        <ReportPromo title="Lead Studio Lite" finding="Which prospects still need a reply?" download="Download the desktop tool for free." detail="Find the contact, send the campaign and track replies in one place." />
         <div className="ea-download-options">
           <div className="ea-download-option ea-download-primary">
             <div className="ea-download-header">

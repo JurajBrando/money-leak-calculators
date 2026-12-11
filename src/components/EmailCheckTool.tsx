@@ -179,7 +179,7 @@ export default function EmailCheckTool({ tool }: { tool: ToolDef }) {
               >
                 Download CSV
               </button>
-              <PrintReport title={tool.title} header={['Email', 'Domain', 'Status', 'Detail', 'Mail server']}
+              <PrintReport promo={['Can these domains receive mail?', rows.length + ' addresses checked. See the mail-server evidence.']} title={tool.title} header={['Email', 'Domain', 'Status', 'Detail', 'Mail server']}
                 rows={rows.map((row) => [row.email, row.domain, row.status, row.detail, row.mx[0] ?? ''])} />
               </div>
             ) : null}

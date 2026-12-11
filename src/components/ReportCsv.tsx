@@ -4,13 +4,14 @@ import { downloadToolCsv } from '@/lib/toolCsv';
 import { secondaryAction } from '@/lib/toolUi';
 
 export default function ReportCsv({
-  name, title, rows, header = ['metric', 'value'], label = 'Download report CSV', summary, context, note, printHeader, printRows,
+  name, title, rows, header = ['metric', 'value'], label = 'Download report CSV', promo, summary, context, note, printHeader, printRows,
 }: {
   name: string;
   title?: string;
   rows: string[][];
   header?: string[];
   label?: string;
+  promo?: [string, string];
   summary?: string;
   context?: string;
   note?: string;
@@ -23,7 +24,7 @@ export default function ReportCsv({
       <button className={secondaryAction} type="button" onClick={() => downloadToolCsv(name + '.csv', header, rows)}>
         <Download size={16} aria-hidden="true" /> {label}
       </button>
-      <PrintReport title={reportTitle} rows={printRows ?? rows} header={printHeader ?? header} summary={summary} context={context} note={note} />
+      <PrintReport promo={promo} title={reportTitle} rows={printRows ?? rows} header={printHeader ?? header} summary={summary} context={context} note={note} />
     </div>
   );
 }

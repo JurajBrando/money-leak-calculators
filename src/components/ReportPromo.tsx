@@ -1,69 +1,36 @@
 import { useEffect, useState } from 'react';
 
 const duration = 15_000;
-const freeDownload = 'Download reports, resources, and data for free.';
-
-function buildMarketingScenes(title: string, finding: string, dataset: boolean): string[] {
-  if (title === 'Lead Studio Lite') {
-    return [
-      '25 million contacts. Who will you reach next?',
-      'Send from multiple inboxes. See every reply in one place.',
-      freeDownload,
-    ];
-  }
-
-  const proof = finding.trim();
-  const context = title + ' ' + proof;
-  const benefits: [RegExp, string][] = [
-    [/hyros|ad budget|attribution/i, 'How much ad budget are you wasting without AI tracking?'],
-    [/tech(nology|nologies)|software stack/i, 'Find buyers by the software they already use.'],
-    [/lookalike|brand protection/i, 'How many sites are borrowing your brand name?'],
-    [/domain|registered names/i, 'Find the domains your competitors haven’t spotted.'],
-    [/overture|map lead|business locations|local business/i, 'Find businesses you can pitch in your next market.'],
-    [/ads transparency/i, 'See who’s buying ads before you plan your next campaign.'],
-    [/open roles|hiring/i, 'Find companies that are hiring right now.'],
-    [/quote|missed lead|inquir/i, 'How much revenue slips away when nobody follows up?'],
-    [/discount|profit|margin/i, 'How many more sales will that discount cost you?'],
-    [/restaurant/i, 'Find restaurants for your next local campaign.'],
-    [/doctor|hospital/i, 'Find healthcare organizations for your next list.'],
-    [/company|companies|business/i, 'Find companies for your next prospect list.'],
-  ];
-  const tailored = benefits.find(([pattern]) => pattern.test(context))?.[1];
-  const countFirst = /^\d[\d,.\s]*(?:[kmb]\b)?\s/i.test(proof);
-  const hook = !dataset && countFirst ? proof : tailored ?? (dataset
-    ? 'Spend less time hunting for business data.'
-    : 'What are the numbers telling you to change?');
-  const payoff = hook === proof ? tailored ?? 'Get the detail behind the number.' : proof;
+function buildMarketingScenes(finding: string, detail: string, dataset: boolean, download?: string): string[] {
   return [
-    hook.slice(0, 115),
-    payoff.slice(0, 160),
-    freeDownload,
+    finding,
+    detail,
+    download ?? (dataset ? 'Download the data for free.' : 'Download your full report for free.'),
   ];
 }
 
 function paint(ctx: CanvasRenderingContext2D, scenes: string[], ms: number) {
-  const index = Math.min(2, Math.floor(ms / 5000));
+  const index = ms < 4500 ? 0 : ms < 11000 ? 1 : 2;
+  const sceneStart = [0, 4500, 11000][index];
   const bg = ctx.createLinearGradient(0, 0, 720, 1280);
   bg.addColorStop(0, ['#102f2a', '#124b41', '#213827'][index]);
   bg.addColorStop(1, '#071715');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 720, 1280);
   ctx.fillStyle = '#b3f292';
-  ctx.font = 'bold 28px Arial';
-  ctx.fillText('EFFICIENT ADS', 56, 125);
   ctx.fillRect(56, 1110, 608 * Math.min(ms / duration, 1), 8);
   ctx.font = '26px Arial';
-  ctx.fillText('efficientads.eu', 56, 1170);
+  if (index === 2) ctx.fillText('efficientads.eu', 56, 1170);
   ctx.fillStyle = index === 1 ? '#c8f89f' : '#fff';
-  ctx.font = 'bold 62px Arial';
+  ctx.font = index === 0 && scenes[0].length < 65 ? 'bold 78px Arial' : 'bold 62px Arial';
   const lines: string[] = [];
   for (const word of scenes[index].trim().split(/\s+/)) {
     const current = lines[lines.length - 1];
     if (current && ctx.measureText(current + ' ' + word).width < 608) lines[lines.length - 1] += ' ' + word;
     else lines.push(word);
   }
-  const spacing = Math.min(76, 550 / lines.length);
-  const offset = Math.max(0, 1 - (ms % 5000) / 300);
+  const spacing = Math.min(88, 680 / lines.length);
+  const offset = Math.max(0, 1 - (ms - sceneStart) / 300);
   lines.forEach((line, i) => ctx.fillText(line, 56, 640 + (i - (lines.length - 1) / 2) * spacing + offset * 16, 608));
 }
 
@@ -120,7 +87,7 @@ async function render(scenes: string[], signal: AbortSignal) {
 }
 
 
-export default function ReportPromo({ title, finding, dataset = false }: { title: string; finding: string; dataset?: boolean }) {
+export default function ReportPromo({ title, finding, detail, download, dataset = false }: { title: string; finding: string; detail: string; download?: string; dataset?: boolean }) {
   const [video, setVideo] = useState<{ url: string; name: string }>();
   const [error, setError] = useState('');
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report';
@@ -130,7 +97,7 @@ export default function ReportPromo({ title, finding, dataset = false }: { title
     setVideo(undefined);
     setError('');
     const timer = window.setTimeout(() => {
-      void render(buildMarketingScenes(title, finding, dataset), controller.signal)
+      void render(buildMarketingScenes(finding, detail, dataset, download), controller.signal)
         .then(blob => {
           if (controller.signal.aborted) return;
           url = URL.createObjectURL(blob);
@@ -145,7 +112,7 @@ export default function ReportPromo({ title, finding, dataset = false }: { title
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [title, finding, slug, dataset]);
+  }, [finding, detail, slug, dataset, download]);
 
   if (error) return <span className='text-sm text-slate-600' role='status'>{error}</span>;
   if (!video) return <button type='button' className='ea-primary print:hidden' disabled>Preparing 15-second video…</button>;

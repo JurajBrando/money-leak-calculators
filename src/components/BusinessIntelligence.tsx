@@ -9,6 +9,21 @@ const today=()=>new Date().toISOString().slice(0,10);
 const previous=()=>new Date(Date.now()-30*86400000).toISOString().slice(0,10);
 const field='w-full rounded border border-slate-300 bg-white p-2 text-sm';
 const examples:Record<string,string>={gleif:'Microsoft',ownership:'',government:'software',funding:'AI',dns:'example.com',freshness:'https://github.com/alltheplaces/alltheplaces\nhttps://huggingface.co/datasets/cleanyield/weekly-tech-hiring-index',enrichment:'company,domain\nExample Ltd,example.com',matching:'company,domain\nExample Ltd,example.com',normalize:'company\nExample Ltd\nExample GmbH',crm:'company,domain,country\nExample Ltd,example.com,GB',conversion:'[{"company":"Example","country":"GB"}]',opportunities:'company,signal,date,source\nExample,New funding,'+today()+',https://example.com'};
+const videoHooks: Record<string, string> = {
+  "gleif": "Which legal entity are you really dealing with?",
+  "ownership": "Who owns the company you want to pitch?",
+  "government": "Which suppliers just won public contracts?",
+  "funding": "Which companies just filed offering notices?",
+  "dns": "What does this domain publish in DNS?",
+  "freshness": "How old is the data behind your list?",
+  "enrichment": "Which accounts can you fill in from your second list?",
+  "matching": "Where do your two company lists overlap?",
+  "normalize": "How many ways does one business name appear?",
+  "crm": "Will these records fit your CRM import?",
+  "conversion": "Need spreadsheet rows in a different format?",
+  "opportunities": "Which buying signals landed in your date range?"
+};
+
 export default function BusinessIntelligence({tool}:{tool:ToolDef}){
  const mode=tool.id.replace('tool-','');
  const local=['enrichment','matching','normalize','crm','conversion','opportunities'].includes(mode);
@@ -74,6 +89,6 @@ export default function BusinessIntelligence({tool}:{tool:ToolDef}){
   {mode==='government'&&<p><a className="text-teal-800 underline" href="https://www.usaspending.gov/search" target="_blank" rel="noreferrer">Official USAspending search</a></p>}
   {mode==='funding'&&<p><a className="text-teal-800 underline" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noreferrer">Verify US offering filings in EDGAR</a></p>}
   {error&&<p role="alert" className="text-red-700">{error} {!local&&'The public endpoint may be unavailable, rate limited, or block browser requests.'}</p>}
-  {ran&&<><p role="status">{rows.length} results</p><button disabled={!rows.length} className="rounded border border-teal-800 px-4 py-2 disabled:opacity-50" onClick={download}>Download {output===null?'CSV':format==='csv-to-json'?'JSON':'JSONL'}</button>{output!==null ? <div className="inline-block ml-2"><ReportCsv name={mode+'-report'} title={tool.title} header={headers} rows={rows.map(row=>headers.map(key=>row[key]??''))} /></div> : <PrintReport title={tool.title} header={headers} rows={rows.map(row=>headers.map(key=>row[key]??''))} summary={rows.length+' results'} />}<div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{headers.map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,30).map((r,i)=><tr key={i}>{headers.map(h=><td key={h} className="border-t p-2 break-all">{r[h]??''}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview up to 30 rows; export includes all returned results.</p></>}
+  {ran&&<><p role="status">{rows.length} results</p><button disabled={!rows.length} className="rounded border border-teal-800 px-4 py-2 disabled:opacity-50" onClick={download}>Download {output===null?'CSV':format==='csv-to-json'?'JSON':'JSONL'}</button>{output!==null ? <div className="inline-block ml-2"><ReportCsv promo={[videoHooks[mode], rows.length.toLocaleString() + ' rows in this export.']} name={mode+'-report'} title={tool.title} header={headers} rows={rows.map(row=>headers.map(key=>row[key]??''))} /></div> : <PrintReport promo={[videoHooks[mode], rows.length.toLocaleString() + ' rows in this export.']} title={tool.title} header={headers} rows={rows.map(row=>headers.map(key=>row[key]??''))} summary={rows.length+' results'} />}<div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr>{headers.map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead><tbody>{rows.slice(0,30).map((r,i)=><tr key={i}>{headers.map(h=><td key={h} className="border-t p-2 break-all">{r[h]??''}</td>)}</tr>)}</tbody></table></div><p className="text-xs text-slate-500">Preview up to 30 rows; export includes all returned results.</p></>}
  </section>;
 }

@@ -115,7 +115,7 @@ function CrewComparison() {
               : meaningfulDays < 0 ? 'The alternative takes ' + number.format(-meaningfulDays) + (meaningfulDays === -1 ? ' more working day.' : ' more working days.')
                 : 'The alternative saves no working time.'}</p>
           )}
-          <div className="mt-3"><ReportCsv name="crew-size-comparison" rows={[
+          <div className="mt-3"><ReportCsv name="crew-size-comparison" promo={[timeSaved === null ? 'Can this crew finish the work?' : Math.abs(timeSaved).toFixed(1) + ' working days ' + (timeSaved < 0 ? 'longer' : 'saved') + ' with the alternative crew.', 'Compare finish dates and the labor bill side by side.']} rows={[
             ['Start date', start], ['Remaining work hours', work], ['Paid hours per person', paid],
             ['Productive hours per person', productive], ['Labor cost per hour', rate],
             ...([['Current', current, result.baseline], ['Alternative', alternative, result.proposed]] as const).flatMap(([label, crew, estimate]) => [
@@ -165,7 +165,7 @@ function OverheadCalculator() {
           ? number.format(jobs) + (jobs === 1 ? ' job' : ' jobs') + ' per month to cover overhead.'
           : 'These jobs do not generate positive contribution at the current price and cost.'}</p>
         <p className="text-sm">Contribution per job is {money.format(contribution)}.</p>
-        <div className="mt-2"><ReportCsv name="overhead-break-even" label="Download break-even CSV" rows={[
+        <div className="mt-2"><ReportCsv name="overhead-break-even" promo={[contribution > 0.000000001 ? jobs + ' jobs to cover your monthly overhead.' : 'Each job leaves too little to cover overhead.', 'See what each booking contributes after variable costs.']} label="Download break-even CSV" rows={[
           ['Monthly fixed overhead', overhead], ['Average revenue per job', price], ['Average variable cost per job', cost],
           ['Contribution per job', contribution.toFixed(2)], ['Jobs to break even', contribution > 0.000000001 ? String(jobs) : 'Unavailable'],
         ]} /></div>

@@ -59,7 +59,7 @@ export default function WdcFiles() {
             >
               Download
             </a>
-            <DatasetFilePromo key={current.id + index} title={current.label + " web data · Part " + index} finding={"The full collection spans " + formatCount(current.hosts) + " websites."} />
+            <DatasetFilePromo key={current.id + index} title={current.label + " web data · Part " + index} finding={current.id === 'Hospital' ? current.hosts.toLocaleString('en-US') + ' hospital websites in one collection.' : current.note} detail={current.id === 'Hospital' ? 'See which procedures hospitals list and where they operate.' : current.urls.toLocaleString('en-US') + ' source pages across the full collection.'} />
           </li>
         ))}
       </ul>

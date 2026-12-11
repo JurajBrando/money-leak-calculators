@@ -9,6 +9,81 @@ import OvertureFiles from '@/components/OvertureFiles';
 import AdsReportFiles from '@/components/AdsReportFiles';
 import WdcFiles from '@/components/WdcFiles';
 
+const resourceScenes: Record<string, [string, string]> = {
+  "res-sec-form-d": [
+    "Who just disclosed a private offering?",
+    "Read the filing before you call it a closed round."
+  ],
+  "res-alltheplaces": [
+    "Where did that chain open stores?",
+    "Map locations published in brand store locators."
+  ],
+  "res-gleif": [
+    "Who owns the company on your shortlist?",
+    "Trace reported parent relationships using legal entity identifiers."
+  ],
+  "res-fedspend": [
+    "Who won federal work in the past seven days?",
+    "Look up the supplier behind each award."
+  ],
+  "res-usaspending": [
+    "Which suppliers win the contracts you want?",
+    "Filter federal awards by agency and recipient."
+  ],
+  "res-edgar": [
+    "What changed before your next sales call?",
+    "Read the company filing behind the headline."
+  ],
+  "res-overture": [
+    "90 million places. Which are in your territory?",
+    "Filter by location and business category."
+  ],
+  "res-dnsniffer": [
+    "381 million registered domains. Where does your brand appear?",
+    "Search the names for lookalikes before your next sale."
+  ],
+  "res-ads": [
+    "Who bought Google ads last week?",
+    "Compare disclosed advertisers week by week."
+  ],
+  "res-companies": [
+    "24 million company records in one download.",
+    "Match domains to industry and employee range."
+  ],
+  "res-fsq": [
+    "100 million places. Which fit your next market?",
+    "Use location and category to narrow the list."
+  ],
+  "res-wdc": [
+    "What do businesses publish on their own sites?",
+    "Find addresses, opening hours and ratings in structured web data."
+  ],
+  "res-owi": [
+    "What did the web look like in an earlier crawl?",
+    "Choose a collection and examine its records."
+  ],
+  "res-uscompanies": [
+    "12 million US company records in one file.",
+    "Look up businesses in published state records."
+  ],
+  "res-worldfirms": [
+    "Who sits above your prospect on the org chart?",
+    "Check reported ownership across 3.3 million legal entities."
+  ],
+  "res-openregistry": [
+    "What changed on the company register?",
+    "Compare registry snapshots across five countries."
+  ],
+  "res-ukch": [
+    "Which companies are on the UK register?",
+    "Search the bulk register by company name or number."
+  ],
+  "res-technographics": [
+    "33.4 million businesses. Which use the tech you sell into?",
+    "Build a shortlist around the software their websites run."
+  ]
+};
+
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -54,6 +129,7 @@ function Command({ command }: { command: ResourceCommand }) {
 }
 
 export default function ResourceView({ resource }: { resource: ResourceDef }) {
+  const [hook, detail] = resourceScenes[resource.id] ?? [resource.blurb, resource.uses?.[0] ?? resource.intro];
   const primary = resource.links[0];
   const browse = resource.links[1];
   const rest = resource.panel ? resource.links.slice(1) : resource.links.slice(2);
@@ -130,7 +206,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
             </>
           )}
 
-          <div className="mt-3"><ReportPromo title={resource.title} finding={primary.note || resource.intro} dataset /></div>
+          <div className="mt-3"><ReportPromo title={resource.title} finding={hook} detail={detail} dataset /></div>
 
           {resource.commands && resource.commands.length ? (
             <>
@@ -182,7 +258,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
                   {link.label}
                 </a>
                 <span className="text-slate-600"> &mdash; {link.note}</span>
-                {/\.(?:csv|tsv|parquet|gz|zip|jsonl?|xlsx)(?:[?#]|$)/i.test(link.href) && <div className="mt-1"><DatasetFilePromo title={link.label} finding={link.note || resource.title} /></div>}
+                {/\.(?:csv|tsv|parquet|gz|zip|jsonl?|xlsx)(?:[?#]|$)/i.test(link.href) && <div className="mt-1"><DatasetFilePromo title={link.label} finding={hook} detail={link.note || detail} /></div>}
               </li>
             ))}
           </ul>

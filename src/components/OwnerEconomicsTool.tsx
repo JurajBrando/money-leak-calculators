@@ -203,7 +203,10 @@ function DiscountCalculator({ products, importedFeeRate }: {
               : 'No sales volume can preserve your current contribution at this discount.'}</p>
         <p className="mt-1 text-sm">Discounted price {decimal.format(result.salePrice)} · Contribution per discounted unit {decimal.format(result.saleContribution)} · Current total contribution {decimal.format(result.baseContribution)}</p>
         {result.lift !== null && <p className="mt-1 text-sm">Required volume lift before rounding to whole units is {number.format(result.lift)}%.</p>}
-        <div className="mt-3"><ReportCsv name="discount-volume" label="Download discount CSV" rows={[
+        <div className="mt-3"><ReportCsv name="discount-volume" promo={[
+          discount + '% off. ' + (result.saleUnits === null ? 'Can higher volume cover it?' : (result.saleUnits - +units) + ' extra units to keep your contribution.'),
+          result.saleUnits === null ? 'Each discounted sale leaves too little to cover the target.' : units + ' units at full price becomes ' + result.saleUnits + ' at the sale price.',
+        ]} label="Download discount CSV" rows={[
           ['Product', product?.name ?? 'Manual entry'], ['Current price', String(product?.price ?? +price)],
           ['Current units', units], ['Discount (%)', discount], ['Percentage fee', String(product ? importedFeeRate : +fees)],
           ['Discounted price', result.salePrice.toFixed(2)], ['Contribution per discounted unit', result.saleContribution.toFixed(2)],

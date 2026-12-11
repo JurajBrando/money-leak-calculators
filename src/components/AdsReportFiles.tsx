@@ -110,7 +110,7 @@ export default function AdsReportFiles() {
                 </div>
                 <div className="flex flex-none flex-wrap justify-end gap-1.5">
                   {period.files.map((file) => (
-                    <div className="flex flex-col gap-1" key={file.path}><DatasetFilePromo title={"Google Ads Transparency · " + period.label + " · Part " + file.part} finding={"Explore disclosed advertiser activity in this " + kind + " report."} /><a
+                    <div className="flex flex-col gap-1" key={file.path}><DatasetFilePromo title={"Google Ads Transparency · " + period.label + " · Part " + file.part} finding="Who was buying ads that week?" detail={period.label + ' · Disclosed advertiser activity in the ' + kind + ' export.'} /><a
                       href={adsFileUrl(file.path)}
                       className="ea-action ea-action-secondary flex-none"
                     >

@@ -150,7 +150,7 @@ export default function DomainDatasets() {
                   </p>
                 </div>
                 {row.download_url ? (
-                  <div className="flex flex-col gap-1"><DatasetFilePromo title={row.name} finding={formatCount(row.row_count) + " domain records in this file."} /><a
+                  <div className="flex flex-col gap-1"><DatasetFilePromo title={row.name} finding={formatCount(row.row_count) + " domain records in one file."} detail="Search the names for brands, competitors or lookalikes." /><a
                     href={datasetUrl(row.download_url)}
                     className="ea-action ea-action-secondary flex-none"
                   >

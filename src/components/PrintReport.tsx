@@ -8,6 +8,7 @@ interface PrintReportProps {
   title: string;
   header?: string[];
   rows: string[][];
+  promo?: [string, string];
   summary?: string;
   context?: string;
   note?: string;
@@ -20,7 +21,7 @@ const printLimit = 100;
 const displayHeader = (label: string) => label.replace(/_/g, ' ');
 
 export default function PrintReport({
-  title, header = ['Metric', 'Value'], rows, summary, context, note, label = 'Print / Save as PDF', compact = false, appendix,
+  title, header = ['Metric', 'Value'], rows, promo, summary, context, note, label = 'Print / Save as PDF', compact = false, appendix,
 }: PrintReportProps) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,7 +47,7 @@ export default function PrintReport({
       <button ref={trigger} className={secondaryAction + ' print:hidden'} type="button" onClick={start}>
         <Printer size={16} aria-hidden="true" /> {label}
       </button>
-      <ReportPromo title={title} finding={finding} />
+      <ReportPromo title={title} finding={promo?.[0] ?? finding} detail={promo?.[1] ?? (metric ? 'See how the figures add up in your breakdown.' : 'Inside the report: ' + header.slice(0, 3).map(displayHeader).join(', ') + '.')} />
       {open && createPortal(
         <dialog ref={dialog} onClose={close} className="ea-report-preview" aria-labelledby={titleId}>
           <style media="print">{'@page { margin: 14mm; }'}</style>
