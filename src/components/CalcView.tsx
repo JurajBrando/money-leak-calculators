@@ -48,6 +48,9 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
   return (
     <div className="ea-offer-page">
       <a className="ea-back-link" href="#start"><ArrowLeft size={16} aria-hidden="true" /> Back to directory</a>
+
+      {moreCalculators}
+
       <header className="ea-offer-hero">
         <div>
           <h1>{calc.name}</h1>
@@ -62,8 +65,6 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
           <p>{page.audience}</p>
         </section>}
       </header>
-
-      {moreCalculators}
 
       <section className="ea-offer-calculator" aria-labelledby="offer-calculator">
         <div className="ea-offer-calculator-intro">
