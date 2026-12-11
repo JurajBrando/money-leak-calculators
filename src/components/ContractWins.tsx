@@ -224,7 +224,7 @@ export default function ContractWins({ tool }: { tool: ToolDef }) {
               </button>
               <PrintReport title={tool.title} header={['Date', 'Contractor', 'Sector', 'Client', 'Value (USD)']}
                 rows={shown.map((row) => [row.date, row.contractor, row.sector, row.client, String(row.value ?? '')])}
-                summary={filtered.length.toLocaleString() + ' matching contracts'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+                summary={filtered.length.toLocaleString() + ' matching contract awards' + (totals.valued ? ' · ' + money(totals.sum) + ' in disclosed value' : '')} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
               </div>
             ) : null}
           </div>

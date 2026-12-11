@@ -1,3 +1,4 @@
+import DatasetFilePromo from '@/components/DatasetFilePromo';
 import { useMemo, useState } from 'react';
 import { WDC_CLASSES, wdcFolder, wdcLookup, wdcPart, wdcSample } from '@/lib/wdc';
 import { formatCount } from '@/lib/format';
@@ -57,6 +58,7 @@ export default function WdcFiles() {
             >
               Download
             </a>
+            <DatasetFilePromo key={current.id + index} title={current.label + " web data · Part " + index} finding={"One shard of the " + current.label + " extraction. Full collection: " + formatCount(current.hosts) + " sites."} />
           </li>
         ))}
       </ul>

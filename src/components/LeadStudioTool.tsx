@@ -1,3 +1,4 @@
+import ReportPromo from '@/components/ReportPromo';
 import { Download, Monitor, Mail, Inbox, Shield, CheckCircle } from 'lucide-react';
 
 export default function LeadStudioTool() {
@@ -45,6 +46,7 @@ export default function LeadStudioTool() {
 
       <section className="ea-tool-download">
         <h2>Download</h2>
+        <ReportPromo title="Lead Studio Lite" finding="Find prospects, manage campaigns, and handle replies in one desktop workspace." dataset />
         <div className="ea-download-options">
           <div className="ea-download-option ea-download-primary">
             <div className="ea-download-header">

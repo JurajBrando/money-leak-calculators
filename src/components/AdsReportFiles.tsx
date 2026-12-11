@@ -1,3 +1,4 @@
+import DatasetFilePromo from '@/components/DatasetFilePromo';
 import { useEffect, useState } from 'react';
 import { adsFileUrl, listAds, type AdsKind, type AdsPeriod } from '@/lib/ads';
 import { humanSize, shortDate } from '@/lib/format';
@@ -107,13 +108,12 @@ export default function AdsReportFiles() {
                 </div>
                 <div className="flex flex-none flex-wrap justify-end gap-1.5">
                   {period.files.map((file) => (
-                    <a
-                      key={file.path}
+                    <div className="flex flex-col gap-1" key={file.path}><DatasetFilePromo title={"Google Ads Transparency · " + period.label + " · Part " + file.part} finding={"Explore disclosed advertiser activity in this " + kind + " report."} /><a
                       href={adsFileUrl(file.path)}
                       className="ea-action ea-action-secondary flex-none"
                     >
                       Part {file.part}
-                    </a>
+                    </a></div>
                   ))}
                 </div>
               </li>

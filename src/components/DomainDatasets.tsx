@@ -1,3 +1,4 @@
+import DatasetFilePromo from '@/components/DatasetFilePromo';
 import { useEffect, useMemo, useState } from 'react';
 import { datasetUrl, dnsStats, listDatasets, type DatasetRow, type DnsStats } from '@/lib/dnsniffer';
 import { formatCount, humanSize, shortDate } from '@/lib/format';
@@ -149,12 +150,12 @@ export default function DomainDatasets() {
                   </p>
                 </div>
                 {row.download_url ? (
-                  <a
+                  <div className="flex flex-col gap-1"><DatasetFilePromo title={row.name} finding={formatCount(row.row_count) + " domain records in this file."} /><a
                     href={datasetUrl(row.download_url)}
                     className="ea-action ea-action-secondary flex-none"
                   >
                     Download
-                  </a>
+                  </a></div>
                 ) : (
                   <span className="mt-0.5 flex-none text-[0.72rem] text-slate-400">no file yet</span>
                 )}

@@ -184,7 +184,7 @@ export default function NewCompanies({ tool }: { tool: ToolDef }) {
               </button>
               <PrintReport title={tool.title} header={['Company', 'Country', 'City', 'Industry', 'Registered on']}
                 rows={shown.map((row) => [row.name, row.country, row.city, row.industry, row.registered])}
-                summary={filtered.length.toLocaleString() + ' matches'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+                summary={filtered.length.toLocaleString() + ' newly registered companies match your filters'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
               </div>
             ) : null}
           </div>

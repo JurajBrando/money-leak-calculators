@@ -2,46 +2,26 @@ import { useEffect, useState } from 'react';
 
 const duration = 15_000;
 
-function buildMarketingScenes(title: string, finding: string): string[] {
+function buildMarketingScenes(title: string, finding: string, dataset: boolean): string[] {
   const cleanTitle = title.replace(/^Efficient Ads[:\s]*/i, '').trim();
-  let scene1 = cleanTitle;
-
-  const titlePrefixes = ['Your', 'The', 'This', 'Key', 'Critical', 'Essential'];
-  const hasPrefix = titlePrefixes.some(p => cleanTitle.toLowerCase().startsWith(p.toLowerCase()));
-  if (!hasPrefix && !cleanTitle.match(/^[A-Z][a-z]+\s+(Calculator|Report|Analysis|Tool|Insight|Guide|Audit|Check|Score)/i)) {
-    scene1 = 'Your ' + cleanTitle;
-  }
-  if (scene1.length > 115) {
-    scene1 = scene1.slice(0, 115);
-  }
-
-  let scene2 = finding.trim();
-  const actionVerbs = ['discovered', 'revealed', 'uncovered', 'found', 'shows', 'indicates', 'highlights', 'demonstrates', 'confirms', 'identifies'];
-  const hasActionVerb = actionVerbs.some(word => scene2.toLowerCase().startsWith(word.toLowerCase()));
-  if (!hasActionVerb) {
-    if (scene2.match(/^\d+/)) {
-      scene2 = 'Analysis shows ' + scene2;
-    } else if (scene2.toLowerCase().startsWith('top ')) {
-      scene2 = 'We found ' + scene2.charAt(0).toLowerCase() + scene2.slice(1);
-    } else if (scene2.toLowerCase().startsWith('no ')) {
-      scene2 = 'Our analysis ' + scene2.charAt(0).toLowerCase() + scene2.slice(1);
-    } else {
-      scene2 = 'Key insight: ' + scene2;
-    }
-  }
-  if (scene2.length > 175) {
-    scene2 = scene2.slice(0, 175);
-  }
-
-  const scene3 = 'Unlock the full report at efficientads.eu';
-
-  return [scene1, scene2, scene3];
+  const proof = finding.trim();
+  const startsWithCount = /^\d[\d,.\s]*(?:[kmb]\b)?\s/i.test(proof);
+  const hook = /^HYROS estimate$/i.test(cleanTitle)
+    ? 'How much ad budget are you wasting without AI tracking?'
+    : dataset ? cleanTitle
+    : startsWithCount ? proof : cleanTitle.replace(/ estimate$/i, ' · What could it cost you?');
+  const payoff = hook === proof ? cleanTitle : proof;
+  return [
+    hook.slice(0, 115),
+    payoff.slice(0, 160),
+    dataset ? 'Comment “Hi” to get the download.' : 'Get the full report at efficientads.eu',
+  ];
 }
 
 function paint(ctx: CanvasRenderingContext2D, scenes: string[], ms: number) {
   const index = Math.min(2, Math.floor(ms / 5000));
   const bg = ctx.createLinearGradient(0, 0, 720, 1280);
-  bg.addColorStop(0, '#102f2a');
+  bg.addColorStop(0, ['#102f2a', '#124b41', '#213827'][index]);
   bg.addColorStop(1, '#071715');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 720, 1280);
@@ -51,7 +31,7 @@ function paint(ctx: CanvasRenderingContext2D, scenes: string[], ms: number) {
   ctx.fillRect(56, 1110, 608 * Math.min(ms / duration, 1), 8);
   ctx.font = '26px Arial';
   ctx.fillText('efficientads.eu', 56, 1170);
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = index === 1 ? '#c8f89f' : '#fff';
   ctx.font = 'bold 62px Arial';
   const lines: string[] = [];
   for (const word of scenes[index].trim().split(/\s+/)) {
@@ -117,7 +97,7 @@ async function render(scenes: string[], signal: AbortSignal) {
 }
 
 
-export default function ReportPromo({ title, finding }: { title: string; finding: string }) {
+export default function ReportPromo({ title, finding, dataset = false }: { title: string; finding: string; dataset?: boolean }) {
   const [video, setVideo] = useState<{ url: string; name: string }>();
   const [error, setError] = useState('');
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report';
@@ -127,7 +107,7 @@ export default function ReportPromo({ title, finding }: { title: string; finding
     setVideo(undefined);
     setError('');
     const timer = window.setTimeout(() => {
-      void render(buildMarketingScenes(title, finding), controller.signal)
+      void render(buildMarketingScenes(title, finding, dataset), controller.signal)
         .then(blob => {
           if (controller.signal.aborted) return;
           url = URL.createObjectURL(blob);
@@ -142,7 +122,7 @@ export default function ReportPromo({ title, finding }: { title: string; finding
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [title, finding, slug]);
+  }, [title, finding, slug, dataset]);
 
   if (error) return <span className='text-sm text-slate-600' role='status'>{error}</span>;
   if (!video) return <button type='button' className='ea-primary print:hidden' disabled>Preparing 15-second video…</button>;

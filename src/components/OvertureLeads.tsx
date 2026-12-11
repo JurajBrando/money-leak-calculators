@@ -313,7 +313,7 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
               Download all matches as CSV
             </button>
           )}
-            {rows.length > 0 && <PrintReport title="Map lead search report" header={['Business', 'Category', 'Location', 'Phone', 'Website']}
+            {rows.length > 0 && <PrintReport title="Map lead search report" summary={formatCount(rows.length) + " matching business locations in the " + (scan?.sampled || scan?.capped ? "scanned portion" : "results") + "."} header={['Business', 'Category', 'Location', 'Phone', 'Website']}
               rows={rows.map((row) => [row.name, row.taxonomy || row.category, place(row), row.phone, row.website])} note="This report contains the loaded preview. Download the CSV for all matches." />}
           {exportStatus && <p role="status">{exportStatus}</p>}
           {scan && rows.length ? (

@@ -1,3 +1,4 @@
+import DatasetFilePromo from '@/components/DatasetFilePromo';
 import ReportPromo from '@/components/ReportPromo';
 import { primaryAction, secondaryAction } from '@/lib/toolUi';
 import { useEffect, useState } from 'react';
@@ -129,7 +130,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
             </>
           )}
 
-          <div className="mt-3"><ReportPromo title={resource.title} finding={primary.note || resource.intro} /></div>
+          <div className="mt-3"><ReportPromo title={resource.title} finding={primary.note || resource.intro} dataset /></div>
 
           {resource.commands && resource.commands.length ? (
             <>
@@ -181,6 +182,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
                   {link.label}
                 </a>
                 <span className="text-slate-600"> &mdash; {link.note}</span>
+                {/\.(?:csv|tsv|parquet|gz|zip|jsonl?|xlsx)(?:[?#]|$)/i.test(link.href) && <div className="mt-1"><DatasetFilePromo title={link.label} finding={link.note || resource.title} /></div>}
               </li>
             ))}
           </ul>

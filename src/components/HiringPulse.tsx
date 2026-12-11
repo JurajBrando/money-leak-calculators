@@ -203,7 +203,7 @@ export default function HiringPulse({ tool }: { tool: ToolDef }) {
               </button>
               <PrintReport title={tool.title} header={['Week', 'Company', 'Open jobs', 'New jobs', 'Departments']}
                 rows={shown.map((row) => [row.week, row.company, String(row.open ?? ''), String(row.added ?? ''), row.departments.join('; ')])}
-                summary={filtered.length.toLocaleString() + ' matches'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
+                summary={formatCount(totals.open) + ' open roles reported across ' + formatCount(filtered.length) + ' matching hiring records'} note="This report contains the loaded preview. Download the CSV for all filtered rows." />
               </div>
             ) : null}
           </div>
