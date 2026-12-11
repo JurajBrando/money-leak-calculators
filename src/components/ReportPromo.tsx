@@ -9,7 +9,7 @@ function buildMarketingScenes(title: string, finding: string): string[] {
   const titlePrefixes = ['Your', 'The', 'This', 'Key', 'Critical', 'Essential'];
   const hasPrefix = titlePrefixes.some(p => cleanTitle.toLowerCase().startsWith(p.toLowerCase()));
   if (!hasPrefix && !cleanTitle.match(/^[A-Z][a-z]+\s+(Calculator|Report|Analysis|Tool|Insight|Guide|Audit|Check|Score)/i)) {
-    scene1 = 'Your ' + cleanTitle.charAt(0).toLowerCase() + cleanTitle.slice(1);
+    scene1 = 'Your ' + cleanTitle;
   }
   if (scene1.length > 115) {
     scene1 = scene1.slice(0, 115);
@@ -22,9 +22,9 @@ function buildMarketingScenes(title: string, finding: string): string[] {
     if (scene2.match(/^\d+/)) {
       scene2 = 'Analysis shows ' + scene2;
     } else if (scene2.toLowerCase().startsWith('top ')) {
-      scene2 = 'We found ' + scene2;
+      scene2 = 'We found ' + scene2.charAt(0).toLowerCase() + scene2.slice(1);
     } else if (scene2.toLowerCase().startsWith('no ')) {
-      scene2 = 'Our analysis ' + scene2;
+      scene2 = 'Our analysis ' + scene2.charAt(0).toLowerCase() + scene2.slice(1);
     } else {
       scene2 = 'Key insight: ' + scene2;
     }
