@@ -3,6 +3,14 @@ import { useEffect, useState } from 'react';
 const duration = 15_000;
 
 function buildMarketingScenes(title: string, finding: string, dataset: boolean): string[] {
+  if (title === 'Lead Studio Lite') {
+    return [
+      '25 million contacts. Who will you reach next?',
+      'Send from multiple inboxes. See every reply in one place.',
+      'Comment Hi to get it',
+    ];
+  }
+
   const proof = finding.trim();
   const context = title + ' ' + proof;
   const benefits: [RegExp, string][] = [
