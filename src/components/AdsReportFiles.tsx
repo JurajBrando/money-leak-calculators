@@ -37,6 +37,8 @@ export default function AdsReportFiles() {
     };
   }, [kind]);
 
+  const [showHistory, setShowHistory] = useState(false);
+
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -53,7 +55,7 @@ export default function AdsReportFiles() {
           <button
             key={item.id}
             type="button"
-            onClick={() => setKind(item.id)}
+            onClick={() => { setKind(item.id); setShowHistory(false); }}
             aria-pressed={item.id === kind}
             className={[
               'rounded-md border px-2.5 py-1 text-[0.8rem] font-medium transition-colors',
@@ -87,7 +89,7 @@ export default function AdsReportFiles() {
       {status === 'ready' ? (
         <>
           <ul className="mt-3 max-h-[24rem] list-none overflow-auto rounded-md border border-slate-200 p-0">
-            {periods.slice(0, SHOWN).map((period, index) => (
+            {(showHistory ? periods : periods.slice(0, SHOWN)).map((period, index) => (
               <li
                 key={period.key}
                 className="flex items-start justify-between gap-3 border-b border-slate-100 px-3 py-2 last:border-b-0 odd:bg-white even:bg-stone-50/60"
@@ -120,9 +122,7 @@ export default function AdsReportFiles() {
             ))}
           </ul>
           {periods.length > SHOWN ? (
-            <p className="m-0 mt-2 text-[0.8rem] text-slate-500">
-              The newest {SHOWN} are listed; the mirror keeps {periods.length}. Older files are in the folder.
-            </p>
+            <button type="button" className="ea-action ea-action-secondary mt-2" onClick={() => setShowHistory(!showHistory)}>{showHistory ? "Show recent reports" : "Show all " + periods.length + " reports"}</button>
           ) : null}
         </>
       ) : null}

@@ -8,7 +8,8 @@ const PARTS_SHOWN = 10;
 export default function WdcFiles() {
   const [active, setActive] = useState(WDC_CLASSES[0].id);
   const current = useMemo(() => WDC_CLASSES.find((item) => item.id === active) ?? WDC_CLASSES[0], [active]);
-  const parts = Math.min(current.files, PARTS_SHOWN);
+  const [showAllParts, setShowAllParts] = useState(false);
+  const parts = showAllParts ? current.files : Math.min(current.files, PARTS_SHOWN);
 
   return (
     <div>
@@ -24,7 +25,7 @@ export default function WdcFiles() {
           <button
             key={item.id}
             type="button"
-            onClick={() => setActive(item.id)}
+            onClick={() => { setActive(item.id); setShowAllParts(false); }}
             aria-pressed={item.id === active}
             className={[
               'rounded-md border px-2.5 py-1 text-[0.8rem] font-medium transition-colors',
@@ -63,6 +64,7 @@ export default function WdcFiles() {
         ))}
       </ul>
 
+      {current.files > PARTS_SHOWN && <button type="button" className="ea-action ea-action-secondary mt-2" onClick={() => setShowAllParts(!showAllParts)}>{showAllParts ? "Show fewer parts" : "Show all " + current.files + " parts"}</button>}
       <p className="m-0 mt-2 text-[0.8rem] leading-relaxed text-slate-500">
         {current.files > parts ? (
           <>
