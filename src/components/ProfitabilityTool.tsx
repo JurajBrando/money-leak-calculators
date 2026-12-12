@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import ReportCsv from '@/components/ReportCsv';
 import { useState, type FormEvent } from 'react';
 import { buttonClass, inputClass } from './LeadMagnetTool';
@@ -68,6 +69,7 @@ export default function ProfitabilityTool() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setResult(calculate(values));
+    trackTool('tool_completed');
   };
   const input = ({ key, label }: typeof fields[number], min = 0, required = true) => (
     <label key={key} className="grid gap-1">
@@ -114,6 +116,7 @@ export default function ProfitabilityTool() {
           event.preventDefault();
           const cost = cents(values.investment);
           setRoi(percent.format((cents(values.proceeds) - cost) / cost));
+          trackTool('tool_completed', 'investment-return');
         }}>
           <div className="grid gap-3 sm:grid-cols-2">
             {input({ key: 'investment', label: 'Investment cost' }, 0.01)}

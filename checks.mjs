@@ -51,10 +51,22 @@ try {
   const { story, cuts } = await server.ssrLoadModule('/src/lib/promoStory.ts');
   const lead = {title: 'Map lead search report', finding: '128 matching locations', detail: 'Example'};
   const variants = cuts.map((_, i) => story(lead, i));
-  assert.equal(new Set(variants.map(v => v.lines[0])).size, 3);
+  assert.equal(new Set(variants.map(v => v.lines[0])).size, cuts.length);
   assert.ok(variants.every(v => v.subject === 'map' && v.lines.includes(lead.finding)));
   assert.equal(story({...lead, title: 'Website audit'}, 0).subject, 'scan');
   assert.equal(story({...lead, dataset: true}, 2).lines[3], 'Get the data free');
+  const { RESOURCES } = await server.ssrLoadModule('/src/lib/resources.ts');
+  const scripts = RESOURCES.map(({id, title}) => story({
+    ...lead, title, spec: {id, kind:'resource'}, highlight:'Source coverage'
+  }, 3).walkthrough);
+  assert.equal(new Set(scripts.map(s => s.hook)).size, RESOURCES.length);
+  assert.ok(scripts.every(s => s.result === 'Source coverage' && s.label !== 'FREE RESOURCE'));
+  const qr = story({...lead, title:'UTM link + QR code', spec:{id:'tool-campaign-tagging',kind:'tool'}}, 3);
+  assert.match(qr.walkthrough.ctaTitle, /QR/);
+  assert.doesNotMatch(qr.walkthrough.actionOne, /upload/i);
+  const calculator = story({...lead, title:'HighLevel estimate', spec:{kind:'calculator',hook:'Worth it?'}}, 3);
+  assert.doesNotMatch(calculator.walkthrough.ctaTitle, /Worth it/);
+  assert.equal(calculator.walkthrough.hook, 'Worth it?');
   const { CALCS, getCalc, defaultValues } = await server.ssrLoadModule('/src/lib/calculators/index.ts');
   const { topics, blank, demoSheet, localReview, auditPlan, estimate, auditOutputs } =
     await server.ssrLoadModule('/src/lib/businessAudit.ts');

@@ -46,6 +46,7 @@ function BrandPrintReport({ result }: { result: Result }) {
     rows={rows} promo={[strongest.length.toLocaleString() + ' domains resemble the brand in this scan.',
       strongest.length ? (result.context?.includes('Warning list:') ? strongest.filter(row => row[7] === 'Exact warning-list match').length + ' exact warning-list matches. Check the sources.' : 'See the matching names and why each was flagged.') : 'Save this scan as a baseline for your next sale.']} summary={result.message} context={result.context?.split(/ · (?:Prior scan|Warning list):/)[0]}
     note={coverage + 'Review the source and verify ownership before taking action.' + (rows.length ? ' Full evidence follows.' : '')}
+    spec={{ id: 'tool-brand-lookalikes', kind: 'tool', query: result.context?.replace(/^Store checked:\s*/, '').split(' · ')[0], resultLabel: 'LOOKALIKE DOMAINS TO REVIEW' }}
     appendix={strongest.length > 0 && (
       <section className="ea-report-appendix">
         <h2>Full evidence register</h2>
@@ -201,7 +202,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           context: 'Store checked: ' + domain.trim() + ' · ' + new Date().toLocaleDateString()
             + (first ? ' · Prior scan: ' + first.name : '') + (second ? ' · Warning list: ' + second.name : ''),
         });
-        trackTool('tool_completed', 'brand-protection');
+        trackTool('tool_completed');
       } else if (first) {
         const csv = await readToolCsv(first);
         if (audit) {
@@ -318,12 +319,13 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
             <p role="status" className="font-semibold">{result.message}</p>
             <button type="button" className={buttonClass + ' print:hidden'} onClick={() => {
               downloadToolCsv(tool.id.slice(5) + '.csv', result.header, result.rows);
-              trackTool('tool_downloaded', tool.id);
             }}>
               {audit ? 'Download corrected URLs CSV' : 'Download full CSV'}
             </button>
             {brand ? <BrandPrintReport result={result} /> : <PrintReport title={tool.name} header={result.header}
-              rows={result.rows} summary={result.message} context={result.context} />}
+              rows={result.rows} summary={result.message} context={result.context}
+              spec={{ id: tool.id, kind: 'tool', hook: audit ? 'Are your campaign links ready to measure?' : undefined,
+                description: tool.intro, resultLabel: audit ? 'CAMPAIGN URLS REVIEWED' : 'MATCHES IN THIS REPORT' }} />}
           </div>
           {result.rows.length > 0 && (
             <div className="mt-4 overflow-x-auto">
@@ -355,7 +357,7 @@ export default function LeadMagnetTool({ tool }: { tool: ToolDef }) {
           {audit && <div className="mt-4 text-sm">
             <h4 className="font-semibold">Next steps</h4>
             <p>Resolve conflicting tags and duplicates, check the suggested links, then import the approved URLs into your campaign workflow.</p>
-            <p className="mt-2 print:hidden"><a className="text-teal-900 underline" href="#hyros" onClick={() => trackTool('offer_clicked', tool.id)}>Explore HYROS ad attribution</a> to connect campaigns to sales.</p>
+            <p className="mt-2 print:hidden"><a className="text-teal-900 underline" href="#hyros">Explore HYROS ad attribution</a> to connect campaigns to sales.</p>
           </div>}
         </section>
       )}

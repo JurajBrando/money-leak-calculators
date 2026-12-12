@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { Accessibility, Gauge } from 'lucide-react';
 import ReportCsv from '@/components/ReportCsv';
@@ -26,6 +27,7 @@ export default function LandingPageCheck() {
     try {
       const json = (await file.text()).replace(/^\uFEFF/, '');
       setReport(readLandingPageReport(JSON.parse(json)));
+      trackTool('tool_completed');
     } catch (problem) {
       setError(problem instanceof SyntaxError
         ? 'This file is not valid JSON. Choose Save as JSON in the Lighthouse report menu.'

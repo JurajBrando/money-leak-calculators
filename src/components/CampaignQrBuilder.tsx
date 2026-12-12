@@ -112,9 +112,12 @@ export default function CampaignQrBuilder() {
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-teal-900">
               <button type="button" className={secondaryAction} onClick={() => { void copy(); }}>Copy link</button>
               <a className={secondaryAction} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(result.link + '\n')} download="campaign-link.txt">Download link</a>
-              <a className={secondaryAction} href={result.png} download="campaign-qr.png" onClick={() => trackTool('tool_downloaded', 'campaign-qr')}>Download QR PNG</a>
+              <a className={secondaryAction} href={result.png} download="campaign-qr.png">Download QR PNG</a>
             </div>
-            <div className="mt-2"><ReportCsv name="campaign-link" promo={['Which campaign brought that scan?', 'One tagged link and a QR code for the same destination.']} rows={[
+            <div className="mt-2"><ReportCsv name="campaign-link" title="UTM link + QR code" summary="Your tagged campaign link and QR code are ready."
+              spec={{ id: 'tool-campaign-tagging', kind: 'tool', hook: 'Need a trackable campaign link and QR code?',
+                query: [values.utm_source, values.utm_medium, values.utm_campaign].filter(Boolean).join(' · '),
+                resultLabel: 'TAGGED CAMPAIGN LINK', path: '#tool-campaign-tagging' }} rows={[
               ['Destination', destination], ...tags.map(({ key }) => [key, values[key]?.trim() ?? '']), ['Campaign link', result.link],
             ]} /></div>
             {copyStatus && <p role="status" className="mt-2 text-sm text-slate-600">{copyStatus}</p>}

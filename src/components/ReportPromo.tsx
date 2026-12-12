@@ -99,7 +99,7 @@ async function render(scenes: Story, signal: AbortSignal, progress: (n: number) 
 
 export default function ReportPromo(props: Brief) {
   const [open, setOpen] = useState(false);
-  const next = useRef<Cut>(0);
+  const next = useRef<Cut>(3);
   return (
     <>
       <button type="button" className="ea-primary print:hidden" onClick={() => setOpen(true)}>
@@ -112,7 +112,7 @@ export default function ReportPromo(props: Brief) {
             brief={props}
             initial={next.current}
             close={(cut) => {
-              next.current = ((cut + 1) % 3) as Cut;
+              next.current = ((cut + 1) % cuts.length) as Cut;
               setOpen(false);
             }}
           />,
@@ -262,7 +262,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                   value={value}
                   onFocus={() => {
                     play(false);
-                    go([850, 4100, 8400, 12800][j]);
+                    go((script.walkthrough ? [900, 6100, 6100, 11200, 11200] : [850, 4100, 8400, 12800])[j]);
                   }}
                   maxLength={180}
                   onChange={(e) =>

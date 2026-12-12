@@ -149,8 +149,10 @@ export default function DomainFinder({ tool }: { tool: ToolDef }) {
                 Download all matches as CSV
               </button>
             ) : null}
-            {rows.length > 0 && <PrintReport title="Domain search report" summary={formatCount(total) + " domains match your search."} header={['Domain', 'TLD', 'Certificate issuer', 'First seen']}
-              rows={rows.map((row) => [row.name, row.tld, issuer(row), shortDate(firstSeen(row))])} note="This report contains the loaded preview. Download the CSV for all matches." />}
+            {rows.length > 0 && <PrintReport title="Domain search report" header={['Domain', 'TLD', 'Certificate issuer', 'First seen']}
+              summary={`${rows.length.toLocaleString()} domains loaded in this preview.`}
+              rows={rows.map((row) => [row.name, row.tld, issuer(row), shortDate(firstSeen(row))])} note="This report contains the loaded preview. Download the CSV for all matches."
+              spec={{ id: 'tool-domains', kind: 'tool', query: [searched, searchedTld && `.${searchedTld}`].filter(Boolean).join(' · '), resultLabel: 'DOMAINS IN THIS PREVIEW' }} />}
             {rows.length ? (
               <a
                 href={SITE + '/?q=' + encodeURIComponent(searched)}

@@ -88,6 +88,7 @@ function ProductTool() {
     setError('');
     try {
       setResult(productMargins(csv, columns, { defaultCost, fulfillment: +fulfillment, feeRate: +feeRate, fixedFee: +fixedFee }));
+      trackTool('tool_completed');
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Could not calculate margins.');
     }
@@ -248,6 +249,7 @@ function MissedLeadTool() {
       return;
     }
     setShow(true);
+    trackTool('tool_completed');
   };
   return (
     <>

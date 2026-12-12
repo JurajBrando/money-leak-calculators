@@ -352,8 +352,10 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                     Download all matches as CSV
                   </button>
                 ) : null}
-            {shown.length > 0 && <PrintReport title="Technology search report" summary={formatCount(total) + " websites use the technologies you selected."} header={['Domain', 'Business', 'Location', 'Technologies']}
-              rows={shown.map((row) => [row.host, row.name, place(row), row.technologies])} note="This report contains the loaded preview. Download the CSV for all matches." />}
+            {shown.length > 0 && <PrintReport title="Technology search report" header={['Domain', 'Business', 'Location', 'Technologies']}
+              summary={`${shown.length.toLocaleString()} sites loaded in this preview.`}
+              rows={shown.map((row) => [row.host, row.name, place(row), row.technologies])} note="This report contains the loaded preview. Download the CSV for all matches."
+              spec={{ id: 'tool-tech-filter', kind: 'tool', query: searched, resultLabel: 'SITES IN THIS PREVIEW' }} />}
                 {hasMore ? (
                   <button
                     type="button"
@@ -368,8 +370,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
 
               {reachedCap ? (
                 <p className="mt-2 text-[0.8rem] leading-relaxed text-slate-500">
-                  The page stops at {formatCount(MAX_ROWS)} rows to stay fast. For everything, download the full table
-                  from the resource page.
+                  The on-page list stops at {formatCount(MAX_ROWS)} rows to keep the browser responsive. Download all matches as CSV to export every matching row from the index.
                 </p>
               ) : null}
 

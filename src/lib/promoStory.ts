@@ -1,4 +1,7 @@
+import { buildPromoStory, type PromoStoryInput } from './promoTemplates';
 export type Brief = {
+  spec?: PromoStoryInput;
+  highlight?: string;
   title: string;
   finding: string;
   detail: string;
@@ -7,8 +10,8 @@ export type Brief = {
   inputs?: string[];
   question?: string;
 };
-export const cuts = ['In action', 'Big reveal', 'Field notes'] as const;
-export type Cut = 0 | 1 | 2;
+export const cuts = ['In action', 'Big reveal', 'Field notes', 'Walkthrough'] as const;
+export type Cut = 0 | 1 | 2 | 3;
 // A matched brief chooses an illustration and two different editorial angles.
 type Subject = 'map' | 'bill' | 'scan' | 'files';
 const beats: [RegExp, Subject, string, string, string][] = [
@@ -135,14 +138,37 @@ export function story(b: Brief, cut: Cut) {
       cta,
     ],
   ];
+  const hash = typeof window === 'undefined' ? '' : window.location.hash;
+  const spec =
+    b.spec ??
+    (b.dataset
+      ? {
+          kind: 'resource',
+          description: b.detail,
+          path: /^#(?:res|tool)-[a-z0-9-]+$/.test(hash) ? hash : undefined,
+        }
+      : /^#tool-[a-z0-9-]+$/.test(hash)
+        ? { kind: 'tool', id: hash.slice(1) }
+        : { kind: 'report' });
+  const walkthrough = cut === 3 ? buildPromoStory(b.title, b.highlight || b.finding, { ...spec, query: b.inputs?.join('  ·  ') || b.spec?.query }) : undefined;
   return {
+    walkthrough,
     subject,
     title: b.title,
     cut,
-    lines: scripts[cut],
+    lines: walkthrough
+      ? [
+          walkthrough.hook,
+          walkthrough.actionOne,
+          walkthrough.actionTwo,
+          walkthrough.result,
+          walkthrough.ctaTitle,
+        ]
+      : scripts[cut],
     caption: cut === 1 ? result : payoff,
-    labels:
-      cut === 1
+    labels: walkthrough
+      ? ['HOOK', 'FIRST STEP', 'SECOND STEP', 'RESULT', 'CALL TO ACTION']
+      : cut === 1
         ? ['THE RESULT', 'LOOK CLOSER', 'HOW IT WORKS', 'YOUR TURN']
         : cut === 2
           ? ['FIELD NOTES', 'THE METHOD', 'THE TAKEAWAY', 'TRY IT']
