@@ -136,16 +136,16 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
         >
           {source.label}
         </a>
-        {' '}· checked December 2026
+        {' '}· Vendor material, not independently verified
       </p>
       {note && (
         <p className="m-0 mt-1.5 max-w-[85ch] text-[0.8rem] leading-snug text-slate-500">
           {note}
         </p>
       )}
-      {!!reviews?.length && <section aria-label="What customers say" className="mt-8 w-full rounded-lg border border-slate-200 bg-white p-5">
+      {!!reviews?.length && <section aria-label="Vendor-selected testimonials" className="mt-8 w-full rounded-lg border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h4 className="font-semibold">What customers say</h4>
+          <h4 className="font-semibold">Vendor-selected testimonials</h4>
           <div className="flex items-center gap-3">
             <button type="button" aria-label="Previous review" disabled={slide === 0} onClick={() => setSlide(slide - 1)}>←</button>
             <span aria-live="polite">{slide + 1} / {reviews.length}</span>

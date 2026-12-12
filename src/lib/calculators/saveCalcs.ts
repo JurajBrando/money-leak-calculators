@@ -1,4 +1,4 @@
-import { money, numFmt, pct, type CalcDef } from './types';
+import { money as usd, numFmt, pct, type CalcDef } from './types';
 
 export const saveCalcs: CalcDef[] = [
   {
@@ -40,13 +40,14 @@ export const saveCalcs: CalcDef[] = [
         step: 0.05,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const volume = v.volume ?? 0;
       const bankCost = volume * pct(v.bankMarkup ?? 0);
       const wiseCost = volume * pct(v.wiseFee ?? 0);
       const saving = bankCost - wiseCost;
       return {
         label: 'Saved per year on international payments',
+        includedCost: wiseCost,
         month: saving,
         period: 'year',
         rows: [
@@ -93,7 +94,7 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const contacts = v.contacts ?? 0;
       const current = v.currentSpend ?? 0;
       const plan =
@@ -109,6 +110,7 @@ export const saveCalcs: CalcDef[] = [
       const saving = current - plan;
       return {
         label: 'Saved per month on your funnel stack',
+        includedCost: plan,
         month: saving,
         rows: [
           ['Plan you would need', `${planName} (${money(plan)}/mo)`],
@@ -153,7 +155,7 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const brands = v.brands ?? 0;
       const current = v.currentSpend ?? 0;
       const plan =
@@ -171,6 +173,7 @@ export const saveCalcs: CalcDef[] = [
       const saving = current - plan;
       return {
         label: 'Saved per month on social scheduling',
+        includedCost: plan,
         month: saving,
         rows: [
           ['Metricool plan', `${money(plan)}/mo`],
@@ -215,13 +218,14 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const contacts = v.contacts ?? 0;
       const current = v.currentSpend ?? 0;
       const estimate = Math.max(19, 19 * (contacts / 1000));
       const saving = current - estimate;
       return {
         label: 'Saved per month on email marketing',
+        includedCost: estimate,
         month: saving,
         rows: [
           ['GetResponse estimate', `${money(estimate)}/mo`],
@@ -276,12 +280,13 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const labor = (v.hours ?? 0) * 4.33 * (v.rate ?? 0);
       const plan = v.plan ?? 0;
       const saving = labor - plan;
       return {
         label: 'Saved per month on lead research',
+        includedCost: plan,
         month: saving,
         rows: [
           ['Manual research cost', `${money(labor)}/mo`],
@@ -336,12 +341,13 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const agencyCost = (v.videos ?? 0) * (v.agency ?? 0);
       const toolCost = (v.plan ?? 0) * 12;
       const saving = agencyCost - toolCost;
       return {
         label: 'Saved per year on testimonial videos',
+        includedCost: toolCost,
         month: saving,
         period: 'year',
         rows: [
@@ -416,7 +422,7 @@ export const saveCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const people = v.people ?? 0;
       const current = people * (v.perPerson ?? 0);
       const flowii = people * (v.flowiiPrice ?? 0);
@@ -425,6 +431,7 @@ export const saveCalcs: CalcDef[] = [
       const total = licence + admin;
       return {
         label: 'Saved per month on software and admin',
+        includedCost: flowii,
         month: total,
         rows: [
           ['Your separate tools', `${money(current)}/mo`],

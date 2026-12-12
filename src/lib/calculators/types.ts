@@ -14,6 +14,8 @@ export interface FieldDef {
 export interface CalcResult {
   label: string;
   month: number;
+  includedCost?: number;
+  comparison?: [number, number];
   /** What the headline number measures. Defaults to a monthly figure. */
   period?: 'month' | 'year' | 'total';
   rows: [string, string][];
@@ -64,7 +66,7 @@ export interface CalcDef {
   title: string;
   intro: string;
   fields: FieldDef[];
-  compute: (v: Record<string, number>) => CalcResult;
+  compute: (v: Record<string, number>, format?: typeof money) => CalcResult;
   cta: Cta;
   research?: Research;
 }

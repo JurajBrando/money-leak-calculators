@@ -1,4 +1,4 @@
-import { money, numFmt, pct, type CalcDef } from './types';
+import { money as usd, numFmt, pct, type CalcDef } from './types';
 
 export const newCalcs: CalcDef[] = [
   {
@@ -41,7 +41,7 @@ export const newCalcs: CalcDef[] = [
         step: 5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const employees = v.employees ?? 0;
       const years = v.years ?? 0;
       const digital = pct(v.digitalShare ?? 0);
@@ -58,12 +58,12 @@ export const newCalcs: CalcDef[] = [
         period: 'total',
         rows: [
           ['Likely range', eligible ? `${money(low)} - ${money(high)}` : 'Not eligible'],
-          ['micro1 states', '$100K - $3M+'],
+          ['micro1 states', 'USD 100K - 3M+'],
           [
             'Eligibility',
             eligible ? 'Meets the 30+ employee minimum' : 'Below the 30 employee minimum',
           ],
-          ['Cost to your company', '$0'],
+          ['Cost to your company', money(0)],
         ],
         note:
           'A rough estimate, not a micro1 quote. micro1 sets the real offer after your team files a data manifest and its team reviews the package.',
@@ -115,7 +115,7 @@ export const newCalcs: CalcDef[] = [
         step: 0.5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const employees = v.employees ?? 0;
       const hours = employees * (v.hoursPerWeek ?? 0) * 4.33;
       const monthly = hours * (v.rate ?? 0);
@@ -184,7 +184,7 @@ export const newCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const slowLeads = (v.leads ?? 0) * pct(v.slow ?? 0);
       const lost = slowLeads * pct(v.close ?? 0);
       const rev = lost * (v.value ?? 0);
@@ -261,7 +261,7 @@ export const newCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const visits = (v.keywords ?? 0) * pct(v.capture ?? 0);
       const ppc = visits * (v.cpc ?? 0);
       const leads = visits * pct(v.convRate ?? 0);
@@ -349,7 +349,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const fakeSales = (v.fakes ?? 0) * (v.sales ?? 0);
       const lostMargin = fakeSales * (v.price ?? 0) * pct(v.margin ?? 0);
       const lostBuyers = fakeSales * pct(v.churn ?? 0);
@@ -413,20 +413,21 @@ export const newCalcs: CalcDef[] = [
         step: 50,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const hoursMo = ((v.hours ?? 0) * 52) / 12;
       const timeCost = hoursMo * (v.rate ?? 0);
       const saving = timeCost - (v.vaCost ?? 0);
       return {
         label: 'Estimated monthly saving with a virtual assistant',
-        month: Math.max(saving, 0),
+        includedCost: v.vaCost,
+        month: saving,
         rows: [
           ['Admin hours per month', numFmt(hoursMo)],
           ['Cost of that time at your rate', `${money(timeCost)}/mo`],
           ['Virtual assistant cost', `${money(v.vaCost ?? 0)}/mo`],
-          ['Net saving after the assistant', `${money(Math.max(saving, 0))}/mo`],
+          ['Net saving after the assistant', `${money(saving)}/mo`],
         ],
-        note: 'The total shows the saving after the assistant’s cost. Negative totals are shown as zero.',
+        note: 'The total shows the saving after the assistant’s cost. A negative value means the cost exceeds the benefit.',
       };
     },
     cta: {
@@ -482,7 +483,7 @@ export const newCalcs: CalcDef[] = [
         step: 5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const leak = (v.revenue ?? 0) * pct(v.leak ?? 0);
       const labor = (v.hours ?? 0) * (v.rate ?? 0);
       return {
@@ -549,13 +550,14 @@ export const newCalcs: CalcDef[] = [
         max: 10000000,
         step: 5000,
       },
+      { id: 'margin', label: 'Contribution margin on extra sales', hint: 'Share left after variable costs. Replace the illustrative 40%.', kind: 'pct', value: 40, min: 0, max: 100, step: 1 },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const wasteSaved = (v.spend ?? 0) * pct(v.waste ?? 0) * 0.6;
       const extraRev = (v.revenue ?? 0) * pct(v.ctrGain ?? 0) * 0.15;
       return {
-        label: 'Estimated monthly gain from AI-managed ads',
-        month: wasteSaved + extraRev,
+        label: 'Potential profit change before service fees',
+        month: wasteSaved + extraRev * pct(v.margin),
         rows: [
           ['Wasted spend recovered', `${money(wasteSaved)}/mo`],
           ['Extra revenue from higher CTR', `${money(extraRev)}/mo`],
@@ -616,7 +618,7 @@ export const newCalcs: CalcDef[] = [
         step: 0.1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const blind = (v.spend ?? 0) * pct(v.mismeasured ?? 0);
       const wrong = blind * pct(v.wrong ?? 0);
       const gap = Math.max((v.roasGap ?? 1) - 1, 0);
@@ -666,7 +668,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const lifetime = (v.monthlyCost ?? 0) * 12 * (v.years ?? 1);
       return {
         label: 'Subscription spend a lifetime deal avoids',
@@ -690,9 +692,9 @@ export const newCalcs: CalcDef[] = [
     name: 'HighLevel',
     blurb: 'All-in-one sales and marketing platform',
     category: 'Recommended Software',
-    title: 'What does juggling six marketing tools really cost?',
+    title: 'What would switching to HighLevel save?',
     intro:
-      'CRM, email, SMS, funnels, booking and review tools each carry a fee, and nothing talks to anything. Add up the stack and its leaks.',
+      'Compare subscription costs first. Then estimate what better follow-up could add to profit.',
     fields: [
       {
         id: 'tools',
@@ -733,7 +735,7 @@ export const newCalcs: CalcDef[] = [
       },
       {
         id: 'nurtureLift',
-        label: 'Extra closes from automated follow-up and nurture',
+        label: 'Relative increase in closed deals from follow-up',
         kind: 'pct',
         value: 15,
         min: 0,
@@ -758,24 +760,33 @@ export const newCalcs: CalcDef[] = [
         max: 100000,
         step: 25,
       },
+      { id: 'margin', label: 'Contribution margin on extra sales', hint: 'Share left after variable costs. Replace the illustrative 40%.', kind: 'pct', value: 40, min: 0, max: 100, step: 1 },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const stackCost = (v.tools ?? 0) * (v.toolCost ?? 0);
       const platformCost = v.platformCost ?? 0;
-      const extraCloses =
-        (v.leads ?? 0) * pct(v.closeRate ?? 0) * pct(v.nurtureLift ?? 0);
-      const extraRev = extraCloses * (v.value ?? 0);
-      const gain = stackCost - platformCost + extraRev;
+      const savings = stackCost - platformCost;
+      const wins = v.leads * pct(v.closeRate);
+      const extraCloses = Math.min(v.leads - wins, wins * pct(v.nurtureLift));
+      const extraRev = extraCloses * v.value;
+      const contribution = extraRev * pct(v.margin);
+      const gap = Math.max(0, -savings);
+      const perSale = v.value * pct(v.margin);
+      const required = gap === 0 ? 0 : Math.ceil(gap / perSale);
       return {
-        label: 'Estimated monthly gain from one platform',
-        month: Math.max(gain, 0),
+        label: 'Potential monthly profit change',
+        month: savings + contribution,
         rows: [
-          ['Current tool stack cost', `${money(stackCost)}/mo`],
-          ['One platform instead', `${money(platformCost)}/mo`],
-          ['Extra closed deals from follow-up', numFmt(extraCloses)],
-          ['Revenue from those deals', `${money(extraRev)}/mo`],
+          ['Current subscriptions', money(stackCost)],
+          ['Replacement cost', money(platformCost)],
+          ['Software savings', money(savings)],
+          ['Additional customers per month', numFmt(extraCloses)],
+          ['Potential additional revenue', money(extraRev)],
+          ['Additional profit from sales', money(contribution)],
+          ['Extra sales to break even', required > v.leads - wins ? 'Unreachable at this volume' : String(required)],
+          ['Return on platform cost', platformCost ? numFmt((savings + contribution) * 100 / platformCost) + '%' : 'No fee'],
         ],
-        note: 'One platform replaces most of the stack and automates the follow-up that manual tools let slip. The gain is the stack it replaces, minus its own fee, plus the extra deals.',
+        note: 'Count only tools you can cancel. Include usage and retained replacement costs in the new fee. Fractional customers represent monthly averages. Break-even rounds up to whole sales.',
       };
     },
     cta: {
@@ -839,7 +850,7 @@ export const newCalcs: CalcDef[] = [
         step: 25,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const later = (v.leads ?? 0) * pct(v.notReady ?? 0);
       const nurtured = later * pct(v.contacted ?? 0);
       const unworked = later - nurtured;
@@ -928,7 +939,7 @@ export const newCalcs: CalcDef[] = [
         step: 50,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const delivered = (v.volume ?? 0) * pct(v.landed ?? 0);
       const lostToSpam = (v.volume ?? 0) - delivered;
       const meetings = delivered * pct(v.reply ?? 0) * pct(v.meetingRate ?? 0);
@@ -1097,7 +1108,7 @@ export const newCalcs: CalcDef[] = [
         step: 100,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const hours = ((v.staff ?? 0) * (v.hours ?? 0) * 52) / 12;
       const labor = hours * (v.rate ?? 0);
       return {
@@ -1165,7 +1176,7 @@ export const newCalcs: CalcDef[] = [
         step: 500,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const upkeep = (v.hours ?? 0) * (v.rate ?? 0);
       const bad = (v.decisionValue ?? 0) * pct(v.dirty ?? 0);
       return {
@@ -1230,14 +1241,15 @@ export const newCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const referred = (v.customers ?? 0) * pct(v.refShare ?? 0);
       const spendNow = referred * (v.cac ?? 0);
       const spendRef = referred * (v.refCost ?? 0);
       const saving = spendNow - spendRef;
       return {
         label: 'Estimated monthly saving from referral acquisition',
-        month: Math.max(saving, 0),
+        includedCost: spendRef,
+        month: saving,
         rows: [
           ['Customers moveable to referral', numFmt(referred)],
           ['What they cost through paid channels', `${money(spendNow)}/mo`],
@@ -1289,7 +1301,7 @@ export const newCalcs: CalcDef[] = [
         step: 5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const now = (v.sites ?? 0) * (v.current ?? 0);
       const save = now * pct(v.savings ?? 0);
       return {
@@ -1354,7 +1366,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const deals = (v.agents ?? 0) * (v.deals ?? 0);
       const rev = deals * (v.value ?? 0);
       const comp = rev * pct(v.commission ?? 0);
@@ -1431,7 +1443,7 @@ export const newCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const stack = (v.seats ?? 0) * (v.seatsCost ?? 0);
       const rework = (v.tasks ?? 0) * pct(v.dropped ?? 0) * (v.rework ?? 0);
       return {
@@ -1510,7 +1522,7 @@ export const newCalcs: CalcDef[] = [
         step: 50,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const hours = ((v.staff ?? 0) * (v.hours ?? 0) * 52) / 12;
       const labor = hours * (v.rate ?? 0);
       const errors = (v.errors ?? 0) * (v.errorCost ?? 0);
@@ -1570,7 +1582,7 @@ export const newCalcs: CalcDef[] = [
         step: 100,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const placements = (v.articles ?? 0) * (v.placementValue ?? 0);
       return {
         label: 'Estimated content opportunity value per month',
@@ -1643,7 +1655,7 @@ export const newCalcs: CalcDef[] = [
         step: 5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const pins = (v.products ?? 0) * (v.pins ?? 0);
       const sales = (v.visits ?? 0) * pct(v.conv ?? 0);
       const rev = sales * (v.value ?? 0);
@@ -1703,7 +1715,7 @@ export const newCalcs: CalcDef[] = [
         step: 5,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const hours = (v.networks ?? 0) * (v.buildHours ?? 0);
       const cost = hours * (v.rate ?? 0);
       return {
@@ -1778,7 +1790,7 @@ export const newCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const sent = v.volume ?? 0;
       const bounces = sent * pct(v.bounce ?? 0);
       const delivered = sent - bounces;
@@ -1849,7 +1861,7 @@ export const newCalcs: CalcDef[] = [
         step: 100,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const flops =
         (v.bets ?? 0) * pct(v.missRate ?? 0) * pct(v.researchLift ?? 0);
       const saving = flops * (v.loss ?? 0);
@@ -1927,7 +1939,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const reps = v.reps ?? 0;
       const hoursSaved = reps * (v.hours ?? 0) * pct(v.auto ?? 0);
       const monthlyHours = hoursSaved * 4.33;
@@ -1936,6 +1948,7 @@ export const newCalcs: CalcDef[] = [
       const net = value - cost;
       return {
         label: 'Prospecting time Apollo gives back, after the seats',
+        includedCost: cost,
         month: net,
         rows: [
           ['Hours saved per week', numFmt(hoursSaved)],
@@ -2019,7 +2032,7 @@ export const newCalcs: CalcDef[] = [
         step: 50,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const reps = v.reps ?? 0;
       const hoursSaved = reps * (v.hours ?? 0) * pct(v.auto ?? 0);
       const monthlyHours = hoursSaved * 4.33;
@@ -2029,12 +2042,13 @@ export const newCalcs: CalcDef[] = [
       const perContact = contacts > 0 ? quote / contacts : 0;
       return {
         label: 'Prospecting time Seamless gives back, after the quote',
+        includedCost: quote,
         month: value - quote,
         rows: [
           ['Hours saved per week', numFmt(hoursSaved)],
           ['Value of those hours', `${money(value)}/mo`],
           ['Your quoted plan', `${money(quote)}/mo`],
-          ['Cost per verified contact', contacts > 0 ? `$${perContact.toFixed(2)}` : 'Set contacts'],
+          ['Cost per verified contact', contacts > 0 ? money(perContact) : 'Set contacts'],
         ],
         note:
           'The saving is time recovered at the hourly rate you enter, minus your quote. Seamless lists no prices: its pricing page asks for a quote covering unlimited users, bulk credits, buyer intent and enrichment, so the plan cost here is your own number.',
@@ -2085,7 +2099,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const contacts = v.contacts ?? 0;
       const currentCost = v.currentCost ?? 0;
       const usable = contacts * (1 - pct(v.bounce ?? 0));
@@ -2099,14 +2113,15 @@ export const newCalcs: CalcDef[] = [
       const perThousandThen = contacts > 0 ? plan.cost / (contacts / 1000) : 0;
       return {
         label: 'Saved per month on contact data',
+        includedCost: plan.cost,
         month: currentCost - plan.cost,
         rows: [
           ['Usable contacts from your current source', numFmt(usable)],
-          ['Per 1,000 usable today', `$${perThousandNow.toFixed(2)}`],
+          ['Per 1,000 usable today', money(perThousandNow)],
           ['Sendburg ' + plan.name + ' plan', `${money(plan.cost)}/mo`],
           [
             'Per 1,000 after',
-            contacts > 0 ? `$${perThousandThen.toFixed(2)}` : 'Set contacts',
+            contacts > 0 ? money(perThousandThen) : 'Set contacts',
           ],
         ],
         note:
@@ -2167,7 +2182,7 @@ export const newCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const regular = v.regular ?? 0;
       const deal = v.deal ?? 0;
       const monthly = v.monthly ?? 0;
@@ -2178,6 +2193,7 @@ export const newCalcs: CalcDef[] = [
       const breakEven = monthly > 0 ? deal / monthly : 0;
       return {
         label: 'Saved against the list price',
+        includedCost: deal,
         month: off,
         period: 'total',
         rows: [

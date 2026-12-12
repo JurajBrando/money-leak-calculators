@@ -1,24 +1,28 @@
 # Efficient Ads
 
-39 calculators that show where a business leaks money, 8 free B2B tools and 12 open datasets you can download. One static React app, no backend, no accounts.
+40 software calculators, comparisons, buyer guides, browser tools and downloadable datasets. No account is required.
 
 Live site: https://efficientads.eu/
-
-## What is in it
-
-- **39 calculators** in 8 tabs: A.I. Scale Tools, Save Money, Home Service, Medical Clinics, Marketing & Content, E-Commerce, Sales & Outreach, Operations & Software.
-- **8 free tools** that run in the browser: invoice to CSV, site orders, lead list cleaner, email verifier, domain finder, hiring pulse, new companies, contract wins.
-- **12 datasets** with download pages and setup notes: Overture Maps, DNSniffer domain lists, Google Ads reports, PDL company list, Foursquare places, Web Data Commons markup, Open Web Index, US company registry, world firms, open registry snapshots, UK Companies House, website technologies.
 
 ## Run it
 
 ```bash
 npm ci
-npm run dev      # http://localhost:5173
-npm run build    # static files in dist/
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run preview
 ```
 
-`vite.config.ts` uses a relative base, so `dist/` works at a domain root or in a subfolder.
+The Vite build targets the domain root. The post-build script renders HTML, metadata and canonical URLs for each software page, the homepage, comparisons and guides. It also writes the sitemap. Existing calculator hashes redirect to the corresponding software URL.
+
+## Maintaining the directory
+
+- Keep product IDs consistent across the calculators, buyer assessments and offer pages. Choose a scenario input where a higher value increases the opportunity. The tests check the low, default and high inputs.
+- Price and review text are editorial snapshots. Update the linked evidence and assessment date when revising them.
+- Calculations use USD internally. EUR and GBP use a visitor-supplied rate. The estimate fragment contains baseline inputs, rate and scenario. It does not create a server-side record.
+- For models that deduct a fee from the headline, set includedCost so the return calculation can reconstruct gross benefit before deducting the total cost once.
 
 ## Deploy
 
@@ -39,3 +43,25 @@ The download pages link to the publishers; each page states its own licence. Not
 ## Notes
 
 Calculator results are estimates built from the numbers a visitor enters. Buttons marked with a referral link may earn a commission at no extra cost to the visitor.
+
+## Website business report
+
+Open `/website-report/` and enter a public website. The browser uses the origin for the two PageSpeed tests. It checks a limited sample from DNSniffer, the Money-Leaks dataset on Hugging Face, and public email policy indicators from Google Public DNS. These are independent, best-effort requests. A missing result is not a negative assessment. Reports are transient. Uploaded homepage HTML, Lighthouse JSON, Business Profile reviews and sales figures are processed in the tab.
+
+Optional public build settings are exposed in client code. Use only browser keys with website and API restrictions, never private credentials. Set limits and review billing before enabling Google services. The Pages build reads these repository Actions variables on its next deployment.
+
+- `VITE_MAPS_BROWSER_KEY` enables [Maps JavaScript and Places API (New) text search](https://developers.google.com/maps/documentation/javascript/place-search). Only one exact website match is accepted. Without a match or key, use a manual count and average or [Business Profile reviews JSON](https://developers.google.com/my-business/reference/rest/v4/accounts.locations.reviews/list). Sample feedback counts are limited to the rows supplied.
+- `VITE_PAGESPEED_BROWSER_KEY` optionally supplies a key for [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/get-started). Requests without a key may encounter shared quotas. Import a matching Lighthouse JSON file if a test is unavailable.
+
+The printable report includes the available sections, even when the on-screen filter is active. CSV excludes Google Maps API ratings. The check covers homepage quality, selected business integrations and public trust signals. It does not certify site safety or establish fraud.
+
+### Rule-based business audits
+
+The same page has a **Try a sample roofing audit** button and a **Use my data only** option. Both skip automatic provider calls. No AI service, account or model is required. The report uses local TypeScript functions and the existing calculator definitions. Software scenarios use USD. Use the existing calculator pages for alternative currencies.
+
+- The profile checklist needs a comparison count, a reply sample and a listing assessment for a score. Each criterion contributes one third. This is a local screening convention. No Google ranking or revenue loss is inferred.
+- The checklist in `src/lib/businessAudit.ts` maps supplied answers and provider signals to 16 workflows. Opening an offer or tool is optional. Only estimates with all fields provided and in range appear. Treat estimates as separate scenarios.
+- Run a tool in its dialog. When a result supports **Review for audit**, inspect the suggested text. For other workflows enter the summary manually. Only the approved text goes into the report. Individual lookup and download tools still have their own external requirements.
+- The PDF defaults to hiding suggested links. The worksheet includes named models when added. Outreach drafts and the optional service fee stay out of both PDF and CSV. No messages are sent. Export before navigating away or resetting the form.
+
+Run `npm test` when adding an offer or tool. Coverage checks require each ID to be mapped and every model to produce a valid report.

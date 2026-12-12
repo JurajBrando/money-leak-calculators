@@ -3,6 +3,7 @@ import type { FieldDef } from '@/lib/calculators';
 interface FieldProps {
   field: FieldDef;
   value: number;
+  symbol?: string;
   onChange: (id: string, raw: string) => void;
 }
 
@@ -13,7 +14,7 @@ const affixes: Record<FieldDef['kind'], { pre?: string; post?: string }> = {
   num: {},
 };
 
-export default function Field({ field, value, onChange }: FieldProps) {
+export default function Field({ field, value, onChange, symbol = '$' }: FieldProps) {
   const { pre, post } = affixes[field.kind];
   const slider = field.kind === 'pct' || field.kind === 'x';
 
@@ -33,7 +34,7 @@ export default function Field({ field, value, onChange }: FieldProps) {
       <div className="flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
         <div className="flex w-full max-w-[150px] flex-none items-center rounded-md border border-slate-300 bg-stone-50 px-2.5 transition-colors focus-within:border-teal-800 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-teal-800 hover:border-slate-400">
           {pre ? (
-            <span className="font-mono text-[0.9rem] text-slate-500">{pre}</span>
+            <span className="font-mono text-[0.9rem] text-slate-500">{symbol}</span>
           ) : null}
           <input
             id={`f-${field.id}`}

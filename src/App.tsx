@@ -1,29 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { titles } from './lib/guides';
+import { Pages } from './components/Pages';
+import { softwarePath } from './lib/buyer';
+import { Menu, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ChartNoAxesColumnIncreasing } from 'lucide-react';
 import CalcView from '@/components/CalcView';
-import BusinessDataTool from '@/components/BusinessDataTool';
-import BusinessIntelligence from '@/components/BusinessIntelligence';
-import ContractWins from '@/components/ContractWins';
-import DomainFinder from '@/components/DomainFinder';
-import LandingPageCheck from '@/components/LandingPageCheck';
-import LeadMagnetTool from '@/components/LeadMagnetTool';
-import OwnerEconomicsTool from '@/components/OwnerEconomicsTool';
-import JobPriorityTool from '@/components/JobPriorityTool';
-import CrewSizeTool from '@/components/CrewSizeTool';
-import ProfitabilityTool from '@/components/ProfitabilityTool';
-import SnapshotScorecardTool from '@/components/SnapshotScorecardTool';
-import PowerPointBuilder from '@/components/PowerPointBuilder';
-import VerticalClipTool from '@/components/VerticalClipTool';
-import EmailCheckTool from '@/components/EmailCheckTool';
-import ExtractTool from '@/components/ExtractTool';
-import HiringPulse from '@/components/HiringPulse';
-import LeadCleanTool from '@/components/LeadCleanTool';
-import NewCompanies from '@/components/NewCompanies';
+import ToolView from './components/ToolView';
 import OffersHome from '@/components/OffersHome';
-import OvertureLeads from '@/components/OvertureLeads';
 import ResourceView from '@/components/ResourceView';
-import TechFilter from '@/components/TechFilter';
-import LeadStudioTool from '@/components/LeadStudioTool';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { getResource } from '@/lib/resources';
 import { getTool } from '@/lib/tools';
@@ -39,7 +23,6 @@ const FEATURED_TOOL_TABS = [
 
 const FREE_TOOLS_TAB = 'Free Tools';
 const FREE_RESOURCES_TAB = 'Free Resources';
-const RECOMMENDED_TAB = 'Recommended Software';
 
 interface ChipDef {
   id: string;
@@ -50,13 +33,7 @@ interface ChipDef {
   active: boolean;
 }
 
-function Chip({
-  chip,
-  onSelect,
-}: {
-  chip: ChipDef;
-  onSelect: (id: string) => void;
-}) {
+function Chip({ chip, onSelect }: { chip: ChipDef; onSelect: (id: string) => void }) {
   return (
     <button
       type="button"
@@ -86,12 +63,19 @@ interface Route {
 }
 
 function routeFromHash(): Route {
-  const h = window.location.hash.replace('#', '');
+  const product = CALCS.find((c) => softwarePath(c.id) === location.pathname);
+  const h = product?.id ?? window.location.hash.replace('#', '');
   if (!h || h === 'start') return { home: true, calc: null, tool: null, resource: null };
-  if (h === 'free-tools' || h === 'free-resources') return {
-    home: false, library: h === 'free-tools' ? 'tools' : 'resources', calc: null, tool: null, resource: null,
-  };
-  if (Object.prototype.hasOwnProperty.call(legalLinks, h)) return { home: false, legal: h as LegalPageId, calc: null, tool: null, resource: null };
+  if (h === 'free-tools' || h === 'free-resources')
+    return {
+      home: false,
+      library: h === 'free-tools' ? 'tools' : 'resources',
+      calc: null,
+      tool: null,
+      resource: null,
+    };
+  if (Object.prototype.hasOwnProperty.call(legalLinks, h))
+    return { home: false, legal: h as LegalPageId, calc: null, tool: null, resource: null };
   if (getTool(h)) return { home: false, calc: null, tool: h, resource: null };
   if (getResource(h)) return { home: false, calc: null, tool: null, resource: h };
   return { home: false, calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
@@ -99,10 +83,17 @@ function routeFromHash(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash);
-  const typeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [open, toggle] = useState(false);
+  const path = location.pathname;
+  const article = Object.prototype.hasOwnProperty.call(titles, path);
+  useEffect(() => {
+    if (route.calc && path === '/' && location.hash === '#' + route.calc)
+      location.replace(softwarePath(route.calc) + location.search);
+  }, [route.calc, path]);
 
   useEffect(() => {
     const onHash = () => {
+      toggle(false);
       setRoute(routeFromHash());
       window.scrollTo(0, 0);
     };
@@ -110,88 +101,45 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const calc = useMemo(
-    () => getCalc(route.calc ?? '') ?? CALCS[0],
-    [route.calc],
-  );
-  const category = useMemo(
-    () => getCategory(calc.id) ?? CATEGORIES[0],
-    [calc.id],
-  );
-  const tool = useMemo(() => (route.tool ? getTool(route.tool) : undefined), [
-    route.tool,
-  ]);
+  const calc = useMemo(() => getCalc(route.calc ?? '') ?? CALCS[0], [route.calc]);
+  const category = useMemo(() => getCategory(calc.id) ?? CATEGORIES[0], [calc.id]);
+  const tool = useMemo(() => (route.tool ? getTool(route.tool) : undefined), [route.tool]);
   const resource = useMemo(
     () => (route.resource ? getResource(route.resource) : undefined),
     [route.resource],
   );
 
-  const tabs = [
-    ...CATEGORIES.map((c) => ({ label: c.label, count: c.calcs.length })),
-    { label: FREE_TOOLS_TAB },
-    ...FEATURED_TOOL_TABS,
-    { label: FREE_RESOURCES_TAB },
+  const links = [
+    ['Website report', '/website-report/'],
+    ['Calculators', '/software/'],
+    ['Free tools', '/#free-tools'],
+    ['Resources', '/#free-resources'],
+    ['About', '/about/'],
   ];
+  const shareUrl = location.origin + softwarePath(calc.id);
 
-  const shareUrl = `${window.location.origin}${window.location.pathname}#${calc.id}`;
+  const chips = useMemo<ChipDef[]>(
+    () =>
+      category.calcs.map((c) => ({
+        id: c.id,
+        label: c.name,
+        hint: c.blurb,
+        active: c.id === calc.id && !route.home,
+      })),
+    [category, calc.id, route.home],
+  );
 
-  const chips = useMemo<ChipDef[]>(() => category.calcs.map((c) => ({
-    id: c.id,
-    label: c.name,
-    hint: c.blurb,
-    active: c.id === calc.id && !route.home,
-  })), [category, calc.id, route.home]);
-
-  const select = (id: string) => {
-    window.location.hash = id;
-    setRoute(routeFromHash());
-  };
-
-  const selectTab = (label: string) => {
-    const featuredTool = FEATURED_TOOL_TABS.find(tab => tab.label === label);
-    if (featuredTool) { select(featuredTool.id); return; }
-    if (label === FREE_TOOLS_TAB) {
-      select('free-tools');
-      return;
-    }
-    if (label === FREE_RESOURCES_TAB) {
-      select('free-resources');
-      return;
-    }
-    if (label === RECOMMENDED_TAB) {
-      select('start');
-      return;
-    }
-    const target = CATEGORIES.find((c) => c.label === label);
-    if (target) select(target.calcs[0].id);
-  };
-
-  const activeTab = route.legal ? undefined : route.home ? RECOMMENDED_TAB
-    : tool || route.library === 'tools' ? (FEATURED_TOOL_TABS.find(tab => tab.id === tool?.id)?.label ?? FREE_TOOLS_TAB)
-    : resource || route.library === 'resources' ? FREE_RESOURCES_TAB
-    : category.label;
-
-  const onTypeKey = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    const last = tabs.length - 1;
-    let next = -1;
-    if (event.key === 'ArrowRight') next = index === last ? 0 : index + 1;
-    else if (event.key === 'ArrowLeft') next = index === 0 ? last : index - 1;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = last;
-    if (next < 0) return;
-    event.preventDefault();
-    typeRefs.current[next]?.focus();
-    selectTab(tabs[next].label);
-  };
+  const select = (id: string) => location.assign(softwarePath(id));
 
   const chipNav = chips.length ? (
     <nav aria-labelledby="more-calculators" className="ea-catalogue">
-      <h2 id="more-calculators" className="mb-3">More calculators</h2>
+      <h2 id="more-calculators" className="mb-3">
+        More calculators
+      </h2>
       <div className="flex flex-wrap gap-2">
-        {chips.map((chip) => <Chip key={chip.id} chip={chip} onSelect={select} />)}
+        {chips.map((chip) => (
+          <Chip key={chip.id} chip={chip} onSelect={select} />
+        ))}
       </div>
     </nav>
   ) : null;
@@ -200,99 +148,63 @@ export default function App() {
     <div className="ea-site flex min-h-screen flex-col">
       <header className="ea-site-header">
         <div className="ea-header-inner">
-        <a className="ea-brand" href="#start">
-          <span className="ea-brand-mark"><ChartNoAxesColumnIncreasing size={21} aria-hidden="true" /></span>
-          Efficient Ads
-        </a>
-        <nav
-          role="tablist"
-          aria-label="Main navigation"
-          className="ea-topnav"
-        >
-          {tabs.map((tab, index) => {
-            const isActive = tab.label === activeTab;
-            return (
-              <button
-                key={tab.label}
-                ref={(node) => {
-                  typeRefs.current[index] = node;
-                }}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                tabIndex={isActive || (!activeTab && index === 0) ? 0 : -1}
-                onClick={() => selectTab(tab.label)}
-                onKeyDown={(event) => onTypeKey(event, index)}
-                className="ea-tab"
+          <a className="ea-brand" href="/">
+            <span className="ea-brand-mark">
+              <ChartNoAxesColumnIncreasing size={21} aria-hidden="true" />
+            </span>
+            Efficient Ads
+          </a>
+          <button
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls="primary"
+            onClick={() => toggle(!open)}
+          >
+            {open ? <X /> : <Menu />} Menu
+          </button>
+          <nav id="primary" aria-label="Main navigation" className={'main-links' + (open ? ' opened' : '')}>
+            {links.map(([name, url]) => (
+              <a
+                key={url}
+                href={url}
+                aria-current={
+                  url === path + (path === '/' ? location.hash : '') || (route.calc && url === '/software/')
+                    ? 'page'
+                    : undefined
+                }
               >
-                {tab.label === RECOMMENDED_TAB ? 'Directory' : tab.label}
-              </button>
-            );
-          })}
-        </nav>
+                {name}
+              </a>
+            ))}
+            <a className="ea-primary" href="/compare/">
+              Find &amp; compare →
+            </a>
+          </nav>
         </div>
       </header>
 
       <main className={'ea-main flex flex-col gap-6' + (tool || resource ? ' ea-free-detail' : '')}>
-        {(tool || resource) && <a className="ea-back-link" href={tool ? '#free-tools' : '#free-resources'}>
-          <ArrowLeft size={16} aria-hidden="true" /> Back to {tool ? FREE_TOOLS_TAB : FREE_RESOURCES_TAB}
-        </a>}
+        {(tool || resource) && (
+          <a className="ea-back-link" href={tool ? '#free-tools' : '#free-resources'}>
+            <ArrowLeft size={16} aria-hidden="true" /> Back to {tool ? FREE_TOOLS_TAB : FREE_RESOURCES_TAB}
+          </a>
+        )}
 
-        {route.legal ? (
+        {article ? (
+          <Pages path={path} query={location.search} />
+        ) : route.legal ? (
           <LegalPage key={route.legal} page={route.legal} />
         ) : route.home ? (
-          <OffersHome onFreeTools={() => selectTab(FREE_TOOLS_TAB)} />
+          <OffersHome onFreeTools={() => location.assign('/#free-tools')} />
         ) : route.library ? (
           <FreeCatalogue key={route.library} kind={route.library} />
         ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
         ) : tool ? (
-          tool.kind === 'business-intelligence' ? (
-            <BusinessIntelligence key={tool.id} tool={tool} />
-          ) : tool.kind === 'business-data' ? (
-            <BusinessDataTool key={tool.id} tool={tool} />
-          ) : tool.kind === 'lead-list' ? (
-            <LeadCleanTool key={tool.id} tool={tool} />
-          ) : tool.kind === 'email-check' ? (
-            <EmailCheckTool key={tool.id} tool={tool} />
-          ) : tool.kind === 'landing-page-check' ? (
-            <LandingPageCheck key={tool.id} />
-          ) : tool.id === 'tool-price-stock' || tool.id === 'tool-seo-scorecard' ? (
-            <SnapshotScorecardTool key={tool.id} seo={tool.id === 'tool-seo-scorecard'} />
-          ) : tool.id === 'tool-vertical-clip' ? (
-            <VerticalClipTool key={tool.id} />
-          ) : tool.id === 'tool-powerpoint-builder' ? (
-            <PowerPointBuilder key={tool.id} />
-          ) : tool.id === 'tool-am-i-profitable' ? (
-            <ProfitabilityTool key={tool.id} />
-          ) : tool.id === 'tool-crew-size' ? (
-            <CrewSizeTool key={tool.id} />
-          ) : tool.id === 'tool-job-priority' ? (
-            <JobPriorityTool key={tool.id} />
-          ) : tool.kind === 'owner-economics' ? (
-            <OwnerEconomicsTool key={tool.id} tool={tool} />
-          ) : tool.kind === 'lead-magnet' ? (
-            <LeadMagnetTool key={tool.id} tool={tool} />
-          ) : tool.kind === 'domains' ? (
-            <DomainFinder key={tool.id} tool={tool} />
-          ) : tool.kind === 'tech-filter' ? (
-            <TechFilter key={tool.id} tool={tool} />
-          ) : tool.kind === 'overture-leads' ? (
-            <OvertureLeads key={tool.id} tool={tool} />
-          ) : tool.kind === 'hiring' ? (
-            <HiringPulse key={tool.id} tool={tool} />
-          ) : tool.kind === 'new-companies' ? (
-            <NewCompanies key={tool.id} tool={tool} />
-          ) : tool.kind === 'contracts' ? (
-            <ContractWins key={tool.id} tool={tool} />
-          ) : tool.kind === 'outbound-app' ? (
-            <LeadStudioTool key={tool.id} />
-          ) : (
-            <ExtractTool key={tool.id} tool={tool} />
-          )
+          <ToolView tool={tool} />
         ) : (
           <CalcView
-            key={calc.id}
+            key={calc.id + location.hash}
             calc={calc}
             shareUrl={shareUrl}
             moreCalculators={route.calc ? chipNav : null}
@@ -302,13 +214,30 @@ export default function App() {
 
       <footer className="ea-footer">
         <div className="ea-footer-inner flex flex-wrap justify-between gap-3">
-          <p>Calculators provide estimates. Efficient Ads may earn a commission from referral links at no extra cost to you.</p>
+          <p>
+            Calculators provide estimates. Efficient Ads may earn a commission from referral links at no extra
+            cost to you.
+          </p>
           <nav aria-label="Site information" className="flex flex-wrap gap-x-4 gap-y-2">
             {Object.entries(legalLinks).map(([id, label]) => (
-              <a key={id} href={'#' + id} className="underline underline-offset-4" aria-current={route.legal === id ? 'page' : undefined}>{label}</a>
+              <a
+                key={id}
+                href={'/#' + id}
+                className="underline underline-offset-4"
+                aria-current={route.legal === id ? 'page' : undefined}
+              >
+                {label}
+              </a>
             ))}
           </nav>
-          {route.home && <a className="underline" href="https://unsplash.com/photos/QckxruozjRg">Photo by Annie Spratt</a>}
+          <a className="underline" href="/about/">
+            About &amp; methodology
+          </a>
+          {FEATURED_TOOL_TABS.map((t) => (
+            <a className="underline" key={t.id} href={'/#' + t.id}>
+              {t.label}
+            </a>
+          ))}
         </div>
       </footer>
     </div>

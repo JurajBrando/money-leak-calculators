@@ -21,14 +21,14 @@ export default function CopyLink({ url }: { url: string }) {
   return (
     <div>
       <p className="mb-1.5 text-[0.8rem] text-slate-500">
-        Link to this calculator
+        Personalised link · Anyone with it can see these inputs
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
           readOnly
           value={url}
-          aria-label="Link to this calculator"
+          aria-label="Personalised link · Anyone with it can see these inputs"
           onFocus={(e) => e.currentTarget.select()}
           className="min-w-0 flex-1 rounded-md border border-slate-300 bg-stone-50 px-2.5 py-2 font-mono text-[0.8rem] text-slate-600 focus:border-teal-800 focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-teal-800"
         />
