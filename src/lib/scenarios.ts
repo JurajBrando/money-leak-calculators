@@ -15,8 +15,6 @@ const revenue = new Set([
 const uncertain = new Set([
   'hyros',
   'quoteiq',
-  'dermis',
-  'hyros-air',
   'redpoints',
   'synder',
   'datafast',

@@ -95,7 +95,8 @@ function Comparison({ query }: { query: string }) {
 }
 const goals = [
   ['Sales', 'HighLevel', 'QuoteIQ', 'Manage marketing follow-up', 'Schedule jobs and send invoices'],
-  ['Marketing', 'HYROS', 'HYROS AIR', 'Match spend to orders', 'Recover abandoned inquiries'],
+  ['Marketing', 'HYROS', 'HYROS AIR', 'Match spend to orders', 'Recover eligible visitors who leave without buying'],
+  ['Healthcare', 'Dermis', 'Ataraxis', 'Retain existing med spa patients', 'Staff a US practice front desk or billing team'],
   ['Operations', 'Synder', 'Odoo', 'Reconcile payments', 'Connect inventory and accounts'],
   ['Lower expenses', 'Wise', 'Metricool', 'Cut currency fees', 'Consolidate social scheduling'],
   ['Prospecting', 'Apollo', 'Smartlead', 'Find contact details', 'Manage email replies'],

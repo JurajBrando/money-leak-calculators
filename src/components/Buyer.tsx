@@ -31,6 +31,34 @@ export function Buyer({ calc }: { calc: CalcDef }) {
         <h2>Our assessment</h2>
         <a href="/about/">How we choose · Reviewed 12 Dec 2026</a>
       </div>
+      {calc.id === 'quoteiq' && (
+        <details className="mt-4" open>
+          <summary className="cursor-pointer font-bold">All five monthly plans · USD</summary>
+          <p className="my-2">
+            Every plan includes the 24/7 AI Virtual Call Team, Review Multiplier and Google review replies.
+            Confirm usage charges before budgeting.
+          </p>
+          <dl className="grid gap-2 text-sm">
+            {[
+              ['Essentials', '$29.99 · 1 user', 'Estimates, scheduling and invoices'],
+              ['Beginner', '$99.99 · 2 users', 'Property measurement and job photos'],
+              ['Pro', '$199.99 · 4 users', 'Email and text automation, job costing'],
+              ['Elite', '$299.99 · 10 users', 'InstaQuote and InstaSchedule'],
+              ['Max', '$699.99 · 20 users', 'AI Website Builder and crew management'],
+            ].map(([name, price, features]) => (
+              <div key={name} className="border-b py-2 sm:grid sm:grid-cols-2">
+                <dt>
+                  <b>{name}</b> · {price}
+                </dt>
+                <dd>{features}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-sm">
+            Website builder on lower plans adds $34.99/month. Enter the full plan cost under additional costs.
+          </p>
+        </details>
+      )}
       <div className="facts">
         <div>
           <b>Main advantage</b>

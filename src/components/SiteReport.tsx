@@ -1,5 +1,6 @@
 import ReportPromo from './ReportPromo';
-import { auditOutputs, auditPlan, blank, demoSheet, localReview, topics } from '@/lib/businessAudit';
+import { healthcare } from '@/lib/offerRouting';
+import { auditOutputs, auditPlan, blank, demoSheet, localReview } from '@/lib/businessAudit';
 import { Builder, LocalScore, AuditResults, Drafts } from './AuditBuilder';
 import { savedPage } from '@/lib/siteReport';
 import { useEffect, useRef, useState } from 'react';
@@ -100,7 +101,7 @@ const leads: Record<string, [string, string]> = {
   'Brand protection': ['Full lookalike comparison', '/#tool-brand-lookalikes'],
   Conversion: ['Estimate missed leads', '/#tool-missed-lead-calculator'],
   Technology: ['Compare software costs', '/compare/'],
-  'Sales economics': ['Review customer follow-up', '/software/highlevel/'],
+  'Sales economics': ['Check missed inquiries', '/#tool-missed-lead-calculator'],
   Performance: ['Explore the Lighthouse report', '/#tool-landing-page-check'],
   SEO: ['Open the SEO scorecard', '/#tool-seo-scorecard'],
 };
@@ -249,9 +250,11 @@ export default function SiteReport() {
       setError(message(e));
     }
   }
+  const publicOnly = healthcare(sheet.profile.segment);
+  const localReviews = publicOnly && local.reviews?.replySample ? undefined : local.reviews;
   const batches = [
-    ...entries.flatMap((e) => (e.batch && !(local.reviews && e.label === 'Google Maps') ? [e.batch] : [])),
-    ...Object.values(local),
+    ...entries.flatMap((e) => (e.batch && !(localReviews && e.label === 'Google Maps') ? [e.batch] : [])),
+    ...Object.values(local).filter((batch) => !publicOnly || batch === localReviews),
   ];
   const inconsistent =
     Object.entries(input).some(
@@ -266,25 +269,21 @@ export default function SiteReport() {
   const review = localReview(
     sheet.profile,
     ratingBatch?.reviewCount,
-    local.reviews?.replySample,
+    localReviews?.replySample,
     ratingBatch?.source,
   );
   const observations = [
     ...review.checks,
     ...batches.flatMap((b) => b.findings),
-    ...(inconsistent ? [] : commercial(input, unit)),
+    ...(publicOnly || inconsistent ? [] : commercial(input, unit)),
   ];
   const plan = auditPlan(sheet, observations);
-  const confirmed = topics
-    .filter(
-      (t) =>
-        sheet.answers[t.id] === 'gap' &&
-        !plan.some((item) => item.id === t.id && item.source !== 'Owner checklist'),
-    )
+  const confirmed = plan
+    .filter((t) => t.source === 'Business profile' || t.source === 'Owner checklist')
     .map((t) => ({
-      area: 'Owner checklist',
+      area: t.source,
       name: t.title,
-      evidence: t.question + ' Yes.',
+      evidence: t.reason,
       status: 'Review' as const,
       source: 'Entered observations',
       owner: 'Business owner',
@@ -308,7 +307,14 @@ export default function SiteReport() {
       rows.push([target!.host, date, group, name, 'Included', value, action, '', source]);
     if (sheet.demo) push('Sample', 'Fictional data', 'Illustrative inputs only', '', 'Demo');
     for (const t of plan)
-      if (t.source !== 'Google Maps') push('Business action plan', t.title, t.impact, t.action, t.source);
+      if (t.source !== 'Google Maps')
+        push(
+          'Business action plan',
+          t.title,
+          t.impact,
+          [t.action, t.fit].filter(Boolean).join(' '),
+          t.source,
+        );
     for (const n of outputs.notes) push('Free tool', n.name, n.text, '', 'User-reviewed summary');
     for (const c of outputs.estimates) {
       push(c.name, c.label, c.amount, c.formula, 'Model · USD');
@@ -564,36 +570,46 @@ export default function SiteReport() {
           <Drafts host={target.host} sheet={sheet} update={update} priorities={priorities} plan={plan} />
           <details className="decision screen-only" key={target.host}>
             <summary>Add Google reviews, page audits or sales figures</summary>
-            <p>
-              Optional inputs stay in this tab. Choose files for this business only. Imported ratings replace
-              the live rating. Check the location yourself. For deeper conversion checks, save the homepage as
-              HTML in your browser and choose that file here.
-            </p>
-            <div className="audit-grid" key={fileReset}>
-              <label>
-                Business Profile reviews JSON
-                <input type="file" accept=".json" onChange={(e) => upload(e.target.files?.[0], 'reviews')} />
-              </label>
-              <label>
-                Saved homepage HTML
-                <input
-                  type="file"
-                  accept=".html,.htm"
-                  onChange={(e) => upload(e.target.files?.[0], 'html')}
-                />
-              </label>
-              <label>
-                Lighthouse JSON
-                <input type="file" accept=".json" onChange={(e) => upload(e.target.files?.[0], 'page')} />
-              </label>
-              <a
-                href={'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(target.url)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open PageSpeed Insights ↗
-              </a>
-            </div>
+            {publicOnly ? (
+              <p>Use public rating totals only. File imports and private sales inputs are excluded.</p>
+            ) : (
+              <p>
+                Optional inputs stay in this tab. Choose files for this business only. Imported ratings
+                replace the live rating. Check the location yourself. For deeper conversion checks, save the
+                homepage as HTML in your browser and choose that file here.
+              </p>
+            )}
+            {!publicOnly && (
+              <div className="audit-grid" key={fileReset}>
+                <label>
+                  Business Profile reviews JSON
+                  <input
+                    type="file"
+                    accept=".json"
+                    onChange={(e) => upload(e.target.files?.[0], 'reviews')}
+                  />
+                </label>
+                <label>
+                  Saved homepage HTML
+                  <input
+                    type="file"
+                    accept=".html,.htm"
+                    onChange={(e) => upload(e.target.files?.[0], 'html')}
+                  />
+                </label>
+                <label>
+                  Lighthouse JSON
+                  <input type="file" accept=".json" onChange={(e) => upload(e.target.files?.[0], 'page')} />
+                </label>
+                <a
+                  href={'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(target.url)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open PageSpeed Insights ↗
+                </a>
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -641,37 +657,42 @@ export default function SiteReport() {
               </label>
               <button className="ea-primary">Apply ratings</button>
             </form>
-            <h3>Monthly sales figures</h3>
-            <p>
-              Use the same cohort for all counts. Contribution is sales less variable costs before marketing.
-            </p>
-            <div className="audit-grid">
-              {businessFields.map(([key, label]) => (
-                <label key={key}>
-                  {label}
-                  <input
-                    type="number"
-                    min="0"
-                    step={['value', 'spend'].includes(key) ? '.01' : '1'}
-                    value={input[key] ?? ''}
-                    onChange={(e) => setInput({ ...input, [key]: e.target.value })}
-                  />
-                </label>
-              ))}
-              <label>
-                Currency
-                <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-                  {['EUR', 'GBP', 'USD'].map((x) => (
-                    <option key={x}>{x}</option>
+            {!publicOnly && (
+              <>
+                <h3>Monthly sales figures</h3>
+                <p>
+                  Use the same cohort for all counts. Contribution is sales less variable costs before
+                  marketing.
+                </p>
+                <div className="audit-grid">
+                  {businessFields.map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type="number"
+                        min="0"
+                        step={['value', 'spend'].includes(key) ? '.01' : '1'}
+                        value={input[key] ?? ''}
+                        onChange={(e) => setInput({ ...input, [key]: e.target.value })}
+                      />
+                    </label>
                   ))}
-                </select>
-              </label>
-            </div>
-            {inconsistent && (
-              <p role="alert">
-                Use nonnegative amounts and whole counts. Unanswered inquiries plus wins cannot exceed
-                inquiries.
-              </p>
+                  <label>
+                    Currency
+                    <select value={unit} onChange={(e) => setUnit(e.target.value)}>
+                      {['EUR', 'GBP', 'USD'].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {inconsistent && (
+                  <p role="alert">
+                    Use nonnegative amounts and whole counts. Unanswered inquiries plus wins cannot exceed
+                    inquiries.
+                  </p>
+                )}
+              </>
             )}
             <button
               type="button"
