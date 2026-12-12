@@ -48,6 +48,13 @@ try {
   assert.doesNotMatch(JSON.stringify(results), /private=1/);
   assert.throws(() => lighthouse(audit, website('example.org'), 'test'));
   console.log('Checked report inputs, attribution and partial results.');
+  const { story, cuts } = await server.ssrLoadModule('/src/lib/promoStory.ts');
+  const lead = {title: 'Map lead search report', finding: '128 matching locations', detail: 'Example'};
+  const variants = cuts.map((_, i) => story(lead, i));
+  assert.equal(new Set(variants.map(v => v.lines[0])).size, 3);
+  assert.ok(variants.every(v => v.subject === 'map' && v.lines.includes(lead.finding)));
+  assert.equal(story({...lead, title: 'Website audit'}, 0).subject, 'scan');
+  assert.equal(story({...lead, dataset: true}, 2).lines[3], 'Get the data free');
   const { CALCS, getCalc, defaultValues } = await server.ssrLoadModule('/src/lib/calculators/index.ts');
   const { topics, blank, demoSheet, localReview, auditPlan, estimate, auditOutputs } =
     await server.ssrLoadModule('/src/lib/businessAudit.ts');
@@ -78,6 +85,13 @@ try {
     assert.equal(estimate(calc, {}), null);
     const report = estimate(calc, inputs);
     assert.ok(report, calc.id);
+    const brief = {title: calc.name, question: calc.title, inputs: report.inputs.slice(0, 2).map(row => row.join(' ')), finding: 'Sample result', detail: 'Estimate'};
+    for (const cut of [0, 1, 2]) {
+      const reel = story(brief, cut);
+      assert.ok(reel.lines.includes(brief.finding));
+      assert.ok(reel.lines.some(line => line.includes(brief.inputs[0])));
+      assert.ok(reel.lines.every(line => line.trim().length));
+    }
     assert.equal(report.cases.length, 3);
     assert.doesNotMatch(JSON.stringify(report), /NaN|Infinity|undefined/);
   }

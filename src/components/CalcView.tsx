@@ -306,6 +306,8 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
             <div className="ea-share flex flex-wrap items-center gap-2">
               <ReportCsv
                 name={calc.id + '-estimate'}
+                question={calc.title}
+                inputs={calc.id === 'highlevel' ? [values.tools + ' tools at ' + money(values.toolCost) + ' each', money(values.platformCost) + ' platform fee'] : calc.fields.slice(0, 2).map(field => field.label + ' · ' + formatReportInput(field.kind, values[field.id], money))}
                 title={calc.name + ' estimate'}
                 promo={[
                   money(result.month) +
