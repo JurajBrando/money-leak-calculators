@@ -9,6 +9,7 @@ interface ResearchSectionProps {
 export default function ResearchSection({ research, name }: ResearchSectionProps) {
   const { examples, useCases, reviews, video, source, note } = research;
   const [slide, setSlide] = useState(0);
+  const review = reviews?.[slide];
   const videoId = video?.url.split('v=')[1]?.split('&')[0];
 
   return (
@@ -143,7 +144,7 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
           {note}
         </p>
       )}
-      {!!reviews?.length && <section aria-label="Vendor-selected testimonials" className="mt-8 w-full rounded-lg border border-slate-200 bg-white p-5">
+      {reviews && review && <section aria-label="Vendor-selected testimonials" className="mt-8 w-full rounded-lg border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h4 className="font-semibold">Vendor-selected testimonials</h4>
           <div className="flex items-center gap-3">
@@ -152,16 +153,12 @@ export default function ResearchSection({ research, name }: ResearchSectionProps
             <button type="button" aria-label="Next review" disabled={slide === reviews.length - 1} onClick={() => setSlide(slide + 1)}>→</button>
           </div>
         </div>
-        <div className="mt-3 overflow-hidden">
-          <div className="flex motion-safe:transition-transform motion-safe:duration-300" style={{ transform: `translateX(-${slide * 100}%)` }}>
-            {reviews.map((review, index) => <figure key={index} aria-hidden={slide !== index} className="m-0 w-full shrink-0 rounded-md bg-slate-50 p-5">
-              <blockquote className="m-0 text-lg text-slate-800">“{review.quote}”</blockquote>
-              <figcaption className="mt-3 text-sm text-slate-600">{review.author}
-                {review.url && <> · <a tabIndex={slide === index ? 0 : -1} className="underline" href={review.url} target="_blank" rel="noopener">Source</a></>}
-              </figcaption>
-            </figure>)}
-          </div>
-        </div>
+        <figure className="m-0 mt-3 min-w-0 rounded-md bg-slate-50 p-5 [overflow-wrap:anywhere]">
+          <blockquote className="m-0 text-lg text-slate-800">“{review.quote}”</blockquote>
+          <figcaption className="mt-3 text-sm text-slate-600">{review.author}
+            {review.url && <> · <a className="underline" href={review.url} target="_blank" rel="noopener">Source</a></>}
+          </figcaption>
+        </figure>
       </section>}
     </section>
   );
