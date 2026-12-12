@@ -50,6 +50,16 @@ try {
   console.log('Checked report inputs, attribution and partial results.');
   const { story, cuts } = await server.ssrLoadModule('/src/lib/promoStory.ts');
   const lead = {title: 'Map lead search report', finding: '128 matching locations', detail: 'Example'};
+  const { makeSlides } = await server.ssrLoadModule('/src/lib/socialSlides.ts');
+  const deck = makeSlides(lead);
+  assert.equal(deck.length, 5);
+  assert.equal(deck[3].headline, lead.finding);
+  assert.ok(deck.every(slide => slide.headline.trim()));
+  const sample = makeSlides({ ...lead, title: 'HighLevel estimate', inputs: ['6 tools'],
+    spec: { kind: 'calculator', id: 'highlevel', resultLabel: 'EXAMPLE ESTIMATE', path: '/software/highlevel/' } });
+  assert.equal(sample[1].body, '6 tools');
+  assert.equal(sample[3].label, 'EXAMPLE ESTIMATE');
+  assert.equal(sample[4].path, '/software/highlevel/');
   const variants = cuts.map((_, i) => story(lead, i));
   assert.equal(new Set(variants.map(v => v.lines[0])).size, cuts.length);
   assert.ok(variants.every(v => v.subject === 'map' && v.lines.includes(lead.finding)));
