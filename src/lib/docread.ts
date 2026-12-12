@@ -1,3 +1,4 @@
+import { trackTool } from './toolAnalytics';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import * as Tesseract from 'tesseract.js';
@@ -43,6 +44,7 @@ export function downloadCsv(name: string, columns: string[], rows: string[][]): 
   document.body.appendChild(a);
   a.click();
   a.remove();
+  trackTool('csv_downloaded');
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

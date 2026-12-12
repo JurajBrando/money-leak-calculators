@@ -20,10 +20,8 @@ export const READER_SOURCES = {
   compressors: 'https://cdn.jsdelivr.net/npm/hyparquet-compressors@1.1.5/+esm',
 };
 
-/** Row groups read per scan. Slovakia needs 47; large countries are sampled. */
+/** Interactive batch size; the full CSV export scans every matching group. */
 export const MAX_GROUPS = 48;
-/** Rows kept per scan, so the page and the CSV stay usable. */
-export const ROW_LIMIT = 20000;
 /** Contiguous row groups merged into one read. */
 const GROUPS_PER_READ = 3;
 
@@ -80,7 +78,6 @@ export interface LeadScan {
   groupsAvailable: number;
   rowsScanned: number;
   sampled: boolean;
-  capped: boolean;
   nextGroup: number;
 }
 
@@ -94,7 +91,6 @@ export interface ScanOptions {
   contactOnly: boolean;
   /** Index into the country's row-group queue; 0 starts from the top. */
   startGroup?: number;
-  limit?: number;
   onProgress?: (progress: ScanProgress) => void;
   onExportRows?: (rows: LeadRow[]) => Promise<void>;
   release?: string;
@@ -651,7 +647,6 @@ const openFileByUrl = async (release: string, url: string): Promise<FileInfo> =>
 
 export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
   const { country, term, city = '', contactOnly } = options;
-  const limit = options.limit ?? ROW_LIMIT;
   const startGroup = options.startGroup ?? 0;
   const report = options.onProgress;
 
@@ -676,7 +671,6 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
       groupsAvailable: 0,
       rowsScanned: 0,
       sampled: false,
-      capped: false,
       nextGroup: 0,
     };
   }
@@ -699,7 +693,6 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
   let rowsScanned = 0;
   let groupsDone = 0;
   let matches = 0;
-  let capped = false;
 
   for (const chunk of buildChunks(selected)) {
     const info = await openFileByUrl(release, chunk.url);
@@ -726,10 +719,6 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
       if (lead.id) seen.add(lead.id);
       rows.push(lead);
       matches += 1;
-      if (!exporting && rows.length >= limit) {
-        capped = true;
-        break;
-      }
     }
 
     if (options.onExportRows) await options.onExportRows(rows.splice(0));
@@ -741,7 +730,6 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
       groupsTotal: selected.length,
       matches,
     });
-    if (capped) break;
     await tick();
   }
 
@@ -754,7 +742,6 @@ export async function scanLeads(options: ScanOptions): Promise<LeadScan> {
     groupsAvailable: queue.length,
     rowsScanned,
     sampled,
-    capped,
     /* A sample is an estimate; "load more" then continues from the top of the
        queue and the page drops the rows it already has. */
     nextGroup: sampled ? MAX_GROUPS : startGroup + groupsDone,

@@ -206,7 +206,7 @@ export default function ResourceView({ resource }: { resource: ResourceDef }) {
             </>
           )}
 
-          <div className="mt-3"><ReportPromo title={resource.title} finding={hook} detail={detail} dataset /></div>
+          <div className="mt-3"><ReportPromo title={resource.title} spec={{id:resource.id,kind:"resource",description:resource.intro}} highlight={resource.facts[0]?.value || resource.blurb || primary.note || resource.intro} finding={hook} detail={detail} dataset /></div>
 
           {resource.commands && resource.commands.length ? (
             <>

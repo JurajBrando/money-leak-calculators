@@ -472,7 +472,7 @@ export default function SiteReport() {
                     <button className="ea-secondary" onClick={csv}>
                       <FileDown size={16} /> CSV
                     </button>
-                    <ReportPromo title="Website audit" finding={issues.length + ' flagged out of ' + findings.length + ' findings.'} detail="Review the priority actions in your audit." />
+                    <ReportPromo spec={{kind:'report',path:'/website-report/',hook:'What could be costing your website customers?'}} title="Website audit"  finding={issues.length + ' flagged out of ' + findings.length + ' findings.'} detail="Review the priority actions in your audit." />
                   </>
                 )}
               </div>

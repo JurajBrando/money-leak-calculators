@@ -152,7 +152,7 @@ function OverheadCalculator() {
     <section className="mt-6 max-w-3xl rounded-lg border border-slate-200 bg-white p-5">
       <h3 className="text-xl font-bold">How many jobs cover our overhead?</h3>
       <p className="mt-2 text-sm text-slate-600">Use monthly fixed overhead and average revenue and variable cost per job. Include direct labor in variable costs if it changes with each job.</p>
-      <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); setShow(true); }} onChange={() => setShow(false)}>
+      <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); setShow(true); trackTool('tool_completed', 'jobs-to-cover-overhead'); }} onChange={() => setShow(false)}>
         <div className="grid gap-3 sm:grid-cols-2">
           <NumericField label="Monthly fixed overhead" value={overhead} set={setOverhead} />
           <NumericField label="Average revenue per job" value={price} set={setPrice} />

@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import PrintReport from '@/components/PrintReport';
 import { useState } from 'react';
 import { processBusinessData, needsSecond, needsKey, csv } from '@/lib/businessData';
@@ -35,7 +36,7 @@ export default function BusinessDataTool({tool}: {tool: ToolDef}) {
   }
   function download() {
     const url=URL.createObjectURL(new Blob(['\ufeff',csv(output)],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a'); link.href=url; link.download='business-'+mode+'.csv'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const link=document.createElement('a'); link.href=url; link.download='business-'+mode+'.csv'; link.click(); trackTool('csv_downloaded'); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   const field='w-full rounded border border-slate-300 bg-white p-2 text-sm';
   return <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">

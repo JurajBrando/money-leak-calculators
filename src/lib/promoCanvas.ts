@@ -1,3 +1,4 @@
+import { paintWalkthrough } from './promoWalkthrough';
 import type { Story } from './promoStory';
 export const duration = 15000;
 const clamp = (n: number) => Math.max(0, Math.min(n, 1));
@@ -6,6 +7,10 @@ const tau = Math.PI * 2;
 type C = CanvasRenderingContext2D;
 // Always measure in the export coordinate system, including the smaller preview.
 export function paint(c: C, s: Story, ms: number) {
+  if(s.walkthrough){
+    const [hook,actionOne,actionTwo,result,ctaTitle] = s.lines;
+    return paintWalkthrough(c,{...s.walkthrough,hook,actionOne,actionTwo,result,ctaTitle},ms);
+  }
   const t = ms / 1000,
     i = t < 3.25 ? 0 : t < 7.6 ? 1 : t < 11.85 ? 2 : 3;
   const age = t - [0, 3.25, 7.6, 11.85][i],

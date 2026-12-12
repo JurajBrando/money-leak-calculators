@@ -97,7 +97,9 @@ export default function PowerPointBuilder() {
         {error && <p role="alert" className="text-red-800">{error}</p>}
         {done && <div className="grid gap-2">
           <p role="status">PowerPoint download started.</p>
-          <div><ReportCsv name="powerpoint-brief" promo={['Turn the sales brief into a deck you can edit.', 'Keep the proposal details together for your next revision.']} rows={[
+          <div><ReportCsv name="powerpoint-brief" title="Editable PowerPoint brief" summary="Your presentation brief is ready to download."
+            spec={{ id: 'tool-powerpoint-builder', kind: 'tool', hook: 'Need a polished proposal without rebuilding slides from scratch?',
+              resultLabel: 'PRESENTATION BRIEF READY', path: '#tool-powerpoint-builder' }} rows={[
             ['Deck type', report ? 'Brand protection report' : 'Client proposal'],
             ...fields.map((field) => [report && 'report' in field ? field.report : field.label, values[field.key]]),
           ]} /></div>

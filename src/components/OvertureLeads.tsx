@@ -5,7 +5,6 @@ import { formatCount } from '@/lib/format';
 import { OVERTURE_COUNTRIES, countryByCode } from '@/lib/overtureCountries';
 import {
   MAX_GROUPS,
-  ROW_LIMIT,
   scanLeads,
   type LeadRow,
   type LeadScan,
@@ -79,6 +78,8 @@ const describe = (progress: ScanProgress): string => {
 
 const cell = (value: string | number | null): string =>
   value === null ? '' : typeof value === 'number' ? String(value) : value;
+
+const TABLE_PREVIEW_ROWS = 250;
 
 export default function OvertureLeads({ tool }: { tool: ToolDef }) {
   const countries = useMemo(
@@ -180,8 +181,8 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
 
   const hasMore =
     Boolean(scan) &&
-    !scan?.capped &&
     (scan?.nextGroup ?? 0) < (scan?.groupsAvailable ?? 0);
+  const previewRows = rows.slice(0, TABLE_PREVIEW_ROWS);
 
   return (
     <div className="flex flex-col gap-6 animate-rise">
@@ -313,8 +314,10 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
               Download all matches as CSV
             </button>
           )}
-            {rows.length > 0 && <PrintReport title="Map lead search report" summary={formatCount(rows.length) + " matching business locations in the " + (scan?.sampled || scan?.capped ? "scanned portion" : "results") + "."} header={['Business', 'Category', 'Location', 'Phone', 'Website']}
-              rows={rows.map((row) => [row.name, row.taxonomy || row.category, place(row), row.phone, row.website])} note="This report contains the loaded preview. Download the CSV for all matches." />}
+            {rows.length > 0 && <PrintReport title="Map lead search report" header={['Business', 'Category', 'Location', 'Phone', 'Website']}
+              summary={`${rows.length.toLocaleString()} ${rows.length === 1 ? 'business' : 'businesses'} loaded in this preview.`}
+              rows={rows.map((row) => [row.name, row.taxonomy || row.category, place(row), row.phone, row.website])} note="This report contains the loaded preview. Download the CSV for all matches."
+              spec={{ id: 'tool-overture-leads', kind: 'tool', query: [applied?.term || term, applied?.city || city, applied?.country.name || country.name].filter(Boolean).join(' · '), resultLabel: 'BUSINESSES IN THIS PREVIEW' }} />}
           {exportStatus && <p role="status">{exportStatus}</p>}
           {scan && rows.length ? (
             <div className="mt-5">
@@ -330,10 +333,12 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
                 Read {formatCount(scan.rowsScanned)} places from {scan.groupsDone} of{' '}
                 {formatCount(scan.groupsAvailable)} row groups
                 {scan.sampled
-                  ? ' \u2014 a sample spread across the country, so the count is an estimate'
-                  : ''}
-                {scan.capped ? ' \u2014 stopped at ' + formatCount(ROW_LIMIT) + ' rows' : ''}.
+                  ? ' \u2014 an initial sample spread across the country; download the CSV for the full result'
+                  : ''}.
               </p>
+              {rows.length > TABLE_PREVIEW_ROWS && <p className="mt-1 text-[0.82rem] text-slate-500">
+                Showing the first {formatCount(TABLE_PREVIEW_ROWS)} rows here. The CSV export scans every available row group and includes all matches.
+              </p>}
 
               <div className="mt-3 max-h-[30rem] overflow-auto rounded-md border border-slate-200">
                 <table className="w-full min-w-[52rem] border-collapse text-[0.85rem]">
@@ -350,7 +355,7 @@ export default function OvertureLeads({ tool }: { tool: ToolDef }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((row) => (
+                    {previewRows.map((row) => (
                       <tr key={row.id || row.name + row.street} className="odd:bg-white even:bg-stone-50/60">
                         <td className="px-2 py-1.5 align-top">
                           <div className="font-medium text-slate-900">{row.name}</div>

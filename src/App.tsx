@@ -183,7 +183,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className={'ea-main flex flex-col gap-6' + (tool || resource ? ' ea-free-detail' : '')}>
+      <main data-analytics-page={tool?.id ?? route.calc ?? undefined} className={'ea-main flex flex-col gap-6' + (tool || resource ? ' ea-free-detail' : '')}>
         {(tool || resource) && (
           <a className="ea-back-link" href={tool ? '#free-tools' : '#free-resources'}>
             <ArrowLeft size={16} aria-hidden="true" /> Back to {tool ? FREE_TOOLS_TAB : FREE_RESOURCES_TAB}

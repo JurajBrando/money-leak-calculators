@@ -1,3 +1,4 @@
+import { trackTool } from '@/lib/toolAnalytics';
 import { AuditCapture } from '@/lib/auditCapture';
 import ReportPromo from '@/components/ReportPromo';
 import { useContext, useId, useRef, useState, type ReactNode } from 'react';
@@ -12,6 +13,7 @@ interface PrintReportProps {
   inputs?: string[];
   question?: string;
   promo?: [string, string];
+  spec?: import('../lib/promoTemplates').PromoStoryInput;
   summary?: string;
   context?: string;
   note?: string;
@@ -20,14 +22,14 @@ interface PrintReportProps {
   appendix?: ReactNode;
 }
 
-const printLimit = 100;
+const printLimit = 250;
 const displayHeader = (label: string) => label.replace(/_/g, ' ');
 
 export default function PrintReport({
   title,
   header = ['Metric', 'Value'],
   rows,
-  inputs, question, promo,
+  inputs, question, promo, spec,
   summary,
   context,
   note,
@@ -40,7 +42,8 @@ export default function PrintReport({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const shown = rows.slice(0, printLimit);
+  const [allRows, setAllRows] = useState(false);
+  const shown = allRows ? rows : rows.slice(0, printLimit);
   const wide = header.length > 6;
 
   const metric =
@@ -59,6 +62,7 @@ export default function PrintReport({
   };
   const close = () => {
     setOpen(false);
+    setAllRows(false);
     trigger.current?.focus();
   };
 
@@ -90,7 +94,7 @@ export default function PrintReport({
           Review for audit
         </button>
       )}
-      <ReportPromo
+      <ReportPromo spec={spec}
         inputs={inputs} question={question}
         title={title}
         finding={promo?.[0] ?? finding}
@@ -106,7 +110,13 @@ export default function PrintReport({
           <dialog ref={dialog} onClose={close} className="ea-report-preview" aria-labelledby={titleId}>
             <style media="print">{'@page { margin: 14mm; }'}</style>
             <div className="ea-report-controls">
-              <button type="button" className={primaryAction} autoFocus onClick={() => window.print()}>
+              {rows.length > printLimit && (
+                <label>
+                  <input type="checkbox" checked={allRows} onChange={event => setAllRows(event.target.checked)} />
+                  {' '}Include all {rows.length.toLocaleString()} loaded rows
+                </label>
+              )}
+              <button type="button" className={primaryAction} autoFocus onClick={() => { trackTool('report_printed'); window.print(); }}>
                 <Printer size={16} aria-hidden="true" /> Print / Save as PDF
               </button>
               <button type="button" className={secondaryAction} onClick={() => dialog.current?.close()}>
@@ -161,7 +171,7 @@ export default function PrintReport({
                     </tbody>
                   </table>
                 ))}
-              {rows.length > printLimit && (
+              {shown.length < rows.length && (
                 <p className="ea-report-note">
                   Showing the first {printLimit} of {rows.length.toLocaleString()} rows. Use the CSV for the
                   remaining rows.

@@ -65,3 +65,9 @@ The same page has a **Try a sample roofing audit** button and a **Use my data on
 - The PDF defaults to hiding suggested links. The worksheet includes named models when added. Outreach drafts and the optional service fee stay out of both PDF and CSV. No messages are sent. Export before navigating away or resetting the form.
 
 Run `npm test` when adding an offer or tool. Coverage checks require each ID to be mapped and every model to produce a valid report.
+
+## Video and event reporting
+
+ReportPromo exports 15-second vertical clips in the browser. The Walkthrough uses the scripts in `src/lib/promoTemplates.ts` and the renderer in `src/lib/promoWalkthrough.ts`. Check the editable script and preview before sharing. Only supply aggregate results and public search terms. Keep contact records and private URLs out of video copy.
+
+Tool events stay in the local dataLayer queue. Only the event and page ID are recorded. The adapter respects Do Not Track and Global Privacy Control.

@@ -1,3 +1,4 @@
+import { analyticsPage, trackTool } from './toolAnalytics';
 import { toCsv } from './docread';
 
 type SavePicker = (options: { suggestedName: string }) => Promise<{
@@ -10,6 +11,7 @@ export async function exportCsv(
   columns: string[],
   collect: (append: (rows: string[][]) => Promise<void>) => Promise<void>,
 ): Promise<boolean> {
+  const page = analyticsPage();
   const picker = (window as Window & { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
   const handle = await picker?.call(window, { suggestedName: name }).catch((error: unknown) => {
     if (error instanceof DOMException && ['AbortError', 'SecurityError'].includes(error.name)) return error;
@@ -39,6 +41,7 @@ export async function exportCsv(
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+    if (page) trackTool('csv_downloaded', page);
     return true;
   } catch (error) {
     await writer?.abort().catch(() => undefined);

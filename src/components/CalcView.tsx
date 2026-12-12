@@ -1,8 +1,8 @@
 import { Buyer, Mark } from './Buyer';
-import { reviews } from '@/lib/buyer';
+import { reviews, softwarePath } from '@/lib/buyer';
 import { model, scenarios, readEstimate } from '@/lib/scenarios';
 import ReportCsv from '@/components/ReportCsv';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Calculator, Users } from 'lucide-react';
 import Field from '@/components/Field';
 import { fieldValue } from '@/lib/fieldValue';
@@ -67,6 +67,12 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
   const example =
     index === 1 && currency === 'USD' && calc.fields.every((field) => values[field.id] === field.value);
 
+  useEffect(() => {
+    if (example) return;
+    const timer = window.setTimeout(() => trackTool('tool_completed', calc.id), 1000);
+    return () => window.clearTimeout(timer);
+  }, [calc.id, example, inputs]);
+
   const onChange = (id: string, raw: string) => {
     const field = calc.fields.find((item) => item.id === id);
     if (!field) return;
@@ -95,6 +101,7 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
             href={calc.cta.url}
             target="_blank"
             rel="noopener sponsored"
+            onAuxClick={e => { if (e.button === 1) trackTool('offer_clicked', calc.id); }}
             onClick={() => trackTool('offer_clicked', calc.id)}
           >
             {calc.cta.btn}
@@ -287,7 +294,8 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
                 target="_blank"
                 rel="noopener sponsored"
                 className="ea-primary"
-                onClick={() => trackTool('offer_clicked', calc.id)}
+                onAuxClick={e => { if (e.button === 1) trackTool('offer_clicked', calc.id); }}
+            onClick={() => trackTool('offer_clicked', calc.id)}
               >
                 {calc.cta.btn}
                 <ArrowUpRight size={17} aria-hidden="true" />
@@ -305,6 +313,7 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
 
             <div className="ea-share flex flex-wrap items-center gap-2">
               <ReportCsv
+                spec={{id:calc.id,kind:'calculator',hook:calc.title,description:calc.intro,inputLabels:calc.fields.map(f=>f.label),resultLabel:example ? 'EXAMPLE ESTIMATE' : 'YOUR ESTIMATE',path:softwarePath(calc.id)}}
                 name={calc.id + '-estimate'}
                 question={calc.title}
                 inputs={calc.id === 'highlevel' ? [values.tools + ' tools at ' + money(values.toolCost) + ' each', money(values.platformCost) + ' platform fee'] : calc.fields.slice(0, 2).map(field => field.label + ' · ' + formatReportInput(field.kind, values[field.id], money))}
