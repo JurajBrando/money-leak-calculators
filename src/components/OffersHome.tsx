@@ -184,6 +184,9 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
         </section>
       </section>
 
+      <a className="report-link" href="/website-report/">
+        <BarChart3 size={27}/><span><b>Get a free website report</b><small>Check SEO, business software, trust signals and sales opportunities.</small></span><ArrowRight/>
+      </a>
       <section className="ea-home-section" aria-labelledby="problems-heading">
         <div className="ea-section-heading">
           <div>

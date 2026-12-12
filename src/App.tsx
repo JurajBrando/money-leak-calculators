@@ -130,7 +130,7 @@ export default function App() {
   );
 
   const links = [
-    ['Directory', '/'],
+    ['Website report', '/website-report/'],
     ['Calculators', '/software/'],
     ['Free tools', '/#free-tools'],
     ['Resources', '/#free-resources'],

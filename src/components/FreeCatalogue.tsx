@@ -53,6 +53,7 @@ export default function FreeCatalogue({ kind }: { kind: 'tools' | 'resources' })
         <p>{tools ? 'Find a calculator or workflow for the task in front of you.'
           : 'Find public datasets, see what they contain, and choose where to download or browse them.'}</p>
       </header>
+      {tools && <a className="report-link" href="/website-report/"><ShieldCheck/><b>Website report · SEO, Google ratings, technology and brand protection</b><ArrowRight/></a>}
       <div className="ea-library-controls">
         <label className="ea-search">
           <Search size={19} aria-hidden="true" />

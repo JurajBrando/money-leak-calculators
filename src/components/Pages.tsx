@@ -1,3 +1,4 @@
+import SiteReport from './SiteReport';
 import { useState } from 'react';
 import { CALCS, getCalc } from '@/lib/calculators';
 import { reviews, softwarePath } from '@/lib/buyer';
@@ -145,6 +146,7 @@ function Finder() {
 }
 
 export function Pages({ path, query = '' }: { path: string; query?: string }) {
+  if (path === '/website-report/') return <SiteReport/>;
   const guide = guides.find((g) => path === '/guides/' + g.slug + '/');
   return (
     <div className="pages">

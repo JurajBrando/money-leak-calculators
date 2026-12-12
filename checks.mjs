@@ -5,6 +5,49 @@ const server = await createServer({
   appType: 'custom',
 });
 try {
+  const { website, importedReviews, lighthouse, reviewBatch } =
+    await server.ssrLoadModule('/src/lib/siteReport.ts');
+  const target = website('https://www.example.com/orders?secret=1#test');
+  assert.equal(target.url, 'https://www.example.com/');
+  assert.equal(target.domain, 'example.com');
+  for (const sample of [
+    'localhost',
+    '192.168.1.1',
+    'ftp://example.com',
+    'https://user@example.com',
+    'example.com:8080',
+    '[::1]',
+  ])
+    assert.throws(() => website(sample));
+  const ratings = importedReviews({
+    reviews: [
+      { starRating: 'THREE', comment: 'not in output' },
+      { starRating: 'ONE', reviewReply: { comment: 'handled' } },
+      { starRating: 'FIVE' },
+    ],
+  });
+  assert.match(ratings.findings[1].evidence, /2 of 3.*1 without/);
+  assert.doesNotMatch(JSON.stringify(ratings), /not in output|handled/);
+  assert.throws(() => reviewBatch(10, 6, 'test'));
+  assert.throws(() => importedReviews({ reviews: [] }));
+  const audit = {
+    finalUrl: 'https://example.com/',
+    categories: { performance: { score: 0.8, auditRefs: [{ id: 'sample' }] } },
+    audits: {
+      'document-title': { score: 0 },
+      'is-on-https': { score: 1 },
+      'image-alt': { score: null },
+      'network-requests': { details: { items: [{ url: 'https://js.stripe.com/path?private=1' }] } },
+    },
+  };
+  const results = lighthouse({ lighthouseResult: audit }, target, 'test');
+  assert.equal(results.findings.find((f) => f.name === 'Page title').status, 'Fix');
+  assert.equal(results.findings.find((f) => f.name === 'Secure page delivery').status, 'Observed');
+  assert.ok(!results.findings.some((f) => f.name === 'Image alternatives'));
+  assert.match(JSON.stringify(results), /Stripe/);
+  assert.doesNotMatch(JSON.stringify(results), /private=1/);
+  assert.throws(() => lighthouse(audit, website('example.org'), 'test'));
+  console.log('Checked report inputs, attribution and partial results.');
   const { CALCS, getCalc, defaultValues } = await server.ssrLoadModule('/src/lib/calculators/index.ts');
   const { model, readEstimate } = await server.ssrLoadModule('/src/lib/scenarios.ts');
   const { softwarePath, reviews } = await server.ssrLoadModule('/src/lib/buyer.ts');

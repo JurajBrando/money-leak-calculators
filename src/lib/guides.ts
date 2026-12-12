@@ -58,6 +58,7 @@ export const guides = [
 export const discount = '/tools/discount-calculator/';
 
 export const titles: Record<string, string> = {
+  '/website-report/': 'Website business report and SEO audit',
   '/about/': 'About Efficient Ads',
   '/compare/': 'Find and compare business software',
   '/software/': 'Software calculators by business goal',
