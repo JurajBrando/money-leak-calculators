@@ -1,3 +1,5 @@
+import { auditOutputs, auditPlan, blank, demoSheet, localReview, topics } from '@/lib/businessAudit';
+import { Builder, LocalScore, AuditResults, Drafts } from './AuditBuilder';
 import { savedPage } from '@/lib/siteReport';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileDown, Globe2, Printer } from 'lucide-react';
@@ -150,6 +152,9 @@ function message(e: unknown) {
   return e instanceof Error ? e.message : 'Source unavailable.';
 }
 export default function SiteReport() {
+  const [sheet, update] = useState(blank);
+  const [offline, setOffline] = useState(false);
+  const [showOffers, include] = useState(false);
   const [address, setAddress] = useState('');
   const [target, setTarget] = useState<ReturnType<typeof website>>();
   const [date, setDate] = useState('');
@@ -165,10 +170,11 @@ export default function SiteReport() {
   const active = useRef<AbortController>();
   const busy = entries.some((e) => !e.batch && !e.error);
   useEffect(() => () => active.current?.abort(), []);
-  function run() {
+  function run(demo = false) {
     let t: ReturnType<typeof website>;
     try {
-      t = website(address);
+      t = website(demo ? 'oakline-roofing.example.com' : address);
+      if (demo) setAddress('');
     } catch {
       setError('Enter a public website such as example.com, without login details or a custom port.');
       return;
@@ -178,7 +184,9 @@ export default function SiteReport() {
     active.current = control;
     setError('');
     setFilter('All');
-    if (target?.host !== t.host) {
+    if (demo || sheet.demo || target?.host !== t.host) {
+      update(demo ? demoSheet() : blank());
+      include(false);
       setLocal({});
       resetFiles((i) => i + 1);
       setInput({});
@@ -187,6 +195,10 @@ export default function SiteReport() {
     }
     setTarget(t);
     setDate(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
+    if (demo || offline) {
+      setEntries([]);
+      return;
+    }
     setEntries(labels.map((label) => ({ label })));
     const jobs = [
       (s: AbortSignal) => pageSpeed(t, 'mobile', s),
@@ -249,26 +261,65 @@ export default function SiteReport() {
       ((input.wins && +input.wins > +input.leads) ||
         (input.missed && +input.missed + (+input.wins || 0) > +input.leads))
     );
-  const findings = [...batches.flatMap((b) => b.findings), ...(inconsistent ? [] : commercial(input, unit))];
+  const ratingBatch = batches.find((b) => b.reviewCount != null);
+  const review = localReview(
+    sheet.profile,
+    ratingBatch?.reviewCount,
+    local.reviews?.replySample,
+    ratingBatch?.source,
+  );
+  const observations = [
+    ...review.checks,
+    ...batches.flatMap((b) => b.findings),
+    ...(inconsistent ? [] : commercial(input, unit)),
+  ];
+  const plan = auditPlan(sheet, observations);
+  const confirmed = topics
+    .filter(
+      (t) =>
+        sheet.answers[t.id] === 'gap' &&
+        !plan.some((item) => item.id === t.id && item.source !== 'Owner checklist'),
+    )
+    .map((t) => ({
+      area: 'Owner checklist',
+      name: t.title,
+      evidence: t.question + ' Yes.',
+      status: 'Review' as const,
+      source: 'Entered observations',
+      owner: 'Business owner',
+      action: t.action,
+    }));
+  const findings = [...observations, ...confirmed];
+  const outputs = auditOutputs(sheet);
   const issues = findings
     .filter((f) => f.status !== 'Observed')
     .sort((a, b) => Number(b.status === 'Fix') - Number(a.status === 'Fix'));
   const priorities = [...issues]
     .sort((a, b) => Number(a.area === 'Page scores') - Number(b.area === 'Page scores'))
     .filter((f, i, sorted) => sorted.findIndex((x) => x.name === f.name) === i)
-    .slice(0, 5);
+    .slice(0, 3);
   const groups = [...new Set(findings.map((f) => f.area))];
   function csv() {
     const rows = findings
       .filter((f) => f.source !== 'Google Maps')
       .map((f) => [target!.host, date, f.area, f.name, f.status, f.evidence, f.action, f.owner, f.source]);
+    const push = (group: string, name: string, value: string, action: string, source: string) =>
+      rows.push([target!.host, date, group, name, 'Included', value, action, '', source]);
+    if (sheet.demo) push('Sample', 'Fictional data', 'Illustrative inputs only', '', 'Demo');
+    for (const t of plan)
+      if (t.source !== 'Google Maps') push('Business action plan', t.title, t.impact, t.action, t.source);
+    for (const n of outputs.notes) push('Free tool', n.name, n.text, '', 'User-reviewed summary');
+    for (const c of outputs.estimates) {
+      push(c.name, c.label, c.amount, c.formula, 'Model · USD');
+      for (const [k, v] of [...c.inputs, ...c.rows, ...c.cases]) push(c.name, k, v, '', 'Model · USD');
+    }
     for (const e of entries)
       if (e.error)
         rows.push([target!.host, date, 'Coverage', e.label, 'Missing', e.error, 'Verify separately', '', '']);
     for (const [area, name, action] of checklist)
       rows.push([target!.host, date, area, name, 'Manual check', '', action, '', 'Checklist']);
     downloadToolCsv(
-      target!.host + '-business-report.csv',
+      (sheet.demo ? 'FICTIONAL-' : '') + target!.host + '-business-report.csv',
       ['website', 'run', 'area', 'check', 'status', 'evidence', 'next step', 'owner', 'source'],
       rows.map((row) => row.map((cell) => (/^[\s]*[=+@-]/.test(cell) ? "'" + cell : cell))),
     );
@@ -276,11 +327,11 @@ export default function SiteReport() {
   return (
     <div className="site-check">
       <section className="audit-intro screen-only">
-        <div className="eyebrow">Free business tools · Website report</div>
-        <h1>Where could your website be losing business?</h1>
+        <div className="eyebrow">Free business audit · No AI required</div>
+        <h1>Where could your business be losing sales?</h1>
         <p>
-          Check one homepage, compare mobile and desktop, and get an action plan for sales, marketing and
-          operations.
+          Start with a website. Compare local reviews, check operating costs and build a report from measured
+          results and figures you supply.
         </p>
         <form
           onSubmit={(e) => {
@@ -303,10 +354,45 @@ export default function SiteReport() {
             <ArrowRight size={18} />
           </button>
         </form>
+        <div className="audit-modes">
+          <label>
+            <input
+              type="checkbox"
+              checked={offline}
+              disabled={busy}
+              onChange={(e) => setOffline(e.target.checked)}
+            />
+            Use my data only
+          </label>
+          {!target && (
+            <button type="button" disabled={busy} onClick={() => run(true)}>
+              Try a sample roofing audit →
+            </button>
+          )}
+          {target && (
+            <button
+              type="button"
+              onClick={() => {
+                active.current?.abort();
+                setTarget(undefined);
+                setAddress('');
+                setEntries([]);
+                setLocal({});
+                setInput({});
+                setRating('');
+                setCount('');
+                update(blank());
+                setError('');
+              }}
+            >
+              Reset audit
+            </button>
+          )}
+        </div>
         <small>
-          Use a public business site. Only the homepage and domain are checked. Google, Hugging Face and
-          DNSniffer receive public lookup requests. Paths, query strings and private business figures are
-          excluded.
+          “Use my data only” skips automatic lookups. Otherwise use a public business site. Only the homepage
+          and domain are checked. Google, Hugging Face and DNSniffer receive public lookup requests. Paths,
+          query strings and private business figures are excluded.
         </small>
       </section>
       {!target && (
@@ -334,11 +420,29 @@ export default function SiteReport() {
       )}
       {target && (
         <>
+          {sheet.demo && (
+            <div className="demo-banner">
+              Fictional roofing example · All inputs and results are illustrative.{' '}
+            </div>
+          )}
+          <Builder
+            key={target.host + String(sheet.demo)}
+            sheet={sheet}
+            update={update}
+            local={review}
+            plan={plan}
+            outputs={outputs}
+          />
           <section className="decision audit-summary">
-            <div className="flex flex-wrap justify-between gap-3">
+            <div className="audit-heading flex flex-wrap justify-between gap-3">
               <div>
-                <span>Website report · {date}</span>
-                <h2>{target.host}</h2>
+                <span>Efficient Ads · Business audit · {date}</span>
+                <h2>{sheet.profile.name || target.host}</h2>
+                {sheet.profile.name && (
+                  <p>
+                    {target.host} {sheet.profile.market}
+                  </p>
+                )}
               </div>
               <div className="screen-only flex flex-wrap gap-2">
                 {busy ? (
@@ -366,18 +470,46 @@ export default function SiteReport() {
               </div>
             </div>
             <p role="status">
-              {busy
-                ? entries.filter((e) => e.batch || e.error).length +
-                  ' of ' +
-                  entries.length +
-                  ' sources checked…'
-                : entries.filter((e) => e.batch).length +
-                  ' of ' +
-                  entries.length +
-                  ' live sources returned data'}{' '}
+              {!entries.length
+                ? 'Local report · no live requests'
+                : busy
+                  ? entries.filter((e) => e.batch || e.error).length +
+                    ' of ' +
+                    entries.length +
+                    ' sources checked…'
+                  : entries.filter((e) => e.batch).length +
+                    ' of ' +
+                    entries.length +
+                    ' live sources returned data'}{' '}
               · {findings.length} findings · {issues.length} flagged for attention
             </p>
-            <progress max={entries.length} value={entries.filter((e) => e.batch || e.error).length} />
+            {entries.length > 0 && (
+              <progress max={entries.length} value={entries.filter((e) => e.batch || e.error).length} />
+            )}
+            <LocalScore local={review} />
+            <div className="audit-totals">
+              <span>
+                {plan.length} action {plan.length === 1 ? 'area' : 'areas'}
+              </span>
+              <span>
+                {outputs.estimates.length} {outputs.estimates.length === 1 ? 'calculation' : 'calculations'}
+              </span>
+              <span>
+                {outputs.notes.length} tool {outputs.notes.length === 1 ? 'result' : 'results'}
+              </span>
+            </div>
+            {outputs.estimates.map((c) => (
+              <p key={c.id}>
+                <b>
+                  {c.name} · {c.net}
+                </b>{' '}
+                modelled net change after entered costs
+              </p>
+            ))}
+            <label className="audit-choice screen-only">
+              <input type="checkbox" checked={showOffers} onChange={(e) => include(e.target.checked)} />
+              Include suggested tools and software links in PDF
+            </label>
             {entries.some((e) => e.error) && (
               <p className="screen-only">
                 <b>Unavailable · </b>
@@ -400,6 +532,11 @@ export default function SiteReport() {
                   </div>
                 ))}
             </div>
+            {outputs.estimates.length > 1 && (
+              <p>
+                <b>Compare these scenarios separately.</b> They may cover the same sales.
+              </p>
+            )}
             <h3>Priority actions</h3>
             {priorities.length ? (
               priorities.map((f, i) => (
@@ -417,10 +554,12 @@ export default function SiteReport() {
               <p>
                 {busy
                   ? 'Waiting for results…'
-                  : 'No confirmed priorities from the available evidence. Review missing sources below before drawing conclusions.'}
+                  : 'No issues flagged yet. Add review counts, answer the business checklist or attach a result. Missing data does not indicate a pass.'}
               </p>
             )}
           </section>
+          <AuditResults outputs={outputs} plan={plan} showOffers={showOffers} />
+          <Drafts host={target.host} sheet={sheet} update={update} priorities={priorities} plan={plan} />
           <details className="decision screen-only" key={target.host}>
             <summary>Add Google reviews, page audits or sales figures</summary>
             <p>
@@ -544,7 +683,7 @@ export default function SiteReport() {
                 setError('');
               }}
             >
-              Clear local inputs and imports
+              Clear sales figures, ratings and imports
             </button>
           </details>
           <div className="screen-only flex gap-2 flex-wrap">
@@ -581,7 +720,16 @@ export default function SiteReport() {
                     </div>
                   </div>
                 ))}
-              {leads[area] && <a href={leads[area][1]}>{leads[area][0]} →</a>}
+              {leads[area] && (
+                <a
+                  className={showOffers ? '' : 'screen-only'}
+                  target="_blank"
+                  rel="noopener"
+                  href={leads[area][1]}
+                >
+                  {leads[area][0]} →
+                </a>
+              )}
             </section>
           ))}
           <section className="decision">
@@ -598,6 +746,12 @@ export default function SiteReport() {
           </section>
           <section className="decision">
             <h2>Sources and limits</h2>
+            {!entries.length && (
+              <p>
+                Local mode · No live website, Google, email or brand checks were made. Figures come from
+                entries, uploaded files or a labelled example.
+              </p>
+            )}
             {entries.map((e) => (
               <p className="audit-task" key={e.label}>
                 <b>{e.label} · </b>

@@ -49,6 +49,39 @@ try {
   assert.throws(() => lighthouse(audit, website('example.org'), 'test'));
   console.log('Checked report inputs, attribution and partial results.');
   const { CALCS, getCalc, defaultValues } = await server.ssrLoadModule('/src/lib/calculators/index.ts');
+  const { topics, blank, demoSheet, localReview, auditPlan, estimate, auditOutputs } =
+    await server.ssrLoadModule('/src/lib/businessAudit.ts');
+  const { TOOLS } = await server.ssrLoadModule('/src/lib/tools.ts');
+  assert.deepEqual(new Set(topics.flatMap((t) => t.products)), new Set(CALCS.map((c) => c.id)));
+  assert.deepEqual(new Set(topics.flatMap((t) => t.tools)), new Set(TOOLS.map((t) => t.id)));
+  const demo = demoSheet();
+  const profile = localReview(demo.profile);
+  assert.equal(profile.median, 186);
+  assert.equal(profile.gaps, 2);
+  assert.equal(profile.score, 33);
+  assert.equal(localReview({ count: '0', peers: '0,10' }).score, null);
+  assert.equal(localReview({ sample: '4', replies: '5' }).invalidReplies, true);
+  assert.equal(
+    localReview({ profile: 'ok', count: '11', peers: '7,9,13,16', sample: '4', replies: '4' }).score,
+    100,
+  );
+  assert.deepEqual(auditPlan(blank(), []), []);
+  assert.deepEqual(
+    auditPlan(demo, profile.checks).map((t) => t.id),
+    ['reviews', 'field'],
+  );
+  assert.equal(auditOutputs(demo).estimates.length, 2);
+  assert.equal(auditOutputs(demo).estimates.find((c) => c.id === 'highlevel').net, '$423 per month');
+  assert.equal(auditOutputs(demo).estimates.find((c) => c.id === 'quoteiq').net, '$440 per month');
+  for (const calc of CALCS) {
+    const inputs = Object.fromEntries(calc.fields.map((f) => [f.id, String(f.value)]));
+    assert.equal(estimate(calc, {}), null);
+    const report = estimate(calc, inputs);
+    assert.ok(report, calc.id);
+    assert.equal(report.cases.length, 3);
+    assert.doesNotMatch(JSON.stringify(report), /NaN|Infinity|undefined/);
+  }
+  console.log('Verified full audit catalogue, calculator reports and review comparisons.');
   const { model, readEstimate } = await server.ssrLoadModule('/src/lib/scenarios.ts');
   const { softwarePath, reviews } = await server.ssrLoadModule('/src/lib/buyer.ts');
   const { offerPages } = await server.ssrLoadModule('/src/lib/offerPages.ts');

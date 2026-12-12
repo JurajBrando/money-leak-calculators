@@ -48,7 +48,13 @@ export interface Finding {
   source: string;
   owner: string;
 }
-export type Batch = { source: string; findings: Finding[]; note: string };
+export type Batch = {
+  reviewCount?: number;
+  replySample?: { total: number; replied: number };
+  source: string;
+  findings: Finding[];
+  note: string;
+};
 const finding = (
   area: string,
   name: string,
@@ -346,7 +352,12 @@ export function reviewBatch(
         'Customer success',
       ),
     );
-  return { source, findings, note: 'Confirm the business and location before relying on these figures.' };
+  return {
+    source,
+    findings,
+    reviewCount: count,
+    note: 'Confirm the business and location before relying on these figures.',
+  };
 }
 export function importedReviews(data: unknown) {
   const body = obj(data);
@@ -357,7 +368,7 @@ export function importedReviews(data: unknown) {
     throw Error('Use a Business Profile reviews JSON export with starRating values.');
   const low = entries.filter((_, i) => scores[i] <= 3);
   const aggregate = finite(body.averageRating) !== null && finite(body.totalReviewCount) !== null;
-  return reviewBatch(
+  const batch = reviewBatch(
     aggregate ? Number(body.totalReviewCount) : entries.length,
     aggregate ? Number(body.averageRating) : scores.reduce((a, b) => a + b, 0) / entries.length,
     aggregate ? 'Business Profile export' : 'Uploaded review sample',
@@ -367,6 +378,14 @@ export function importedReviews(data: unknown) {
       open: low.filter((r) => !str(obj(r.reviewReply).comment)).length,
     },
   );
+  return {
+    ...batch,
+    reviewCount: aggregate ? batch.reviewCount : undefined,
+    replySample: {
+      total: entries.length,
+      replied: entries.filter((r) => str(obj(r.reviewReply).comment)).length,
+    },
+  };
 }
 
 async function json(url: string, signal: AbortSignal) {

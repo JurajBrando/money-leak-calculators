@@ -54,3 +54,14 @@ Optional public build settings are exposed in client code. Use only browser keys
 - `VITE_PAGESPEED_BROWSER_KEY` optionally supplies a key for [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/get-started). Requests without a key may encounter shared quotas. Import a matching Lighthouse JSON file if a test is unavailable.
 
 The printable report includes the available sections, even when the on-screen filter is active. CSV excludes Google Maps API ratings. The check covers homepage quality, selected business integrations and public trust signals. It does not certify site safety or establish fraud.
+
+### Rule-based business audits
+
+The same page has a **Try a sample roofing audit** button and a **Use my data only** option. Both skip automatic provider calls. No AI service, account or model is required. The report uses local TypeScript functions and the existing calculator definitions. Software scenarios use USD. Use the existing calculator pages for alternative currencies.
+
+- The profile checklist needs a comparison count, a reply sample and a listing assessment for a score. Each criterion contributes one third. This is a local screening convention. No Google ranking or revenue loss is inferred.
+- The checklist in `src/lib/businessAudit.ts` maps supplied answers and provider signals to 16 workflows. Opening an offer or tool is optional. Only estimates with all fields provided and in range appear. Treat estimates as separate scenarios.
+- Run a tool in its dialog. When a result supports **Review for audit**, inspect the suggested text. For other workflows enter the summary manually. Only the approved text goes into the report. Individual lookup and download tools still have their own external requirements.
+- The PDF defaults to hiding suggested links. The worksheet includes named models when added. Outreach drafts and the optional service fee stay out of both PDF and CSV. No messages are sent. Export before navigating away or resetting the form.
+
+Run `npm test` when adding an offer or tool. Coverage checks require each ID to be mapped and every model to produce a valid report.
