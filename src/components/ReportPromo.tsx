@@ -1,3 +1,4 @@
+import SlideStudio from './SlideStudio';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
@@ -105,6 +106,7 @@ export default function ReportPromo(props: Brief) {
       <button type="button" className="ea-primary print:hidden" onClick={() => setOpen(true)}>
         Create 15-second video
       </button>
+      <SlideStudio brief={props} />
       {open &&
         createPortal(
           <Studio
