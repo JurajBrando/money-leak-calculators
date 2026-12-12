@@ -1,3 +1,4 @@
+import { withReturn } from '../scenarios';
 import { originalCalcs } from './originalCalcs';
 import { newCalcs } from './newCalcs';
 import { saveCalcs } from './saveCalcs';
@@ -24,7 +25,7 @@ export const CALCS: CalcDef[] = [
   ...newCalcs,
 ]
   .map((c) => ({
-    ...c,
+    ...withReturn(c),
     research: RESEARCH[c.id],
   }))
   .sort((a, b) => priority(a.category) - priority(b.category));

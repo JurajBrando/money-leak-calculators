@@ -1,4 +1,4 @@
-import { clamp, money, numFmt, pct, type CalcDef } from './types';
+import { clamp, money as usd, numFmt, pct, type CalcDef } from './types';
 
 export const originalCalcs: CalcDef[] = [
   {
@@ -51,7 +51,7 @@ export const originalCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const u = pct(clamp(v.untracked ?? 0, 0, 90));
       const w = pct(clamp(v.misallocated ?? 0, 0, 100));
       const spend = v.spend ?? 0;
@@ -153,7 +153,7 @@ export const originalCalcs: CalcDef[] = [
         step: 1,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const perMonth = ((v.calls ?? 0) * 52) / 12;
       const missedJobs = perMonth * pct(v.missed ?? 0) * pct(v.closeCall ?? 0);
       const missedRev = missedJobs * (v.value ?? 0);
@@ -226,7 +226,7 @@ export const originalCalcs: CalcDef[] = [
         step: 10,
       },
     ],
-    compute: (v) => {
+    compute: (v, money = usd) => {
       const slowCount = (v.inq ?? 0) * pct(v.slow ?? 0);
       const lost = slowCount * pct(v.book ?? 0);
       const rev = lost * (v.value ?? 0);

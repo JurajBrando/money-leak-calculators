@@ -58,6 +58,8 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
         </section>
         <section>
           <h2>Using the tools</h2>
+          <p>Personalised calculator links contain the inputs, currency and scenario in the URL fragment. Anyone with the link can see these numbers. Share only figures you are comfortable disclosing.</p>
+          <p>Fonts load from Google Fonts and product icons from DuckDuckGo. These services receive network requests including your IP address. Calculator inputs are excluded from these requests.</p>
           <p>Many calculators and file tools process inputs in your browser. Live lookup tools send the relevant query to the data source to return results. Depending on the tool, this can include a domain name, company name, technology or search term. Email domain checks send the domain portion of the address to DNS resolvers.</p>
           <p>Sources may include DNSniffer, Google Public DNS, Cloudflare, Hugging Face, Overture Maps, GLEIF, USAspending, GitHub and Algolia. These services may receive your IP address and process requests under their own privacy policies, including outside the European Economic Area. Avoid putting confidential information in public search fields.</p>
         </section>

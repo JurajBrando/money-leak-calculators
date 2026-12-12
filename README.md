@@ -1,24 +1,28 @@
 # Efficient Ads
 
-39 calculators that show where a business leaks money, 8 free B2B tools and 12 open datasets you can download. One static React app, no backend, no accounts.
+40 software calculators, comparisons, buyer guides, browser tools and downloadable datasets. No account is required.
 
 Live site: https://efficientads.eu/
-
-## What is in it
-
-- **39 calculators** in 8 tabs: A.I. Scale Tools, Save Money, Home Service, Medical Clinics, Marketing & Content, E-Commerce, Sales & Outreach, Operations & Software.
-- **8 free tools** that run in the browser: invoice to CSV, site orders, lead list cleaner, email verifier, domain finder, hiring pulse, new companies, contract wins.
-- **12 datasets** with download pages and setup notes: Overture Maps, DNSniffer domain lists, Google Ads reports, PDL company list, Foursquare places, Web Data Commons markup, Open Web Index, US company registry, world firms, open registry snapshots, UK Companies House, website technologies.
 
 ## Run it
 
 ```bash
 npm ci
-npm run dev      # http://localhost:5173
-npm run build    # static files in dist/
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run preview
 ```
 
-`vite.config.ts` uses a relative base, so `dist/` works at a domain root or in a subfolder.
+The Vite build targets the domain root. The post-build script renders HTML, metadata and canonical URLs for each software page, the homepage, comparisons and guides. It also writes the sitemap. Existing calculator hashes redirect to the corresponding software URL.
+
+## Maintaining the directory
+
+- Keep product IDs consistent across the calculators, buyer assessments and offer pages. Choose a scenario input where a higher value increases the opportunity. The tests check the low, default and high inputs.
+- Price and review text are editorial snapshots. Update the linked evidence and assessment date when revising them.
+- Calculations use USD internally. EUR and GBP use a visitor-supplied rate. The estimate fragment contains baseline inputs, rate and scenario. It does not create a server-side record.
+- For models that deduct a fee from the headline, set includedCost so the return calculation can reconstruct gross benefit before deducting the total cost once.
 
 ## Deploy
 
