@@ -102,7 +102,16 @@ body { background: #f8f9f4; }
   .ea-section-heading .ea-search { width: 100%; }
   #problems-heading { scroll-margin-top: 16px; }
 }
-.ea-offer-page { display: grid; gap: 25px; }
+.ea-offer-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 1024px;
+  min-width: 0;
+  margin-inline: auto;
+  gap: 18px;
+}
+.ea-offer-page > * { min-width: 0; overflow-wrap: anywhere; }
 .ea-back-link { width: fit-content; display: inline-flex; align-items: center; gap: 7px; color: #295442; font-size: .88rem; font-weight: 700; }
 .ea-back-link:hover { text-decoration: underline; }
 .ea-offer-hero {
@@ -114,7 +123,7 @@ body { background: #f8f9f4; }
   border-radius: 20px;
   background: #eaf0dc;
 }
-.ea-offer-hero h1 { font: 800 clamp(2.5rem, 6vw, 5.2rem)/1.02 var(--ea-heading); letter-spacing: -.07em; overflow-wrap: anywhere; }
+.ea-offer-hero h1 { font: 800 clamp(1.85rem, 4vw, 3rem)/1.12 var(--ea-heading); letter-spacing: -.05em; overflow-wrap: anywhere; }
 .ea-offer-problem { margin-top: 14px; max-width: 57ch; color: #394e42; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.55; }
 .ea-buyer-fit { background: #f9fbf3; border: 1px solid #d5e0cb; border-radius: 13px; padding: 21px; color: #214237; }
 .ea-buyer-fit h2 { font: 800 1.15rem/1.2 var(--ea-heading); margin-top: 9px; }
@@ -147,10 +156,15 @@ body { background: #f8f9f4; }
 .ea-offer-free:hover { text-decoration: underline; }
 .ea-offer-free svg { flex-shrink: 0; }
 .ea-share { margin-top: 13px; }
-@media (max-width: 760px) {
+@media (min-width: 651px) {
+  .ea-offer-page .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1040px) {
+  .ea-offer-page .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
   .ea-offer-hero, .ea-offer-workspace { grid-template-columns: minmax(0, 1fr); gap: 13px; }
   .ea-offer-hero { border-radius: 14px; }
-  .ea-offer-page { gap: 18px; }
 }
 @media (max-width: 650px) {
   #offer-calculator, #offer-results { scroll-margin-top: 14px; }
@@ -280,9 +294,8 @@ body {background:#fafaf5}
 .brand-icon {position:relative;display:inline-grid;flex:none;place-items:center;background:#f0f4e8;font-size:14px;font-weight:800;width:26px;height:26px;border-radius:7px;letter-spacing:0}
 .brand-icon img {position:absolute;width:100%;height:100%;inset:0;object-fit:contain;background:white;border-radius:inherit}
 h1 .brand-icon {width:42px;height:42px;font-size:24px}
-.ea-offer-page {grid-template-columns:minmax(0,1fr);gap:18px}
 .ea-offer-hero {padding:clamp(18px,3vw,34px)}
-.ea-offer-hero h1,.pages h1 {font:800 clamp(2rem,4vw,3.8rem)/1.12 var(--ea-heading);letter-spacing:-.05em;overflow-wrap:anywhere}
+.pages h1 {font:800 clamp(2rem,4vw,3.8rem)/1.12 var(--ea-heading);letter-spacing:-.05em;overflow-wrap:anywhere}
 .pages {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:14px}
 .decision {background:white;border:1px solid var(--ea-line);border-radius:16px;padding:clamp(16px,2.5vw,30px);overflow-wrap:anywhere}
 .decision h2,.sensitivity h3 {font-weight:800;font-size:1.28rem;letter-spacing:-.03em}
