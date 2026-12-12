@@ -1,3 +1,4 @@
+import ReportPromo from './ReportPromo';
 import { healthcare } from '@/lib/offerRouting';
 import { auditOutputs, auditPlan, blank, demoSheet, localReview } from '@/lib/businessAudit';
 import { Builder, LocalScore, AuditResults, Drafts } from './AuditBuilder';
@@ -471,6 +472,7 @@ export default function SiteReport() {
                     <button className="ea-secondary" onClick={csv}>
                       <FileDown size={16} /> CSV
                     </button>
+                    <ReportPromo title="Website audit" finding={issues.length + ' flagged out of ' + findings.length + ' findings.'} detail="Review the priority actions in your audit." />
                   </>
                 )}
               </div>
