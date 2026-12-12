@@ -50,17 +50,17 @@ const problems = {
   },
   patients: {
     label: 'Clinics',
-    title: 'Turn inquiries into appointments',
+    title: 'Bring patients back',
     icon: CalendarDays,
     tone: 'clay',
-    keywords: 'dentist med spa doctor booking patients aesthetics',
+    keywords: 'med spa membership referral loyalty patients aesthetics',
   },
   staff: {
     label: 'Operations',
-    title: 'Get admin work off your plate',
+    title: 'Staff your front desk',
     icon: Users,
     tone: 'lime',
-    keywords: 'staff outsourcing hire virtual assistants team',
+    keywords: 'US healthcare therapy billing staff outsourcing hire virtual assistants team',
   },
   data: {
     label: 'Enterprise data',

@@ -25,18 +25,18 @@ export const PROBLEMS: Problem[] = [
   {
     id: 'ads',
     headline: 'Stop wasting money on advertising',
-    detail: 'Find out which ads actually bring paying customers.',
+    detail: 'Match ads to orders, then assess visitor remarketing.',
     offers: [
       { id: 'hyros', brand: 'HYROS', what: 'ad tracking and attribution' },
-      { id: 'hyros-air', brand: 'HYROS AIR', what: 'remarketing' },
+      { id: 'hyros-air', brand: 'HYROS AIR', what: 'AI remarketing to visitors who leave' },
     ],
   },
   {
     id: 'staff',
     headline: 'Get help without hiring expensive staff',
-    detail: 'Hand over repetitive office work to a virtual assistant.',
+    detail: 'Delegate front-desk or billing work at a US healthcare practice.',
     offers: [
-      { id: 'ataraxis', brand: 'Ataraxis', what: 'offshore virtual assistants' },
+      { id: 'ataraxis', brand: 'Ataraxis', what: 'virtual assistants for healthcare and business' },
     ],
   },
   {
@@ -44,8 +44,8 @@ export const PROBLEMS: Problem[] = [
     headline: 'Stop losing jobs and customer calls',
     detail: 'Manage quotes, appointments, invoices and follow-ups.',
     offers: [
-      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Pro', what: 'home service CRM' },
-      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Max', what: 'home service CRM' },
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Elite', what: 'home service CRM with customer self-quoting' },
+      { id: 'quoteiq', brand: 'QuoteIQ', tier: 'Max', what: 'home service CRM with customer self-quoting' },
     ],
   },
   {
@@ -67,10 +67,10 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: 'patients',
-    headline: 'Get more patients through your clinic doors',
-    detail: 'Respond to inquiries and help convert them into appointments.',
+    headline: 'Sell more treatments to the patients you already have',
+    detail: 'A branded patient app with targeted offers, memberships and referrals.',
     offers: [
-      { id: 'dermis', brand: 'Dermis', what: 'clinic sales engine' },
+      { id: 'dermis', brand: 'Dermis', what: 'branded patient app for offers and memberships' },
     ],
   },
   {

@@ -7,27 +7,26 @@ export interface OfferPage {
 
 export const offerPages: Record<string, OfferPage> = {
   hyros: {
-    audience: 'Ecommerce teams and advertisers running paid campaigns across multiple channels.',
+    audience: 'Ecommerce, education, SaaS, call-based businesses and agencies with substantial paid campaigns.',
     problem: 'Ad platforms can claim the same sale or miss it entirely. HYROS helps connect ads to the sales they produce.',
-    next: 'Use your own spend and sales figures first. If the estimate makes better tracking worth exploring, ask how HYROS would reconcile one campaign with your actual orders.',
+    next: 'Use your own spend and sales figures first. If the estimate makes better tracking worth exploring, ask how HYROS would reconcile one campaign with your actual orders. If tracking is already in place, assess visitor recovery separately. Confirm device recognition and consent requirements before deployment.',
     freeTool: { id: 'tool-campaign-tagging', label: 'Audit your campaign URLs' },
   },
   'hyros-air': {
-    audience: 'Online businesses with a steady flow of leads or shoppers who leave before buying.',
-    problem: 'Prospects can go cold while your team follows up. HYROS AIR is an automated follow-up and remarketing option.',
-    next: 'Identify one audience you can follow up with and an outcome you already measure. Ask how you could test the extra sales against a holdout group.',
+    audience: 'Online stores, B2B and info businesses with steady traffic and visitors who leave before buying.',
+    problem: 'Most visitors leave without buying and without leaving contact details. HYROS AIR builds on HYROS tracking data to recognise some of them, follow up by email and SMS, and answer their questions.',
+    next: 'Confirm whether AIR requires Tracking. Before targeting EU or UK visitors, verify identification, email and SMS permissions and geography with HYROS. Ask HYROS how many of your visitors AIR can identify, and whether you can test the extra sales against a holdout group.',
   },
   quoteiq: {
-    audience: 'Home service owners and office teams that handle calls, quotes, scheduled jobs, and invoices.',
-    problem: 'Calls and quotes can slip through when they’re spread across phones, spreadsheets, and inboxes. QuoteIQ brings job administration into one workflow.',
-    next: 'Pick the bigger gap from your estimate, missed calls or unsent follow-ups. When you try QuoteIQ, run one real job from inquiry through invoice to see whether it fits.',
+    audience: 'Home service owners and office teams that handle calls, quotes, scheduled jobs, and invoices, especially trades that price by property size.',
+    problem: 'Calls and quotes can slip through when they’re spread across phones, spreadsheets, and inboxes. QuoteIQ brings job administration into one workflow, lets customers request their own quote online (InstaQuote), and offers a 24/7 AI call assistant.',
+    next: 'Pick the bigger gap from your estimate, missed calls or unsent follow-ups. Use InstaQuote for area-based pricing such as pressure washing, lawn care, window cleaning, sealcoating, pest control, pool service, snow removal or irrigation. For remodels and custom builds, keep an inspection step. Test one job through payment.',
     freeTool: { id: 'tool-missed-lead-calculator', label: 'Check how many extra jobs would pay for better follow-up' },
   },
   dermis: {
-    audience: 'Aesthetic clinics and med spas that handle inquiries and book consultations or treatments.',
-    problem: 'Slow replies and gaps in follow-up can cost appointments. Dermis helps clinics manage the path from an inquiry to a booking.',
-    next: 'Compare the estimate with a recent week of missed inquiries. Ask to see how Dermis handles a new inquiry, handoff to staff, and appointment booking.',
-    freeTool: { id: 'tool-missed-lead-calculator', label: 'Estimate missed appointments' },
+    audience: 'Aesthetic clinics and med spas with an existing patient base they may contact.',
+    problem: 'A first visit may never lead to a second booking. Dermis builds a branded patient app that sends targeted offers, memberships, rewards and referral prompts.',
+    next: 'Try the free clinic app preview using your public website. No credit card or patient records are needed. Compare monthly repeat rates. Ask Dermis to show the app built from your website, how offers are targeted, and how patient consent and data are handled.',
   },
   redpoints: {
     audience: 'Ecommerce, brand protection, and legal teams dealing with copycat websites, counterfeit listings, or impersonation.',
@@ -36,9 +35,9 @@ export const offerPages: Record<string, OfferPage> = {
     freeTool: { id: 'tool-brand-lookalikes', label: 'Check your brand for lookalike domains' },
   },
   ataraxis: {
-    audience: 'Owners and operations teams with repeatable admin work they can delegate.',
-    problem: 'Scheduling, inbox triage, and routine follow-up can take time away from higher-value work. Ataraxis helps businesses hire virtual assistants.',
-    next: 'List the repeatable tasks behind the estimate. Ask about assistant availability, onboarding, and who will own each task after handoff.',
+    audience: 'US healthcare practices (therapy, psychiatry, primary care and specialty clinics) and growing businesses with repeatable admin work they can delegate.',
+    problem: 'Front-desk calls, intake, insurance verification, billing and inbox work take time away from patients and clients. Ataraxis places vetted offshore virtual assistants, with a BAA signed for healthcare practices.',
+    next: 'List the repeatable tasks behind the estimate and the systems the assistant would log into. Healthcare practices should ask about the BAA, EHR access and how patient data is protected.',
   },
   highlevel: {
     audience: 'Agencies and service businesses managing leads, client accounts, bookings, and campaigns.',

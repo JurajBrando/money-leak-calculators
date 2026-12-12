@@ -1,3 +1,4 @@
+import { segments, evidence, healthcare, type Segment } from '@/lib/offerRouting';
 import { useEffect, useRef, useState } from 'react';
 import { CALCS } from '@/lib/calculators';
 import { TOOLS, type ToolDef } from '@/lib/tools';
@@ -114,14 +115,17 @@ export function Builder({
     sample: 'Reviews checked',
     replies: 'Reviews with replies',
   };
-  const active = track ? topics.filter((t) => t.id === track) : plan;
+  const active = track ? [plan.find((t) => t.id === track) ?? topics.find((t) => t.id === track)!] : plan;
+  const segment = fields.segment as Segment;
+  const privateClinic = healthcare(segment);
   const products = new Set(active.flatMap((t) => t.products));
   const tools = new Set(active.flatMap((t) => t.tools));
   const query = filter.trim().toLowerCase();
-  const all = catalog || (!active.length && !track) || !!query;
+  const all = catalog || (!active.length && !track && !segment) || !!query;
   const matching = CALCS.filter(
     (c) => (all || products.has(c.id)) && [c.name, c.blurb, c.title].join(' ').toLowerCase().includes(query),
   );
+  if (!all) matching.sort((a, b) => [...products].indexOf(a.id) - [...products].indexOf(b.id));
   const matchingTools = TOOLS.filter(
     (t) =>
       (all || tools.has(t.id)) && [t.name, toolLabel(t), t.blurb].join(' ').toLowerCase().includes(query),
@@ -135,6 +139,62 @@ export function Builder({
   }
   return (
     <div className="audit-builder screen-only">
+      <section className="decision">
+        <h2>Which business are you auditing?</h2>
+        <p>
+          Use public evidence. Unknowns stay unconfirmed. Never enter patient information or upload patient
+          files.
+        </p>
+        <div className="audit-grid">
+          <label>
+            Business type
+            <select
+              value={segment ?? ''}
+              onChange={(e) => {
+                const profile: Record<string, string> = { ...fields, segment: e.target.value };
+                for (const signal of Object.values(evidence).flat()) delete profile[signal.key];
+                update({ ...sheet, profile });
+                choose('');
+                show(false);
+                search('');
+                select('');
+              }}
+            >
+              <option value="">General assessment</option>
+              {Object.entries(segments).map(([v, n]) => (
+                <option key={v} value={v}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(evidence[segment] ?? []).map(({ key, label, choices }) => (
+            <label key={key}>
+              {label}
+              <select value={fields[key] ?? ''} onChange={(e) => edit(key, e.target.value)}>
+                <option value="">Unknown</option>
+                {Object.entries(choices).map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        {segment === 'advertiser' && (
+          <p>
+            Verify ads in the Meta Ad Library and check attribution tools. For EU or UK campaigns, confirm
+            device recognition, visitor ID, email and SMS permissions with HYROS before outreach.
+          </p>
+        )}
+        {privateClinic && (
+          <p>
+            Use only public listings, services and job postings. Keep private records out of this audit. Use
+            fictional figures for illustrations.
+          </p>
+        )}
+      </section>
       <details className="decision">
         <summary>1. Compare the Google listing</summary>
         <p>
@@ -316,37 +376,43 @@ export function Builder({
             </button>
           </div>
         ))}
-        <h3 className="mt-4">Free tools · {matchingTools.length}</h3>
-        <div className="audit-chips">
-          {matchingTools.map((t) => (
-            <button key={t.id} onClick={() => open(t)}>
-              {toolLabel(t)}
-            </button>
-          ))}
-        </div>
-        {outputs.notes.map((n) => (
-          <div key={n.id}>
-            <button className="ea-secondary" onClick={() => open(TOOLS.find((t) => t.id === n.id))}>
-              Edit {n.name}
-            </button>
-            <button
-              className="underline"
-              onClick={() => update({ ...sheet, notes: { ...sheet.notes, [n.id]: '' } })}
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-        {tool && (
-          <ToolDialog
-            tool={tool}
-            initial={sheet.notes[tool.id] ?? ''}
-            close={() => open(undefined)}
-            save={(text) => {
-              update({ ...sheet, notes: { ...sheet.notes, [tool.id]: text } });
-              open(undefined);
-            }}
-          />
+        {privateClinic ? (
+          <p>Free tool imports and notes are excluded for healthcare audits.</p>
+        ) : (
+          <>
+            <h3 className="mt-4">Free tools · {matchingTools.length}</h3>
+            <div className="audit-chips">
+              {matchingTools.map((t) => (
+                <button key={t.id} onClick={() => open(t)}>
+                  {toolLabel(t)}
+                </button>
+              ))}
+            </div>
+            {outputs.notes.map((n) => (
+              <div key={n.id}>
+                <button className="ea-secondary" onClick={() => open(TOOLS.find((t) => t.id === n.id))}>
+                  Edit {n.name}
+                </button>
+                <button
+                  className="underline"
+                  onClick={() => update({ ...sheet, notes: { ...sheet.notes, [n.id]: '' } })}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+            {tool && (
+              <ToolDialog
+                tool={tool}
+                initial={sheet.notes[tool.id] ?? ''}
+                close={() => open(undefined)}
+                save={(text) => {
+                  update({ ...sheet, notes: { ...sheet.notes, [tool.id]: text } });
+                  open(undefined);
+                }}
+              />
+            )}
+          </>
         )}
       </details>
     </div>
@@ -418,11 +484,17 @@ export function AuditResults({
                 {t.reason} <small>({t.source})</small>
               </p>
               <p>{t.impact}</p>
+              {t.fit && (
+                <p>
+                  <b>Fit check · </b>
+                  {t.fit}
+                </p>
+              )}
               <p>
                 <b>First test · </b>
                 {t.action}
               </p>
-              {t.id === 'reviews' && (
+              {t.id === 'reviews' && !t.publicOnly && (
                 <div className="review-sequence">
                   <b>After each completed job</b>
                   <p>
@@ -434,7 +506,7 @@ export function AuditResults({
               )}
               <div className={showOffers ? 'audit-options' : 'audit-options screen-only'}>
                 <p>
-                  Options to compare ·{' '}
+                  {t.products.length ? 'Options to compare · ' : 'Check the current setup first.'}
                   {t.products.map((id) => (
                     <a target="_blank" rel="noopener" key={id} href={softwarePath(id)}>
                       {CALCS.find((c) => c.id === id)?.name} ↗{' '}
@@ -522,49 +594,74 @@ export function Drafts({
     focus?.id === 'reviews'
       ? 'I can update the listing, set up review requests after completed jobs and monitor replies each month. '
       : '';
-  const drafts = [
-    [
-      'Ask permission',
-      'Subject: quick question\n\nHi, I’m reviewing ' +
-        (p.market || 'businesses in your field') +
-        ' and put together a free assessment for ' +
-        company +
-        '. May I send it over?',
-    ],
-    [
-      'After permission',
-      'Thanks for agreeing to take a look. I’ve attached the assessment for ' +
-        company +
-        '.\n\n' +
-        facts +
-        (focus ? '\n\n' + focus.impact + ' I suggest this first step. ' + focus.action : '') +
-        '\n\n' +
-        service +
-        price +
-        'Would you like me to outline the next steps here?',
-    ],
-    [
-      'After acceptance',
-      'Thanks for confirming. Who should approve the work, and which baseline should we use? ' +
-        (focus?.id === 'reviews'
-          ? 'Please use a manager invitation for the correct business profile. We’ll confirm listing details, review unanswered feedback and agree how to request honest feedback from every eligible customer after a completed job.'
-          : 'Let’s confirm the scope, responsible person and reporting date before starting.') +
-        ' Please don’t send passwords.',
-    ],
-  ];
+  const clinic = plan.some((t) => t.products.includes('dermis'));
+  const drafts = clinic
+    ? [
+        [
+          'Ask permission',
+          'Hi, would you like to see a free preview of a branded app for ' +
+            company +
+            ' using your public website? It can showcase memberships, offers and referrals. No credit card or patient records needed.',
+        ],
+        [
+          'After permission',
+          'Here is the Dermis preview page https://dermis.app/book-a-call-2. Use your public clinic website only. Which membership or repeat-visit offer would you want to feature first?',
+        ],
+      ]
+    : healthcare(p.segment)
+      ? [
+          [
+            'Ask permission',
+            'Hi, may I send a short assessment of the public booking and front-desk information for ' +
+              company +
+              '? Please do not share patient details.',
+          ],
+        ]
+      : [
+          [
+            'Ask permission',
+            'Subject: quick question\n\nHi, I’m reviewing ' +
+              (p.market || 'businesses in your field') +
+              ' and put together a free assessment for ' +
+              company +
+              '. May I send it over?',
+          ],
+          [
+            'After permission',
+            'Thanks for agreeing to take a look. I’ve attached the assessment for ' +
+              company +
+              '.\n\n' +
+              facts +
+              (focus ? '\n\n' + focus.impact + ' I suggest this first step. ' + focus.action : '') +
+              '\n\n' +
+              service +
+              price +
+              'Would you like me to outline the next steps here?',
+          ],
+          [
+            'After acceptance',
+            'Thanks for confirming. Who should approve the work, and which baseline should we use? ' +
+              (focus?.id === 'reviews'
+                ? 'Please use a manager invitation for the correct business profile. We’ll confirm listing details, review unanswered feedback and agree how to request honest feedback from every eligible customer after a completed job.'
+                : 'Let’s confirm the scope, responsible person and reporting date before starting.') +
+              ' Please don’t send passwords.',
+          ],
+        ];
   return (
     <details className="decision screen-only">
       <summary>Private outreach drafts · excluded from print</summary>
-      <p>Ask permission first. Review each fact and attach the PDF yourself. No messages are sent.</p>
-      <label>
-        Optional service fee per month (USD)
-        <input
-          type="number"
-          min="0"
-          value={p.price ?? ''}
-          onChange={(e) => update({ ...sheet, profile: { ...p, price: e.target.value } })}
-        />
-      </label>
+      <p>Ask permission first. Review each fact before sharing. No messages are sent.</p>
+      {!healthcare(p.segment) && (
+        <label>
+          Optional service fee per month (USD)
+          <input
+            type="number"
+            min="0"
+            value={p.price ?? ''}
+            onChange={(e) => update({ ...sheet, profile: { ...p, price: e.target.value } })}
+          />
+        </label>
+      )}
       {drafts.map(([name, body]) => (
         <div key={name} className="audit-task">
           <b>{name}</b>

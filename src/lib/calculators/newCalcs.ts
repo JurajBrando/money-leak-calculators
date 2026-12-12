@@ -141,68 +141,83 @@ export const newCalcs: CalcDef[] = [
   {
     id: 'hyros-air',
     name: 'HYROS AIR',
-    blurb: 'AI sales agent',
+    blurb: 'AI remarketing to visitors who leave without buying',
     category: 'Recommended Software',
-    title: 'How many leads go cold before a human calls back?',
+    title: 'How much could AI follow-up win back from visitors who leave?',
     intro:
-      'Speed to lead decides who wins the deal. Estimate the revenue an always-on sales agent could recover from leads your team answers too late.',
+      'Most visitors leave without buying and without leaving contact details. HYROS AIR identifies some of them, follows up by email and SMS, and answers their questions. Estimate what a small win-back rate would add.',
     fields: [
       {
-        id: 'leads',
-        label: 'New leads per month',
+        id: 'visits',
+        label: 'Website visitors per month',
+        hint: 'Unique visitors from your analytics',
         kind: 'num',
-        value: 300,
+        value: 20000,
         min: 0,
-        max: 20000,
-        step: 10,
+        max: 5000000,
+        step: 100,
       },
       {
-        id: 'slow',
-        label: 'Leads contacted after more than an hour, or never',
+        id: 'buyRate',
+        label: 'Visitors who buy or book today',
         kind: 'pct',
-        value: 40,
+        value: 2,
         min: 0,
         max: 100,
-        step: 1,
-      },
-      {
-        id: 'close',
-        label: 'Close rate when contacted fast',
-        kind: 'pct',
-        value: 15,
-        min: 0,
-        max: 100,
-        step: 1,
+        step: 0.1,
       },
       {
         id: 'value',
-        label: 'Average customer value',
+        label: 'Average order or deal value',
         kind: 'money',
-        value: 900,
+        value: 80,
         min: 0,
         max: 100000,
-        step: 10,
+        step: 5,
+      },
+      {
+        id: 'reach',
+        label: 'Non-buyers you could identify and contact',
+        hint: 'Your best guess. It depends on consent rules and how many visitors can be recognised',
+        kind: 'pct',
+        value: 10,
+        min: 0,
+        max: 100,
+        step: 1,
+      },
+      {
+        id: 'winback',
+        label: 'Contacted visitors who buy because of follow-up',
+        kind: 'pct',
+        value: 1,
+        min: 0,
+        max: 100,
+        step: 0.1,
       },
     ],
     compute: (v, money = usd) => {
-      const slowLeads = (v.leads ?? 0) * pct(v.slow ?? 0);
-      const lost = slowLeads * pct(v.close ?? 0);
-      const rev = lost * (v.value ?? 0);
+      const leavers = (v.visits ?? 0) * (1 - pct(v.buyRate ?? 0));
+      const reached = leavers * pct(v.reach ?? 0);
+      const sales = reached * pct(v.winback ?? 0);
+      const rev = sales * (v.value ?? 0);
+      const base = (v.visits ?? 0) * pct(v.buyRate ?? 0) * (v.value ?? 0);
       return {
-        label: 'Estimated revenue lost to slow follow-up per month',
+        label: 'Estimated extra revenue from follow-up per month',
         month: rev,
         rows: [
-          ['Leads contacted too late', numFmt(slowLeads)],
-          ['Sales lost before contact', numFmt(lost)],
+          ['Visitors who leave without buying', numFmt(leavers)],
+          ['Visitors you could identify and contact', numFmt(reached)],
+          ['Extra sales from follow-up', numFmt(sales)],
           ['Revenue from those sales', `${money(rev)}/mo`],
+          ['Lift on current revenue', base > 0 ? `${numFmt((100 * rev) / base)}%` : 'Enter a current buy rate'],
         ],
-        note: 'Assumes slow-contacted leads close at zero. In reality a few convert later, but far fewer than fast-contacted ones.',
+        note: 'Use only contactable visitors with appropriate permissions. Estimate incremental sales against a holdout group to exclude visitors who would return anyway.',
       };
     },
     cta: {
-      text: 'HYROS AIR is an AI sales agent that calls and follows up with every lead in minutes, so nothing waits for the next available rep.',
+      text: 'HYROS AIR builds on HYROS tracking data to recognise returning and anonymous visitors, follow up by email and SMS, and reply to their questions with an AI trained on your business.',
       btn: 'See HYROS AIR',
-      url: 'http://hyros.com/affiliate-grow.html?fpr=juraj70',
+      url: 'https://hyros.com/affiliate-grow.html?fpr=juraj70',
     },
   },
   {
@@ -379,11 +394,11 @@ export const newCalcs: CalcDef[] = [
   {
     id: 'ataraxis',
     name: 'Ataraxis',
-    blurb: 'Hire virtual assistants',
+    blurb: 'Virtual staffing for US healthcare practices',
     category: 'Recommended Software',
     title: 'What are you paying for work a trained assistant could own?',
     intro:
-      'Inbox, scheduling, data entry and follow-ups quietly eat owner and staff hours. Estimate what that time costs versus a dedicated virtual assistant.',
+      'Front-desk calls, scheduling, intake, billing and inbox work quietly eat owner and staff hours. Estimate what that time costs versus a dedicated virtual assistant.',
     fields: [
       {
         id: 'hours',
@@ -405,9 +420,10 @@ export const newCalcs: CalcDef[] = [
       },
       {
         id: 'vaCost',
-        label: 'Monthly cost of a full-time virtual assistant',
+        label: 'Monthly cost of a virtual assistant',
+        hint: 'Published rates: $1,950 full-time (40 hrs/week), $1,100 part-time (20 hrs/week)',
         kind: 'money',
-        value: 1200,
+        value: 1950,
         min: 0,
         max: 20000,
         step: 50,
@@ -427,11 +443,11 @@ export const newCalcs: CalcDef[] = [
           ['Virtual assistant cost', `${money(v.vaCost ?? 0)}/mo`],
           ['Net saving after the assistant', `${money(saving)}/mo`],
         ],
-        note: 'The total shows the saving after the assistant’s cost. A negative value means the cost exceeds the benefit.',
+        note: 'The total shows the saving after the assistant’s cost. A negative value means the cost exceeds the benefit. Use only hours that can realistically be delegated. Budget for enough coverage and supervision. Time value becomes cash savings only when spending falls.',
       };
     },
     cta: {
-      text: 'Ataraxis places trained virtual assistants who take over inbox, scheduling, CRM upkeep and follow-ups at a fraction of a local hire.',
+      text: 'Ataraxis places vetted virtual assistants for US healthcare practices and growing businesses: front desk, intake, insurance verification, prior authorizations, billing, bookkeeping and admin, from $1,950 a month full-time.',
       btn: 'Hire a virtual assistant',
       url: 'https://ataraxismgmt.com/hire-virtual-assistants/?fpr=juraj-6235be',
     },

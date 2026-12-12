@@ -43,7 +43,7 @@ export const originalCalcs: CalcDef[] = [
       {
         id: 'misallocated',
         label: 'Untraced budget that lands on weak campaigns',
-        hint: 'Your best guess. Without tracking, 20 to 30% is a common assumption',
+        hint: 'Estimate using reconciled campaign and sales data',
         kind: 'pct',
         value: 25,
         min: 0,
@@ -72,15 +72,15 @@ export const originalCalcs: CalcDef[] = [
       };
     },
     cta: {
-      text: 'HYROS ties each sale back to the ad, email or call that caused it, including sales Meta and Google miss. It fits accounts spending $5K or more a month on ads.',
+      text: 'Ask HYROS to demonstrate how it matches conversions to campaigns and sends conversion signals to ad platforms. Compare the results with your order records.',
       btn: 'See how HYROS tracking works',
-      url: 'http://hyros.com/affiliate-grow.html?fpr=juraj70',
+      url: 'https://hyros.com/affiliate-grow.html?fpr=juraj70',
     },
   },
   {
     id: 'quoteiq',
     name: 'QuoteIQ',
-    blurb: 'Quotes, scheduling and follow-ups for home service pros',
+    blurb: 'Quotes, customer self-quoting, scheduling and follow-ups for home service pros',
     category: 'Recommended Software',
     title: 'How many jobs are slipping past your phone and your quotes?',
     intro:
@@ -173,7 +173,7 @@ export const originalCalcs: CalcDef[] = [
       };
     },
     cta: {
-      text: 'QuoteIQ handles quotes, scheduling, invoicing and automatic follow-ups for home service businesses, so fewer quotes go quiet.',
+      text: 'QuoteIQ handles estimates, scheduling, invoicing and follow-ups for home service businesses. Customers can request their own quote online (InstaQuote), a 24/7 AI call assistant can answer missed calls, and review requests go out automatically.',
       btn: 'Try QuoteIQ',
       url: 'https://admin-quoteiq.web.app/register?via=juraj',
     },
@@ -181,69 +181,78 @@ export const originalCalcs: CalcDef[] = [
   {
     id: 'dermis',
     name: 'Dermis',
-    blurb: "Your clinic's 24/7 sales engine",
+    blurb: 'Branded patient app with targeted offers and memberships',
     category: 'Recommended Software',
-    title: 'How many patients does your clinic lose before the first reply?',
+    title: 'How much extra could a patient app earn from patients you already have?',
     intro:
-      'People ask about treatments in the evening and on weekends, then book with whoever answers first. See what unanswered inquiries cost your clinic.',
+      'Dermis builds a branded patient app that sends targeted offers, memberships, rewards and referral prompts. Estimate what a small share of purchases would add.',
     fields: [
       {
-        id: 'inq',
-        label: 'New patient inquiries per month',
-        hint: 'Calls, web forms, DMs and chat messages',
+        id: 'patients',
+        label: 'Active patients you can contact',
+        hint: 'Patients seen in the last 12 to 24 months who agreed to hear from you',
         kind: 'num',
-        value: 120,
+        value: 1500,
         min: 0,
-        max: 5000,
-        step: 1,
+        max: 200000,
+        step: 10,
       },
       {
-        id: 'slow',
-        label: 'Inquiries answered after more than an hour, or never',
-        hint: 'Include evenings and weekends',
+        id: 'adopt',
+        label: 'Patients who install and use the app',
+        hint: 'Your best guess, it depends on how you introduce it',
         kind: 'pct',
-        value: 35,
+        value: 20,
         min: 0,
         max: 100,
         step: 1,
       },
       {
-        id: 'book',
-        label: 'Booking rate when answered quickly',
+        id: 'repeat',
+        label: 'App users who would already return this month',
+        hint: 'Baseline repeat purchase rate without the offer. Use aggregate figures only.',
+        kind: 'pct', value: 10, min: 0, max: 100, step: 1,
+      },
+      {
+        id: 'conv',
+        label: 'Remaining app users who buy because of the offer',
         kind: 'pct',
-        value: 30,
+        value: 3,
         min: 0,
         max: 100,
-        step: 1,
+        step: 0.5,
       },
       {
         id: 'value',
-        label: 'Average value of a first treatment',
+        label: 'Average value of an offer purchase',
+        hint: 'A treatment, package or membership payment',
         kind: 'money',
-        value: 350,
+        value: 250,
         min: 0,
         max: 100000,
         step: 10,
       },
     ],
     compute: (v, money = usd) => {
-      const slowCount = (v.inq ?? 0) * pct(v.slow ?? 0);
-      const lost = slowCount * pct(v.book ?? 0);
-      const rev = lost * (v.value ?? 0);
+      const users = (v.patients ?? 0) * pct(v.adopt ?? 0);
+      const baseline = users * pct(v.repeat ?? 0);
+      const sales = (users - baseline) * pct(v.conv ?? 0);
+      const rev = sales * (v.value ?? 0);
       return {
-        label: 'Estimated revenue lost per month',
+        label: 'Estimated extra revenue per month',
         month: rev,
         rows: [
-          ['Inquiries answered too late', numFmt(slowCount)],
-          ['Patients lost before booking', numFmt(lost)],
-          ['Revenue from first visits', `${money(rev)}/mo`],
+          ['Patients using the app', numFmt(users)],
+          ['Expected repeat buyers without the offer', numFmt(baseline)],
+          ['Additional offer purchases per month', numFmt(sales)],
+          ['Revenue from those purchases', `${money(rev)}/mo`],
         ],
-        note: 'This counts first visits only. Repeat treatments from those patients would add to the total.',
+        note: 'Adoption and purchase rates are your assumptions, not Dermis figures. Memberships, rewards and referrals could add to this and are not counted.',
       };
     },
     cta: {
-      text: 'Dermis replies to clinic inquiries around the clock and moves people toward a booking, so late-night messages stop going cold.',
-      btn: 'See how Dermis works',
+      text: 'Dermis builds a branded app for your clinic from your website, then sends your patients targeted offers, memberships, rewards and referral prompts.',
+      btn: 'Preview your clinic app free',
       url: 'https://www.dermis.app/?_from=juraj36',
     },
   },

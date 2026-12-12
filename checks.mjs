@@ -100,6 +100,31 @@ try {
       assert.ok(samples[0].month <= samples[1].month && samples[1].month <= samples[2].month, calc.id);
     }
   }
+  const match = (profile, answers = {}, findings = []) =>
+    auditPlan({ ...blank(), profile, answers }, findings).flatMap((t) => t.products);
+  assert.equal(auditPlan(demo, profile.checks)[0].products[0], 'quoteiq');
+  assert.deepEqual(match({ segment: 'trade', fieldStack: 'covered' }, { reviews: 'gap' }), []);
+  assert.deepEqual(match({ segment: 'medical', staffing: 'gap' }), ['ataraxis']);
+  assert.deepEqual(match({ segment: 'aesthetic', retention: 'gap' }), ['dermis']);
+  assert.deepEqual(match({ segment: 'aesthetic', retention: 'covered' }, { clinic: 'gap' }), []);
+  const advertiser = { segment: 'advertiser', permission: 'approved', abandonment: 'gap' };
+  assert.deepEqual(match({ ...advertiser, tracking: 'hyros' }), ['hyros-air']);
+  assert.deepEqual(match({ ...advertiser, tracking: 'pixel' }), ['hyros']);
+  assert.deepEqual(match({ ...advertiser, tracking: 'pixel', permission: 'hold' }), []);
+  assert.deepEqual(match({ ...advertiser, tracking: 'hyros', abandonment: 'covered' }), []);
+  assert.deepEqual(
+    match({ ...advertiser, tracking: 'pixel' }, {}, [
+      { area: 'Technology', status: 'Observed', evidence: 'HYROS' },
+    ]),
+    ['hyros-air'],
+  );
+  const amount = (id, changes = {}) =>
+    getCalc(id).compute({ ...defaultValues(getCalc(id)), ...changes }).month;
+  assert.equal(amount('dermis', { repeat: 100 }), 0);
+  assert.equal(amount('dermis', { patients: 100, adopt: 100, repeat: 50, conv: 10, value: 20 }), 100);
+  assert.equal(amount('hyros-air', { reach: 0 }), 0);
+  assert.equal(amount('hyros-air', { buyRate: 100 }), 0);
+  assert.equal(defaultValues(getCalc('ataraxis')).vaCost, 1950);
   const calc = getCalc('highlevel');
   const values = defaultValues(calc);
   assert.equal(calc.compute(values).month, 2643);

@@ -1,3 +1,4 @@
+import { qualify, healthcare } from './offerRouting';
 import { CALCS, periodLabel, type CalcDef } from './calculators';
 import { model } from './scenarios';
 import { reviews } from './buyer';
@@ -50,16 +51,16 @@ export const topics = [
     'Do inquiries go unanswered or reach the wrong person?',
     'Delayed replies can reduce the number of qualified conversations.',
     'Assign each new inquiry to one person. Compare human response time and bookings before and after the change.',
-    'highlevel keap hyros-air',
+    'highlevel keap',
     'missed-lead-calculator crm lead-studio',
   ),
   topic(
     'clinic',
-    'Clinic bookings',
-    'Do appointment inquiries go cold before booking?',
-    'Empty appointment slots can leave staff time unused.',
-    'Count inquiries, bookings and attended appointments without patient details. Test one reminder process.',
-    'dermis highlevel',
+    'Clinic retention',
+    'Is there a gap in repeat visits or membership offers?',
+    'Missed repeat visits can reduce revenue from existing customers.',
+    'Check public app listings and the clinic’s membership and referral pages. Use only public business information.',
+    'dermis',
     'missed-lead-calculator job-priority',
   ),
   topic(
@@ -70,6 +71,15 @@ export const topics = [
     'Reconcile ten paid orders against campaign tags, refunds and recorded conversions.',
     'hyros datafast plai',
     'campaign-tagging product-ad-limits landing-page-check',
+  ),
+  topic(
+    'remarketing',
+    'Visitor recovery',
+    'Do visitors leave without buying despite steady traffic?',
+    'An abandoned visit may represent recoverable demand.',
+    'Compare permitted follow-up against a group receiving no additional messages. Count incremental sales only.',
+    'hyros-air',
+    'landing-page-check campaign-tagging',
   ),
   topic(
     'brand',
@@ -110,9 +120,9 @@ export const topics = [
   topic(
     'ops',
     'Administration',
-    'Does the team re-enter order or invoice data?',
+    'Do recurring front-desk, billing or data entry tasks strain capacity?',
     'Duplicate entry consumes paid time and creates reconciliation work.',
-    'Follow one invoice from order to payment. Count duplicate entries and correction minutes.',
+    'Check public vacancies and booking options. Estimate the hours a trained assistant could take over without using customer records.',
     'ataraxis synder flowii flowlu odoo modulario',
     'invoice site-order business-data conversion',
   ),
@@ -188,6 +198,7 @@ export function demoSheet(): Worksheet {
     profile: {
       name: 'Oakline Roofing · fictional example',
       market: 'Roofing in Charlotte',
+      segment: 'custom',
       count: '9',
       peers: '7, 186, 212',
       sample: '9',
@@ -318,7 +329,9 @@ const signals: Record<string, string> = {
   'Buyer confidence': 'web',
 };
 export function auditPlan(sheet: Worksheet, findings: Finding[]) {
+  const route = qualify(sheet.profile, findings);
   return topics.flatMap((t) => {
+    const fit = route(t.id, t.products);
     const answer = sheet.answers[t.id];
     const signal = findings.find(
       (f) =>
@@ -327,12 +340,14 @@ export function auditPlan(sheet: Worksheet, findings: Finding[]) {
           (f.name === 'Unanswered inquiries' && t.id === 'leads') ||
           (f.name === 'Contribution after marketing' && t.id === 'margin')),
     );
-    if (answer === 'skip' || (!signal && answer !== 'gap')) return [];
+    if (answer === 'skip' || (!signal && !fit.trigger && answer !== 'gap')) return [];
     return [
       {
         ...t,
-        reason: signal ? signal.name + ' · ' + signal.evidence : t.question + ' Yes.',
-        source: signal?.source ?? 'Owner checklist',
+        ...fit,
+        publicOnly: healthcare(sheet.profile.segment),
+        reason: signal ? signal.name + ' · ' + signal.evidence : fit.trigger || t.question + ' Yes.',
+        source: signal?.source ?? (fit.trigger ? 'Business profile' : 'Owner checklist'),
       },
     ];
   });
@@ -388,10 +403,14 @@ export function auditOutputs(sheet: Worksheet) {
     const result = fields && estimate(c, fields);
     return result ? [result] : [];
   });
-  const notes = TOOLS.filter((t) => sheet.notes[t.id]?.trim()).map((t) => ({
-    name: t.name,
-    id: t.id,
-    text: sheet.notes[t.id].trim(),
-  }));
+  const notes = healthcare(sheet.profile.segment)
+    ? []
+    : TOOLS.filter((t) => sheet.notes[t.id]?.trim()).map((t) => ({
+        name: t.name,
+        id: t.id,
+        text: sheet.notes[t.id].trim(),
+      }));
+  if (['custom', 'trade'].includes(sheet.profile.segment))
+    estimates.sort((a, b) => Number(b.id === 'quoteiq') - Number(a.id === 'quoteiq'));
   return { estimates, notes };
 }

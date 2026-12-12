@@ -624,24 +624,25 @@ export const RESEARCH: Record<string, Research> = {
   'hyros-air': {
     examples: [
       {
-        title: 'Sales the ad platforms never report',
+        title: '3–7% average lift in total sales',
         detail:
-          'HYROS compares its own totals with Meta and Google and counts the difference as recovered sales.',
+          'hyros.com states this for brands using AIR (3–5% for Shopify stores). Vendor figures, not independently verified.',
       },
       {
-        title: '5,000+ brands, $5B+ in tracked spend',
-        detail: 'The customer count and ad spend HYROS reports on its homepage.',
+        title: 'Email and SMS to known and anonymous visitors',
+        detail:
+          'AIR recognises returning and anonymous visitors, then follows up and replies to questions with an AI trained on your business.',
       },
       {
-        title: 'Booked calls as a tracked model',
+        title: 'Built on HYROS tracking data',
         detail:
-          'HYROS lists “B2B Calls — booked calls and closed deals” among the models it attributes.',
+          'AIR uses the HYROS network. Confirm whether a separate tracking subscription is required.',
       },
     ],
     useCases: [
-      'Speed-to-lead follow-up on inbound forms and calls',
-      'Booked demos and closed deals',
-      'Agencies reporting on client accounts',
+      'Shopify stores with abandoned carts and browsing visitors',
+      'B2B and call-based businesses chasing booked calls',
+      'Info and education brands with large lead lists',
     ],
     reviews: [
       {"quote": "Within 5 days of implementation, we saw a 14.44% boost in revenue.", "author": "Joshua Palmer, Direct Hearing (beta test)", "url": "https://hyros.com/air/results"},
@@ -810,18 +811,21 @@ export const RESEARCH: Record<string, Research> = {
         detail: 'Ataraxis states this saving on its hiring page.',
       },
       {
-        title: 'Full-time roles from $11 an hour',
-        detail: 'The starting rate Ataraxis lists for full-time assistants.',
+        title: 'Full-time from $1,950 a month',
+        detail:
+          '40 hours a week at $11/hour all-in. Part-time is $1,100 a month for 20 hours at $12/hour.',
       },
       {
-        title: 'MBA-level assistants in under two weeks',
-        detail: 'The hiring timeline Ataraxis promises.',
+        title: 'Finalists in 48 hours, start in 1 to 2 weeks',
+        detail:
+          'Ataraxis sends 2 to 3 vetted candidates and says most hires start within one to two weeks.',
       },
     ],
     useCases: [
-      'Inbox and calendar management',
-      'Data entry and CRM updates',
-      'Customer follow-up and scheduling',
+      'Front desk, scheduling and intake for therapy, psychiatry and medical practices',
+      'Insurance verification, prior authorizations and medical billing',
+      'Bookkeeping, data entry and CRM updates',
+      'Inbox and calendar management for owners',
       'Assistants hired from the Philippines, Latin America and South Africa',
     ],
     reviews: [
@@ -1816,18 +1820,20 @@ export const RESEARCH: Record<string, Research> = {
         detail: 'QuoteIQ describes itself as one CRM for all four.',
       },
       {
-        title: 'Estimator Copilot',
-        detail: 'A built-in assistant for writing estimates faster.',
+        title: 'InstaQuote and InstaSchedule',
+        detail:
+          'Elite and Max support customer self-quoting and self-scheduling.',
       },
       {
-        title: 'Built for home service professionals',
-        detail: 'The audience QuoteIQ names on its homepage.',
+        title: '24/7 AI call assistant',
+        detail: 'QuoteIQ lists a Virtual Call Team that answers calls so jobs are not missed.',
       },
     ],
     useCases: [
       'Contractors sending quotes from a phone on site',
-      'Cleaners, landscapers and trades tracking repeat customers',
-      'Owners who lose quotes in texts and notebooks',
+      'Trades that price by area, such as pressure washing, lawn care and window cleaning',
+      'Owners who miss calls while on a job',
+      'Contractors who want automated Google review requests and replies',
     ],
     video: {
       title: 'QuoteIQ Full Demo Walkthrough 2026 | Full Contractor FSM Software Tour',
@@ -1839,7 +1845,7 @@ export const RESEARCH: Record<string, Research> = {
     reviews: [
       {"quote": "Before, an estimate would take a couple days maybe. QuoteIQ just makes it all in one and pretty simple to do.", "author": "Michael “Kyle” Reeves, owner of Top Tier Washing", "url": "https://myquoteiq.com/testimonials/"},
     ],
-    source: { label: 'quoteiq.app', url: 'https://quoteiq.app/' },
+    source: { label: 'QuoteIQ plan comparison', url: 'https://myquoteiq.com/pricing/' },
   },
   dermis: {
     examples: [
@@ -1848,19 +1854,20 @@ export const RESEARCH: Record<string, Research> = {
         detail: 'How Dermis describes itself.',
       },
       {
-        title: 'Replies to inquiries around the clock',
+        title: 'A branded patient app built from your website',
         detail:
-          'Dermis answers clinic messages outside opening hours and moves people toward a booking.',
+          'Dermis imports logo, colours, services and pricing from the clinic website and delivers the app in about a day.',
       },
       {
-        title: 'Built for skin clinics',
-        detail: 'The audience named in the product description.',
+        title: 'Offers, memberships, rewards and referrals',
+        detail:
+          'The app sends patients targeted offers based on their behaviour, and supports memberships, rewards and in-app referrals.',
       },
     ],
     useCases: [
-      'Clinics receiving enquiries in the evening and at weekends',
-      'Practices whose front desk cannot answer while treating patients',
-      'Clinics losing first-time bookings to faster competitors',
+      'Clinics that treat patients once and struggle to bring them back',
+      'Clinics that want to sell memberships and treatment packages',
+      'Clinics that want a referral channel from existing patients',
     ],
     video: {
       title: 'What is Dermis?',
@@ -1872,7 +1879,7 @@ export const RESEARCH: Record<string, Research> = {
     reviews: [
       {"quote": "We tested out our first Automated Offer. It made us £9,5K worth of sales in 2 days.", "author": "Snowvia", "url": "https://dermis.app/book-a-call-2"},
     ],
-    source: { label: 'dermis.app', url: 'https://www.dermis.app/' },
+    source: { label: 'Dermis preview', url: 'https://dermis.app/book-a-call-2' },
   },
   apollo: {
     examples: [
