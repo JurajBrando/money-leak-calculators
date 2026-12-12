@@ -9,6 +9,8 @@ interface PrintReportProps {
   title: string;
   header?: string[];
   rows: string[][];
+  inputs?: string[];
+  question?: string;
   promo?: [string, string];
   summary?: string;
   context?: string;
@@ -25,7 +27,7 @@ export default function PrintReport({
   title,
   header = ['Metric', 'Value'],
   rows,
-  promo,
+  inputs, question, promo,
   summary,
   context,
   note,
@@ -89,6 +91,7 @@ export default function PrintReport({
         </button>
       )}
       <ReportPromo
+        inputs={inputs} question={question}
         title={title}
         finding={promo?.[0] ?? finding}
         detail={
