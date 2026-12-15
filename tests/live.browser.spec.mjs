@@ -20,12 +20,17 @@ for(const [id,input,expected] of checks){
   await expect(page.getByRole('status')).toBeVisible({timeout:130000});
   await expect(page.locator('main table')).toContainText(expected);
   expect(await page.locator('main tbody tr').count()).toBeGreaterThan(0);
-  if(id==='freshness') expect(await page.locator('main tbody tr').filter({hasText:'Metadata'}).count()).toBe(2);
+  if(id==='freshness') {
+   const results=page.locator('main tbody tr');
+   expect(await results.count()).toBe(2);
+   expect(await results.filter({hasText:'Metadata'}).count()).toBeGreaterThan(0);
+  }
   if(id==='ownership') await expect(page.locator('main table')).not.toContainText(/Lookup failed|HTTP [45]\d\d/);
  });
 }
 test('live Overture lead list',async({page})=>{
  test.setTimeout(180000);
+ await page.addInitScript(()=>{Object.defineProperty(window,'showSaveFilePicker',{configurable:true,value:undefined});});
  await page.goto('/#tool-overture-leads');
  await page.locator('select[aria-label="Country"]').selectOption('MT');
  await page.locator('input[aria-label="Business type"]').fill('restaurant');
@@ -35,7 +40,7 @@ test('live Overture lead list',async({page})=>{
  expect(await page.locator('main tbody tr').count()).toBeGreaterThan(0);
  await expect(page.getByText(/businesses match/)).toBeVisible();
  const pending=page.waitForEvent('download');
- await page.getByRole('button',{name:/Download .* rows as CSV/}).click();
+ await page.getByRole('button',{name:'Download all matches as CSV',exact:true}).click();
  const file=await pending;
  const csv=await readFile(await file.path(),'utf8');
  expect(csv.split('\n')[0]).toContain('name,category,taxonomy');

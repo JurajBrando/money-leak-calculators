@@ -122,7 +122,7 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
               className="ea-primary"
               onClick={() => save()}
             >
-              {busy ? 'Preparing…' : 'Download all (ZIP)'}
+              {busy ? 'Preparing…' : 'Download slideshow (ZIP)'}
             </button>
             <button
               type="button"
@@ -130,7 +130,7 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
               className="ea-secondary"
               onClick={() => save(index)}
             >
-              Save slide {index + 1} (PNG)
+              Download slide {index + 1} (PNG)
             </button>
           </div>
           <small>1080 × 1920 px · Created on this device</small>

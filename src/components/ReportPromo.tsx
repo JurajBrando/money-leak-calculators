@@ -3,7 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
 import { paint, duration } from '../lib/promoCanvas';
-async function render(scenes: Story, signal: AbortSignal, progress: (n: number) => void) {
+type VideoLength = 5000 | 15000;
+
+async function render(
+  scenes: Story,
+  lengthMs: VideoLength,
+  signal: AbortSignal,
+  progress: (n: number) => void,
+) {
   if (
     !window.VideoEncoder &&
     (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream)
@@ -15,6 +22,8 @@ async function render(scenes: Story, signal: AbortSignal, progress: (n: number) 
   canvas.height = 1280;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The browser could not initialize the video canvas.');
+  const frames = Math.round((lengthMs / 1000) * 30);
+  const paintFrame = (ms: number) => paint(ctx, scenes, Math.min(duration - 1, (ms / lengthMs) * duration));
   if (window.VideoEncoder) {
     const { Output, BufferTarget, Mp4OutputFormat, CanvasSource, canEncodeVideo } =
       await import('mediabunny');
@@ -27,11 +36,11 @@ async function render(scenes: Story, signal: AbortSignal, progress: (n: number) 
       output.addVideoTrack(source, { frameRate: 30 });
       try {
         await output.start();
-        for (let n = 0; n < 450; n++) {
+        for (let n = 0; n < frames; n++) {
           signal.throwIfAborted();
-          paint(ctx, scenes, (n * 1000) / 30);
+          paintFrame((n * 1000) / 30);
           await source.add(n / 30, 1 / 30);
-          if (n % 5 === 0) progress(Math.floor(n / 4.5));
+          if (n % 5 === 0) progress(Math.floor((n / frames) * 100));
         }
         await output.finalize();
         return new Blob([target.buffer!], { type: 'video/mp4' });
@@ -44,7 +53,7 @@ async function render(scenes: Story, signal: AbortSignal, progress: (n: number) 
   signal.throwIfAborted();
   if (!window.MediaRecorder || !canvas.captureStream)
     throw new Error('Try a current desktop browser to export video.');
-  paint(ctx, scenes, 0);
+  paintFrame(0);
   const stream = canvas.captureStream(30);
   try {
     const mimeType = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find((t) =>
@@ -75,23 +84,23 @@ async function render(scenes: Story, signal: AbortSignal, progress: (n: number) 
       };
       recorder.onstop = () => {
         clean();
-        if (chunks.length && frames >= 30) resolve(new Blob(chunks, { type: recorder.mimeType }));
+        if (chunks.length && drawnFrames >= 30) resolve(new Blob(chunks, { type: recorder.mimeType }));
         else
           reject(
             new Error('Video rendering was interrupted. Keep the report tab visible and reopen the report.'),
           );
       };
-      let frames = 0;
+      let drawnFrames = 0;
       const draw = () => {
-        frames += 1;
+        drawnFrames += 1;
         const elapsed = performance.now() - start;
-        paint(ctx, scenes, elapsed);
-        progress(Math.min(99, Math.floor(elapsed / 150)));
+        paintFrame(elapsed);
+        progress(Math.min(99, Math.floor((elapsed / lengthMs) * 100)));
       };
       recorder.start();
       signal.addEventListener('abort', abort, { once: true });
       frame = window.setInterval(draw, 1000 / 30);
-      timer = window.setTimeout(() => recorder.stop(), duration);
+      timer = window.setTimeout(() => recorder.stop(), lengthMs);
     });
   } finally {
     stream.getTracks().forEach((track) => track.stop());
@@ -129,6 +138,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
   const [script, setScript] = useState(() => story(brief, initial));
   const [playing, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [time, seek] = useState(0);
+  const [lengthMs, setLengthMs] = useState<VideoLength>(15000);
   const [percent, progress] = useState(0);
   const [exporting, busy] = useState(false);
   const [error, fail] = useState('');
@@ -159,8 +169,8 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
     let id = 0;
     const start = performance.now() - pos.current;
     function draw() {
-      const ms = playing ? (performance.now() - start) % duration : pos.current;
-      paint(ctx, script, ms);
+      const ms = playing ? (performance.now() - start) % lengthMs : pos.current;
+      paint(ctx, script, Math.min(duration - 1, (ms / lengthMs) * duration));
       if (playing) {
         go(ms);
         id = requestAnimationFrame(draw);
@@ -168,7 +178,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
     }
     draw();
     return () => cancelAnimationFrame(id);
-  }, [playing, script, scrub]);
+  }, [playing, script, scrub, lengthMs]);
   function change(value: Story) {
     setFile(undefined);
     fail('');
@@ -183,15 +193,18 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
     go(0);
     play(true);
     try {
-      const blob = await render(script, controller.signal, progress);
+      const blob = await render(script, lengthMs, controller.signal, progress);
       if (!controller.signal.aborted)
-        setFile({ url: URL.createObjectURL(blob), extension: blob.type.includes('mp4') ? 'mp4' : 'webm' });
+        setFile({
+          url: URL.createObjectURL(blob),
+          extension: blob.type.includes('mp4') ? 'mp4' : 'webm',
+        });
     } catch (e) {
       if (!controller.signal.aborted) fail(e instanceof Error ? e.message : 'Could not create video.');
     } finally {
       busy(false);
       play(false);
-      go(14999);
+      go(lengthMs - 1);
     }
   }
   return (
@@ -202,7 +215,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
       className="m-auto w-[min(94vw,800px)] max-h-[92dvh] rounded-2xl bg-stone-50 p-4 text-slate-900 backdrop:bg-black/60 print:hidden"
     >
       <div className="flex items-center justify-between mb-3">
-        <strong>Video studio · 15s · 9:16</strong>
+        <strong>Video studio · {lengthMs / 1000}s · 9:16</strong>
         <button className="p-2 underline" type="button" onClick={() => close(script.cut)}>
           Close
         </button>
@@ -223,7 +236,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
               className="min-w-0 flex-1"
               type="range"
               min="0"
-              max="14999"
+              max={lengthMs - 1}
               aria-label="Preview time"
               value={Math.floor(time)}
               disabled={exporting}
@@ -235,6 +248,24 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
           </div>
         </div>
         <div>
+          <label className="block text-sm font-bold">
+            Video length
+            <select
+              className="mt-1 block w-full rounded-lg border bg-white p-2 text-sm font-normal"
+              value={lengthMs}
+              disabled={exporting}
+              onChange={(event) => {
+                setFile(undefined);
+                setLengthMs(Number(event.target.value) as VideoLength);
+                progress(0);
+                fail('');
+                go(0);
+              }}
+            >
+              <option value={5000}>5 seconds · quick story</option>
+              <option value={15000}>15 seconds · full walkthrough</option>
+            </select>
+          </label>
           <fieldset disabled={exporting}>
             <legend className="font-bold mb-2">Choose a cut</legend>
             <div className="flex gap-1 flex-wrap">
@@ -286,6 +317,9 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                 brief.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') +
                 '-' +
                 (script.cut + 1) +
+                '-' +
+                lengthMs / 1000 +
+                's' +
                 '.' +
                 file.extension
               }
