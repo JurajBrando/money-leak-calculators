@@ -346,7 +346,10 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                   value={value}
                   onFocus={() => {
                     play(false);
-                    go((script.walkthrough ? [900, 6100, 6100, 11200, 11200] : [850, 4100, 8400, 12800])[j]);
+                    const lineTimes = script.walkthrough
+                      ? [900, 6100, 6100, 11200, 11200]
+                      : [850, 4100, 8400, 12800];
+                    go((lineTimes[j] * lengthMs) / 15000);
                   }}
                   maxLength={180}
                   onChange={(e) =>
