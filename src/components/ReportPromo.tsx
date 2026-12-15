@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
 import { paint, duration } from '../lib/promoCanvas';
-type VideoLength = 5000 | 15000;
+type VideoLength = 5000 | 10000 | 15000;
 type SaveFileHandle = {
   createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
 };
@@ -122,7 +122,7 @@ export default function ReportPromo(props: Brief) {
   return (
     <>
       <button type="button" className="ea-primary print:hidden" onClick={() => setOpen(true)}>
-        Create 15-second video
+        Create promotional video
       </button>
       <SlideStudio brief={props} />
       {open &&
@@ -313,6 +313,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
               }}
             >
               <option value={5000}>5 seconds · quick story</option>
+              <option value={10000}>10 seconds · focused story</option>
               <option value={15000}>15 seconds · full walkthrough</option>
             </select>
           </label>
