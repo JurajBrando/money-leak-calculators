@@ -45,13 +45,14 @@ test('Overture lead list renders its controls',async({page})=>{
 });
 test('search tools and downloads have separate catalogs',async({page})=>{
  await page.goto('/#start');
- await page.getByRole('tab',{name:'Free Tools',exact:true}).click();
+ await page.getByRole('button',{name:/All free tools/}).click();
+ await expect(page.getByRole('heading',{name:'Free Tools',level:1})).toBeVisible();
  await page.getByLabel('Filter by task').selectOption({label:'Find leads & companies'});
  for(const name of ['Find 381M domains by keyword','Find sites by the tech they run','Build a lead list from the map']) await expect(page.getByRole('link',{name:'Open '+name,exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Open Build a lead list from the map',exact:true}).click();
  await expect(page.locator('main h2')).toHaveText('Build a business lead list from Overture Maps');
- await expect(page.getByRole('tab',{name:'Free Tools',exact:true})).toHaveAttribute('aria-selected','true');
- await page.getByRole('tab',{name:'Free Resources',exact:true}).click();
+ await expect(page).toHaveURL(/#tool-overture-leads$/);
+ await page.getByRole('link',{name:'Resources',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Free Resources',level:1})).toBeVisible();
  await expect(page.getByRole('link',{name:/Get data for/}).first()).toBeVisible();
 });

@@ -1,5 +1,7 @@
 /** Tab labels for the free tools and datasets, written as the benefit first. */
 export const TOOL_LABELS: Record<string, string> = {
+  'tool-landing-page-check': 'Prioritize landing page fixes',
+  'tool-lead-studio': 'Run outreach from a local-first sales desk',
   'tool-price-stock': 'Price & Stock Snapshot Compare',
   'tool-seo-scorecard': 'Compare SEO keyword performance',
   'tool-vertical-clip': 'Turn a video segment into a vertical clip',
