@@ -30,6 +30,7 @@ for(const [id,input,expected] of checks){
 }
 test('live Overture lead list',async({page})=>{
  test.setTimeout(180000);
+ await page.addInitScript(()=>{Object.defineProperty(window,'showSaveFilePicker',{configurable:true,value:undefined});});
  await page.goto('/#tool-overture-leads');
  await page.locator('select[aria-label="Country"]').selectOption('MT');
  await page.locator('input[aria-label="Business type"]').fill('restaurant');
