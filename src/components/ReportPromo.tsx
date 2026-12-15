@@ -4,6 +4,15 @@ import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
 import { paint, duration } from '../lib/promoCanvas';
 type VideoLength = 5000 | 15000;
+type SaveFileHandle = {
+  createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
+};
+type SavePickerWindow = Window & {
+  showSaveFilePicker?: (options: {
+    suggestedName: string;
+    types: { description: string; accept: Record<string, string[]> }[];
+  }) => Promise<SaveFileHandle>;
+};
 
 async function render(
   scenes: Story,
@@ -142,7 +151,8 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
   const [percent, progress] = useState(0);
   const [exporting, busy] = useState(false);
   const [error, fail] = useState('');
-  const [file, setFile] = useState<{ url: string; extension: string }>();
+  const [file, setFile] = useState<{ url: string; extension: string; blob: Blob }>();
+  const [saveStatus, setSaveStatus] = useState('');
   const job = useRef<AbortController>();
   const pos = useRef(0);
   const go = (n: number) => {
@@ -182,6 +192,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
   function change(value: Story) {
     setFile(undefined);
     fail('');
+    setSaveStatus('');
     setScript(value);
   }
   async function encode() {
@@ -198,6 +209,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
         setFile({
           url: URL.createObjectURL(blob),
           extension: blob.type.includes('mp4') ? 'mp4' : 'webm',
+          blob,
         });
     } catch (e) {
       if (!controller.signal.aborted) fail(e instanceof Error ? e.message : 'Could not create video.');
@@ -205,6 +217,43 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
       busy(false);
       play(false);
       go(lengthMs - 1);
+    }
+  }
+  const filename =
+    brief.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') +
+    '-' +
+    (script.cut + 1) +
+    '-' +
+    lengthMs / 1000 +
+    's' +
+    '.' +
+    (file?.extension ?? 'mp4');
+  async function saveToDevice() {
+    if (!file) return;
+    const picker = (window as SavePickerWindow).showSaveFilePicker;
+    if (!picker) {
+      setSaveStatus('Save dialog unavailable here. Use “Download video” below.');
+      return;
+    }
+    fail('');
+    setSaveStatus('');
+    try {
+      const handle = await picker.call(window, {
+        suggestedName: filename,
+        types: [
+          {
+            description: 'Video file',
+            accept: { 'video/mp4': ['.mp4'], 'video/webm': ['.webm'] },
+          },
+        ],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(file.blob);
+      await writable.close();
+      setSaveStatus('Video saved.');
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
+      fail('The browser could not save this video. Try “Download video” below or use a desktop browser.');
     }
   }
   return (
@@ -256,6 +305,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
               disabled={exporting}
               onChange={(event) => {
                 setFile(undefined);
+                setSaveStatus('');
                 setLengthMs(Number(event.target.value) as VideoLength);
                 progress(0);
                 fail('');
@@ -310,22 +360,14 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
             visible during export.
           </p>
           {file ? (
-            <a
-              className="ea-primary"
-              href={file.url}
-              download={
-                brief.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') +
-                '-' +
-                (script.cut + 1) +
-                '-' +
-                lengthMs / 1000 +
-                's' +
-                '.' +
-                file.extension
-              }
-            >
-              Download video
-            </a>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="ea-primary" onClick={saveToDevice}>
+                Save video as…
+              </button>
+              <a className="ea-secondary" href={file.url} download={filename}>
+                Download video
+              </a>
+            </div>
           ) : (
             <button
               type="button"
@@ -336,6 +378,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
               {exporting ? 'Rendering ' + percent + '%' : 'Export video'}
             </button>
           )}
+          {saveStatus && <p role="status">{saveStatus}</p>}
           {error && <p role="alert">{error}</p>}
         </div>
       </div>
