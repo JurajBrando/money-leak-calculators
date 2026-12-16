@@ -19,6 +19,7 @@ import {
 } from '@/lib/siteReport';
 import { places } from '@/lib/sitePlaces';
 import { downloadToolCsv } from '@/lib/toolCsv';
+import { toolPath } from '@/lib/tools';
 
 const businessFields = [
   ['visits', 'Monthly visits'],
@@ -99,9 +100,9 @@ function commercial(input: Record<string, string>, unit: string): Finding[] {
 
 const leads: Record<string, [string, string]> = {
   'Brand protection': ['Full lookalike comparison', '/#tool-brand-lookalikes'],
-  Conversion: ['Estimate missed leads', '/#tool-missed-lead-calculator'],
+  Conversion: ['Estimate missed leads', toolPath('tool-missed-lead-calculator')],
   Technology: ['Compare software costs', '/compare/'],
-  'Sales economics': ['Check missed inquiries', '/#tool-missed-lead-calculator'],
+  'Sales economics': ['Check missed inquiries', toolPath('tool-missed-lead-calculator')],
   Performance: ['Explore the Lighthouse report', '/#tool-landing-page-check'],
   SEO: ['Open the SEO scorecard', '/#tool-seo-scorecard'],
 };

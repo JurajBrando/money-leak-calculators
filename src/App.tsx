@@ -10,7 +10,8 @@ import OffersHome from '@/components/OffersHome';
 import ResourceView from '@/components/ResourceView';
 import { CALCS, CATEGORIES, getCategory, getCalc } from '@/lib/calculators';
 import { getResource } from '@/lib/resources';
-import { getTool } from '@/lib/tools';
+import { getTool, toolIdFromPath } from '@/lib/tools';
+import ToolLandingPage from './components/ToolLandingPage';
 import FreeCatalogue from '@/components/FreeCatalogue';
 import LegalPage, { legalLinks, type LegalPageId } from '@/components/LegalPage';
 
@@ -60,11 +61,14 @@ interface Route {
   calc: string | null;
   tool: string | null;
   resource: string | null;
+  toolLanding?: boolean;
 }
 
 function routeFromHash(): Route {
   const product = CALCS.find((c) => softwarePath(c.id) === location.pathname);
-  const h = product?.id ?? window.location.hash.replace('#', '');
+  const toolLanding = toolIdFromPath(location.pathname);
+  const hash = window.location.hash.replace('#', '');
+  const h = product?.id ?? (hash || toolLanding || '');
   if (!h || h === 'start') return { home: true, calc: null, tool: null, resource: null };
   if (h === 'free-tools' || h === 'free-resources')
     return {
@@ -76,7 +80,7 @@ function routeFromHash(): Route {
     };
   if (Object.prototype.hasOwnProperty.call(legalLinks, h))
     return { home: false, legal: h as LegalPageId, calc: null, tool: null, resource: null };
-  if (getTool(h)) return { home: false, calc: null, tool: h, resource: null };
+  if (getTool(h)) return { home: false, calc: null, tool: h, resource: null, toolLanding: Boolean(toolLanding) };
   if (getResource(h)) return { home: false, calc: null, tool: null, resource: h };
   return { home: false, calc: CALCS.some((c) => c.id === h) ? h : CALCS[0].id, tool: null, resource: null };
 }
@@ -200,6 +204,8 @@ export default function App() {
           <FreeCatalogue key={route.library} kind={route.library} />
         ) : resource ? (
           <ResourceView key={resource.id} resource={resource} />
+        ) : tool && route.toolLanding ? (
+          <ToolLandingPage tool={tool} />
         ) : tool ? (
           <ToolView tool={tool} />
         ) : (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, BarChart3, BriefcaseBusiness, Calculator, Database, FileSpreadsheet, Globe2, MapPin, Search, ShieldCheck, SlidersHorizontal, Video } from 'lucide-react';
-import { TOOLS } from '@/lib/tools';
+import { TOOLS, toolPath } from '@/lib/tools';
 import { RESOURCES } from '@/lib/resources';
 import { resourceLabel, toolLabel } from '@/lib/labels';
 
@@ -79,7 +79,7 @@ export default function FreeCatalogue({ kind }: { kind: 'tools' | 'resources' })
               <article className="ea-library-card" key={item.id}>
                 <h3>{item.label}</h3>
                 <p>{item.blurb}</p>
-                <a className="ea-action ea-action-secondary" href={'#' + item.id}
+                <a className="ea-action ea-action-secondary" href={tools ? toolPath(item.id) : '#' + item.id}
                   aria-label={(tools ? 'Open ' : 'Get data for ') + item.label}>
                   {tools ? 'Open tool' : 'View downloads'} <ArrowRight size={16} aria-hidden="true" />
                 </a>

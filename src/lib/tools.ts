@@ -257,3 +257,14 @@ export const TOOLS: ToolDef[] = [
 ];
 
 export const getTool = (id: string): ToolDef | undefined => TOOLS.find((t) => t.id === id);
+
+const TOOL_PATHS: Record<string, string> = {
+  'tool-missed-lead-calculator': '/tools/missed-lead-follow-up-calculator/',
+};
+
+const normalizedPath = (path: string) => (path.endsWith('/') ? path : path + '/');
+
+export const toolPath = (id: string): string => TOOL_PATHS[id] ?? '/#' + id;
+
+export const toolIdFromPath = (path: string): string | null =>
+  Object.entries(TOOL_PATHS).find(([, target]) => normalizedPath(path) === target)?.[0] ?? null;

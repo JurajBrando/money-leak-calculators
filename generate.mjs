@@ -14,18 +14,23 @@ try {
   const { titles, discount, guides } = await server.ssrLoadModule('/src/lib/guides.ts');
   const { Pages } = await server.ssrLoadModule('/src/components/Pages.tsx');
   const { default: Home } = await server.ssrLoadModule('/src/components/OffersHome.tsx');
+  const { getTool } = await server.ssrLoadModule('/src/lib/tools.ts');
+  const { default: ToolLandingPage } = await server.ssrLoadModule('/src/components/ToolLandingPage.tsx');
   const origin = 'https://efficientads.eu';
   const template = await readFile('dist/index.html', 'utf8');
   const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   const paths = [discount];
-  async function emit(path, title, description, element) {
+  async function emit(path, title, description, element, socialImage) {
     const url = origin + path;
     const meta = `<title>${escape(title)} | Efficient Ads</title>
       <link rel="canonical" href="${url}">
       <meta name="description" content="${escape(description)}">
       <meta property="og:url" content="${url}">
       <meta property="og:title" content="${escape(title)}">
-      <meta property="og:description" content="${escape(description)}">`;
+      <meta property="og:description" content="${escape(description)}">${socialImage ? `
+      <meta property="og:image" content="${origin}${socialImage.url}">
+      <meta property="og:image:alt" content="${escape(socialImage.alt)}">
+      <meta name="twitter:image" content="${origin}${socialImage.url}">` : ''}`;
     const html = template
       .replace(/<title>[\s\S]*?(?=<meta name="twitter:card")/, () => meta)
       .replace(
@@ -44,6 +49,18 @@ try {
     'Business software and ROI calculators',
     'Compare software by business problem and model costs, savings and potential profit.',
     h(Home),
+  );
+  const missedLeadTool = getTool('tool-missed-lead-calculator');
+  if (!missedLeadTool) throw new Error('Missing missed-lead calculator tool definition.');
+  await emit(
+    '/tools/missed-lead-follow-up-calculator/',
+    'Missed Lead Follow-Up Calculator',
+    'Estimate break-even bookings for better follow-up using your own inquiry counts, booking rate, contribution margin and monthly cost. Export your assumptions and result as a CSV.',
+    h(ToolLandingPage, { tool: missedLeadTool }),
+    {
+      url: '/images/missed-lead-calculator-pin.png',
+      alt: 'Free missed-lead follow-up calculator and CSV report; estimates use your inputs and are not actual results.',
+    },
   );
   for (const calc of CALCS) {
     const path = softwarePath(calc.id);

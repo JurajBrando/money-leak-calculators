@@ -11,6 +11,7 @@ import ResearchSection from '@/components/ResearchSection';
 import { offerPages } from '@/lib/offerPages';
 import { trackTool } from '@/lib/toolAnalytics';
 import { periodLabel, type CalcDef, type FieldDef } from '@/lib/calculators';
+import { toolPath } from '@/lib/tools';
 
 interface CalcViewProps {
   moreCalculators?: ReactNode;
@@ -304,7 +305,7 @@ export default function CalcView({ calc, shareUrl, moreCalculators }: CalcViewPr
                 Referral link. Efficient Ads may earn a commission at no extra cost to you.
               </p>
               {page?.freeTool && (
-                <a className="ea-offer-free" href={'/#' + page.freeTool.id}>
+                <a className="ea-offer-free" href={toolPath(page.freeTool.id)}>
                   {page.freeTool.label}
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
