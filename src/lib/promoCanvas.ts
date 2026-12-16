@@ -5,6 +5,12 @@ const clamp = (n: number) => Math.max(0, Math.min(n, 1));
 const ease = (n: number) => 1 - (1 - clamp(n)) ** 3;
 const tau = Math.PI * 2;
 type C = CanvasRenderingContext2D;
+const sceneTimeline = (outputDuration: number) =>
+  outputDuration === 10000
+    ? [0, 2000, 5500, 7000, 10000]
+    : outputDuration === 5000
+      ? [0, 1000, 2500, 3800, 5000]
+      : [0, 3250, 7600, 11850, 15000];
 // Always measure in the export coordinate system, including the smaller preview.
 export function paint(c: C, s: Story, ms: number, outputDuration = duration) {
   if(s.walkthrough){
@@ -12,7 +18,7 @@ export function paint(c: C, s: Story, ms: number, outputDuration = duration) {
     return paintWalkthrough(c,{...s.walkthrough,hook,actionOne,actionTwo,result,ctaTitle},ms,outputDuration);
   }
   const t = ms / 1000,
-    sceneStarts = outputDuration === 10000 ? [0, 2, 5.5, 7] : outputDuration === 5000 ? [0, 1, 2.5, 3.8] : [0, 3.25, 7.6, 11.85],
+    sceneStarts = sceneTimeline(outputDuration).slice(0, 4).map((value) => value / 1000),
     i = t < sceneStarts[1] ? 0 : t < sceneStarts[2] ? 1 : t < sceneStarts[3] ? 2 : 3;
   const age = t - sceneStarts[i],
     enter = ease(age / 0.48);
@@ -315,7 +321,7 @@ export function paint(c: C, s: Story, ms: number, outputDuration = duration) {
   }
   for (let j = 0; j < 4; j++) {
     box(60 + j * 149, 1088, 137, 6, 3, dark ? '#ffffff44' : '#10241f33');
-    const times = [0, 3.25, 7.6, 11.85, 15];
+    const times = sceneTimeline(outputDuration).map((value) => value / 1000);
     box(
       60 + j * 149,
       1088,
