@@ -2,7 +2,7 @@ import SlideStudio from './SlideStudio';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
-import { paint, duration } from '../lib/promoCanvas';
+import { paint } from '../lib/promoCanvas';
 type VideoLength = 5000 | 10000 | 15000;
 type SaveFileHandle = {
   createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
@@ -32,7 +32,7 @@ async function render(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The browser could not initialize the video canvas.');
   const frames = Math.round((lengthMs / 1000) * 30);
-  const paintFrame = (ms: number) => paint(ctx, scenes, Math.min(duration - 1, (ms / lengthMs) * duration));
+  const paintFrame = (ms: number) => paint(ctx, scenes, Math.min(lengthMs - 1, ms), lengthMs);
   if (window.VideoEncoder) {
     const { Output, BufferTarget, Mp4OutputFormat, CanvasSource, canEncodeVideo } =
       await import('mediabunny');
@@ -180,7 +180,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
     const start = performance.now() - pos.current;
     function draw() {
       const ms = playing ? (performance.now() - start) % lengthMs : pos.current;
-      paint(ctx, script, Math.min(duration - 1, (ms / lengthMs) * duration));
+      paint(ctx, script, Math.min(lengthMs - 1, ms), lengthMs);
       if (playing) {
         go(ms);
         id = requestAnimationFrame(draw);
@@ -347,9 +347,13 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                   onFocus={() => {
                     play(false);
                     const lineTimes = script.walkthrough
-                      ? [900, 6100, 6100, 11200, 11200]
-                      : [850, 4100, 8400, 12800];
-                    go((lineTimes[j] * lengthMs) / 15000);
+                      ? lengthMs === 10000
+                        ? [700, 3000, 5000, 7600, 7600]
+                        : [900, 6100, 6100, 11200, 11200]
+                      : lengthMs === 10000
+                        ? [700, 2800, 5900, 7900]
+                        : [850, 4100, 8400, 12800];
+                    go(lineTimes[j]);
                   }}
                   maxLength={180}
                   onChange={(e) =>

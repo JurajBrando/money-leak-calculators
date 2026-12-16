@@ -2,7 +2,6 @@ import type { PromoStory } from './promoTemplates';
 const WIDTH = 720;
 const HEIGHT = 1280;
 const DURATION = 15_000;
-const SCENE_MS = DURATION / 3;
 const BG = '#0a1917';
 const PANEL = '#132a26';
 const PANEL_2 = '#18352f';
@@ -99,11 +98,17 @@ function drawHeader(ctx: CanvasRenderingContext2D, storyLabel: string, scene: nu
   rounded(ctx, [54, 1222, Math.max(8, 612 * Math.min(progress, 1)), 10], 5, TEAL);
 }
 
-export function paintWalkthrough(ctx: CanvasRenderingContext2D, story: PromoStory, ms: number) {
+export function paintWalkthrough(
+  ctx: CanvasRenderingContext2D,
+  story: PromoStory,
+  ms: number,
+  outputDuration = DURATION,
+) {
   ctx.save();
   ctx.scale(ctx.canvas.width / WIDTH, ctx.canvas.height / HEIGHT);
-  const scene = Math.min(2, Math.floor(ms / SCENE_MS));
-  const local = (ms - scene * SCENE_MS) / 1000;
+  const sceneStarts = outputDuration === 10000 ? [0, 2000, 7000] : outputDuration === 5000 ? [0, 1000, 2500] : [0, 5000, 10000];
+  const scene = ms < sceneStarts[1] ? 0 : ms < sceneStarts[2] ? 1 : 2;
+  const local = (ms - sceneStarts[scene]) / 1000;
   const ease = 1 - Math.exp(-local * 5);
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -113,7 +118,7 @@ export function paintWalkthrough(ctx: CanvasRenderingContext2D, story: PromoStor
   glow.addColorStop(1, 'rgba(10, 25, 23, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  drawHeader(ctx, story.label, scene, ms / DURATION);
+  drawHeader(ctx, story.label, scene, ms / outputDuration);
 
   if (scene === 0) {
     const hook = safeHook(story.hook);

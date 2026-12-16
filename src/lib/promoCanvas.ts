@@ -6,14 +6,15 @@ const ease = (n: number) => 1 - (1 - clamp(n)) ** 3;
 const tau = Math.PI * 2;
 type C = CanvasRenderingContext2D;
 // Always measure in the export coordinate system, including the smaller preview.
-export function paint(c: C, s: Story, ms: number) {
+export function paint(c: C, s: Story, ms: number, outputDuration = duration) {
   if(s.walkthrough){
     const [hook,actionOne,actionTwo,result,ctaTitle] = s.lines;
-    return paintWalkthrough(c,{...s.walkthrough,hook,actionOne,actionTwo,result,ctaTitle},ms);
+    return paintWalkthrough(c,{...s.walkthrough,hook,actionOne,actionTwo,result,ctaTitle},ms,outputDuration);
   }
   const t = ms / 1000,
-    i = t < 3.25 ? 0 : t < 7.6 ? 1 : t < 11.85 ? 2 : 3;
-  const age = t - [0, 3.25, 7.6, 11.85][i],
+    sceneStarts = outputDuration === 10000 ? [0, 2, 5.5, 7] : [0, 3.25, 7.6, 11.85],
+    i = t < sceneStarts[1] ? 0 : t < sceneStarts[2] ? 1 : t < sceneStarts[3] ? 2 : 3;
+  const age = t - sceneStarts[i],
     enter = ease(age / 0.48);
   const ink = '#10241f',
     paper = '#fff9ea',
