@@ -106,8 +106,10 @@ export function paintWalkthrough(
 ) {
   ctx.save();
   ctx.scale(ctx.canvas.width / WIDTH, ctx.canvas.height / HEIGHT);
+  // Give the free tool the largest readable window, while reserving the final
+  // third of a 10-second cut for its destination and one direct CTA.
   const sceneStarts =
-    outputDuration === 10000 ? [0, 2000, 7000] : outputDuration === 5000 ? [0, 1000, 3000] : [0, 5000, 10000];
+    outputDuration === 10000 ? [0, 1800, 6200] : outputDuration === 5000 ? [0, 1000, 3000] : [0, 5000, 10000];
   const scene = ms < sceneStarts[1] ? 0 : ms < sceneStarts[2] ? 1 : 2;
   const local = (ms - sceneStarts[scene]) / 1000;
   const ease = 1 - Math.exp(-local * 5);

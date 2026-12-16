@@ -361,7 +361,7 @@ function Studio({ brief, initial, defaultLengthMs, close }: {
                     play(false);
                     const lineTimes = script.walkthrough
                       ? lengthMs === 10000
-                        ? [700, 3000, 5000, 7600, 7600]
+                        ? [550, 2500, 2500, 6800, 7000]
                         : lengthMs === 5000
                           ? [300, 1300, 1300, 3200, 3200]
                         : [900, 6100, 6100, 11200, 11200]
