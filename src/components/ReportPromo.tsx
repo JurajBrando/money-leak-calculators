@@ -116,7 +116,7 @@ async function render(
   }
 }
 
-export default function ReportPromo(props: Brief) {
+export default function ReportPromo(props: Brief & { defaultLengthMs?: VideoLength }) {
   const [open, setOpen] = useState(false);
   const next = useRef<Cut>(3);
   return (
@@ -131,6 +131,7 @@ export default function ReportPromo(props: Brief) {
             key={JSON.stringify(props)}
             brief={props}
             initial={next.current}
+            defaultLengthMs={props.defaultLengthMs}
             close={(cut) => {
               next.current = ((cut + 1) % cuts.length) as Cut;
               setOpen(false);
@@ -141,13 +142,18 @@ export default function ReportPromo(props: Brief) {
     </>
   );
 }
-function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: (c: Cut) => void }) {
+function Studio({ brief, initial, defaultLengthMs, close }: {
+  brief: Brief;
+  initial: Cut;
+  defaultLengthMs?: VideoLength;
+  close: (c: Cut) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [script, setScript] = useState(() => story(brief, initial));
   const [playing, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [time, seek] = useState(0);
-  const [lengthMs, setLengthMs] = useState<VideoLength>(15000);
+  const [lengthMs, setLengthMs] = useState<VideoLength>(defaultLengthMs ?? 15000);
   const [percent, progress] = useState(0);
   const [exporting, busy] = useState(false);
   const [error, fail] = useState('');
@@ -277,6 +283,11 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
             height="640"
             className="mx-auto max-h-[58dvh] w-auto max-w-full rounded-xl"
           />
+          {script.walkthrough?.path && (
+            <p className="mt-2 break-all text-center text-xs text-slate-600">
+              Final CTA destination: <a className="underline" href={script.walkthrough.path}>{script.walkthrough.path}</a>
+            </p>
+          )}
           <div className="mt-2 flex gap-2">
             <button type="button" disabled={exporting} onClick={() => play(!playing)}>
               {playing ? 'Pause' : 'Play'}

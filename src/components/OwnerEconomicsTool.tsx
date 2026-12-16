@@ -1,4 +1,5 @@
 import ReportCsv from '@/components/ReportCsv';
+import ReportPromo from '@/components/ReportPromo';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { FileField, buttonClass, inputClass } from './LeadMagnetTool';
@@ -299,6 +300,24 @@ export default function OwnerEconomicsTool({ tool }: { tool: ToolDef }) {
         <h2 className="text-2xl font-bold text-slate-950">{tool.title}</h2>
         <p className="mt-2 text-slate-600">{tool.intro}</p>
       </header>
+      {tool.id === 'tool-missed-lead-calculator' && (
+        <div className="mb-5">
+          <ReportPromo
+            defaultLengthMs={10000}
+            spec={{
+              id: tool.id,
+              kind: 'tool',
+              hook: 'How many extra jobs could cover better follow-up?',
+              description: 'Try the free calculator with your own inquiry and booking rates.',
+              path: 'https://efficientads.eu/#tool-missed-lead-calculator',
+            }}
+            title="Missed Lead Follow-Up Calculator"
+            finding="Estimate your break-even booking target."
+            detail="Use your own monthly inquiries, reach rate, booking rate, job value and contribution margin."
+            download="Try the free calculator and CSV."
+          />
+        </div>
+      )}
       {tool.id === 'tool-product-ad-limits' ? <ProductTool /> : <MissedLeadTool />}
     </article>
   );
