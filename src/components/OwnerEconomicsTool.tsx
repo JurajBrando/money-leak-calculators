@@ -274,7 +274,7 @@ function MissedLeadTool() {
       </form>
       {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
       {show && <OwnerReport title="Missed lead estimate" name="missed-lead-estimate.csv"
-        spec={{ kind: 'tool', id: 'tool-missed-lead-calculator', path: '/tools/missed-lead-follow-up-calculator/', inputLabels: fields.map(({ label }) => label) }}
+        spec={{ kind: 'tool', id: 'tool-missed-lead-calculator', path: '/#tool-missed-lead-calculator', inputLabels: fields.map(({ label }) => label) }}
         message={breakEven === null ? 'A positive contribution per ' + unit + ' is needed to cover the cost.'
           : 'You need ' + breakEven + ' extra ' + unit + (breakEven === 1 ? '' : 's') + ' per month to cover follow-up costs.'}
         context={(clinic ? 'Clinic' : 'Home services') + ' · Monthly estimate'}

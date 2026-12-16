@@ -261,7 +261,7 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
   const inputs = (input.inputLabels ?? []).map((value) => safe(value, 34)).filter(Boolean).slice(0, 3);
   const output = safe(finding, 116) || 'Your result is ready to review.';
   const path = input.path ?? (input.id ? `#${input.id}` : /missed lead|appointment|patient|quote|booking/.test(topic)
-    ? '/tools/missed-lead-follow-up-calculator/'
+    ? '/#tool-missed-lead-calculator'
     : '#start');
 
   if (type === 'resource') {
