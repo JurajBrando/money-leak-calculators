@@ -119,6 +119,8 @@ async function render(
 export default function ReportPromo(props: Brief & { defaultLengthMs?: VideoLength }) {
   const [open, setOpen] = useState(false);
   const next = useRef<Cut>(3);
+  const defaultLengthMs =
+    props.defaultLengthMs ?? (/missed lead|appointment|patient|quote|booking/i.test(props.title) ? 10000 : undefined);
   return (
     <>
       <button type="button" className="ea-primary print:hidden" onClick={() => setOpen(true)}>
@@ -131,7 +133,7 @@ export default function ReportPromo(props: Brief & { defaultLengthMs?: VideoLeng
             key={JSON.stringify(props)}
             brief={props}
             initial={next.current}
-            defaultLengthMs={props.defaultLengthMs}
+            defaultLengthMs={defaultLengthMs}
             close={(cut) => {
               next.current = ((cut + 1) % cuts.length) as Cut;
               setOpen(false);

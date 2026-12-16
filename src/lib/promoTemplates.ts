@@ -260,7 +260,9 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
   const query = safe(input.query ?? '', 90);
   const inputs = (input.inputLabels ?? []).map((value) => safe(value, 34)).filter(Boolean).slice(0, 3);
   const output = safe(finding, 116) || 'Your result is ready to review.';
-  const path = input.path ?? (input.id ? `#${input.id}` : '#start');
+  const path = input.path ?? (input.id ? `#${input.id}` : /missed lead|appointment|patient|quote|booking/.test(topic)
+    ? '/tools/missed-lead-follow-up-calculator/'
+    : '#start');
 
   if (type === 'resource') {
     const preset = RESOURCE[rawId];
@@ -537,16 +539,17 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
 
   if (/missed lead|appointment|patient|quote|booking/.test(topic)) {
     return {
-      label: 'FOLLOW-UP CALCULATOR', hook: input.hook || 'How many leads go cold before someone replies?',
-      hookSub: 'Estimate missed bookings from response and follow-up gaps.',
-      cardTitle: 'MISSED INQUIRIES  ·  CLOSE RATE  ·  VALUE',
-      cardSub: 'Use your actual inquiries, booking rate and average job value.',
+      label: 'FREE FOLLOW-UP CALCULATOR', hook: input.hook || 'What would it take to break even on follow-up?',
+      hookSub: 'Use your inquiry counts, booking rate and follow-up cost in the free calculator.',
+      cardTitle: 'TRY YOUR OWN NUMBERS',
+      cardSub: inputs.length ? inputs.join('  ·  ') : 'Missed inquiries  ·  Booking rate  ·  Monthly follow-up cost',
       toolTitle: safe(title, 56), searchLabel: 'YOUR INQUIRY FLOW',
-      searchValue: query || 'Inquiries  ·  Reply time  ·  Booking value',
-      actionOne: 'Enter the calls or appointments you receive.', actionTwo: 'Estimate what better follow-up could recover.',
-      detail: 'A scenario estimate, not a promise of recovered revenue.',
-      journey: 'INPUT  →  ESTIMATE  →  COMPARE', ctaTitle: 'See the value of faster follow-up.',
-      resultLabel: 'YOUR ESTIMATE', result: output, ctaSub: 'Free calculator + CSV estimate. No signup.', path,
+      searchValue: query || 'Inquiries  ·  Recovery rate  ·  Job value  ·  Margin  ·  Cost',
+      actionOne: 'Enter your missed inquiries and expected recovery rate.', actionTwo: 'Compare expected bookings with your break-even target.',
+      detail: 'Scenario estimate only. Your actual results may differ.',
+      journey: 'INPUT  →  ESTIMATE  →  COMPARE', ctaTitle: 'Try the free follow-up calculator.',
+      resultLabel: 'YOUR SCENARIO ESTIMATE', result: output,
+      ctaSub: 'Use the free calculator and download your CSV. No signup.', path,
     };
   }
 
