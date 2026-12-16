@@ -115,7 +115,12 @@ export function paintSlide(canvas: HTMLCanvasElement, slide: Slide, index: numbe
   c.font = 'bold 43px Arial, sans-serif';
   c.fillText('efficientads.eu', 100, 1400);
   c.font = 'bold 32px Arial, sans-serif';
-  c.fillText(slide.path?.replace(/^#/, '/#') || 'NEXT   →', 100, 1460, 399);
+  const nextStep = slide.path
+    ? slide.path.includes('tool-missed-lead-calculator')
+      ? 'GET FREE CALCULATOR →'
+      : 'OPEN FREE RESOURCE →'
+    : 'NEXT   →';
+  c.fillText(nextStep, 100, 1460, 399);
 }
 
 function png(canvas: HTMLCanvasElement) {
