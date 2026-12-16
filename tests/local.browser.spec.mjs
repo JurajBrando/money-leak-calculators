@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
 import JSZip from 'jszip';
 
@@ -58,7 +59,7 @@ test('search tools and downloads have separate catalogs',async({page})=>{
  await expect(page.getByRole('heading',{name:'Free Resources',level:1})).toBeVisible();
  await expect(page.getByRole('link',{name:/Get data for/}).first()).toBeVisible();
 });
-test('missed-lead calculator exports its slideshow and a true 10-second video',async({page})=>{
+test('missed-lead calculator exports its slideshow and a true 10-second video',async({page},testInfo)=>{
  test.setTimeout(180000);
  await page.goto('/#tool-missed-lead-calculator');
  await expect(page.locator('main h2')).toHaveText('How many extra bookings would cover better follow-up?');
@@ -69,7 +70,11 @@ test('missed-lead calculator exports its slideshow and a true 10-second video',a
  const slideDownload=page.waitForEvent('download');
  await slideDialog.getByRole('button',{name:'Download slideshow (ZIP)'}).click();
  const zip=await slideDownload;
- const archive=await JSZip.loadAsync(await readFile(await zip.path()));
+ const zipPath=await zip.path();
+ const mediaDir=testInfo.outputPath('review-assets');
+ await mkdir(mediaDir,{recursive:true});
+ await copyFile(zipPath,join(mediaDir,'missed-lead-calculator-slideshow.zip'));
+ const archive=await JSZip.loadAsync(await readFile(zipPath));
  const pngFiles=Object.keys(archive.files).filter(name=>/^\d\d-.*\.png$/.test(name));
  expect(pngFiles).toHaveLength(5);
  const lastSlide=await archive.file(pngFiles.at(-1)).async('nodebuffer');
@@ -87,7 +92,9 @@ test('missed-lead calculator exports its slideshow and a true 10-second video',a
  await videoDialog.getByRole('link',{name:'Download video'}).click();
  const video=await videoDownload;
  expect(video.suggestedFilename()).toMatch(/-10s\.(mp4|webm)$/);
- const bytes=await readFile(await video.path());
+ const videoPath=await video.path();
+ await copyFile(videoPath,join(mediaDir,video.suggestedFilename()));
+ const bytes=await readFile(videoPath);
  expect(bytes.byteLength).toBeGreaterThan(10000);
  const input=new Input({source:new BufferSource(bytes),formats:ALL_FORMATS});
  try{
