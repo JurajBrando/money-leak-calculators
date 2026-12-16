@@ -546,7 +546,7 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
       actionOne: 'Enter the calls or appointments you receive.', actionTwo: 'Estimate what better follow-up could recover.',
       detail: 'A scenario estimate, not a promise of recovered revenue.',
       journey: 'INPUT  →  ESTIMATE  →  COMPARE', ctaTitle: 'See the value of faster follow-up.',
-      resultLabel: 'YOUR ESTIMATE', result: output, ctaSub: 'Free calculator and report. No signup.', path,
+      resultLabel: 'YOUR ESTIMATE', result: output, ctaSub: 'Free calculator + CSV estimate. No signup.', path,
     };
   }
 
