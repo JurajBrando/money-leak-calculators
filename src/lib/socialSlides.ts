@@ -127,7 +127,12 @@ function png(canvas: HTMLCanvasElement) {
   );
 }
 
-export async function exportSlides(slides: Slide[], title: string, single?: number) {
+export async function exportSlides(
+  slides: Slide[],
+  title: string,
+  single?: number,
+  progress: (percent: number, message: string) => void = () => {},
+) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
@@ -138,14 +143,24 @@ export async function exportSlides(slides: Slide[], title: string, single?: numb
       .slice(0, 64) || 'slides';
   const filename = (n: number) => '0' + (n + 1) + '-' + slug + '.png';
   if (single !== undefined) {
+    progress(15, 'Drawing slide…');
     paintSlide(canvas, slides[single], single);
-    return { blob: await png(canvas), name: filename(single) };
+    const blob = await png(canvas);
+    progress(90, 'Preparing download…');
+    return { blob, name: filename(single) };
   }
+  progress(5, 'Preparing slideshow…');
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   for (const [index, slide] of slides.entries()) {
     paintSlide(canvas, slide, index);
     zip.file(filename(index), await png(canvas));
+    progress(10 + Math.round(((index + 1) / slides.length) * 65), `Rendering slide ${index + 1} of ${slides.length}…`);
   }
-  return { blob: await zip.generateAsync({ type: 'blob' }), name: slug + '-slides.zip' };
+  const blob = await zip.generateAsync(
+    { type: 'blob' },
+    (metadata) => progress(75 + Math.round(metadata.percent * 0.15), 'Packing ZIP…'),
+  );
+  progress(95, 'Preparing download…');
+  return { blob, name: slug + '-slides.zip' };
 }
