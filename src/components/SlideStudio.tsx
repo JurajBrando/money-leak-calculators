@@ -22,6 +22,8 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
   const [slides, setSlides] = useState(() => makeSlides(brief));
   const [index, select] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const slide = slides[index];
   useEffect(() => {
@@ -39,9 +41,14 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
   }, [slide, index]);
   async function save(single?: number) {
     setBusy(true);
+    setProgress(0);
+    setStatus('Starting…');
     setError('');
     try {
-      const file = await exportSlides(slides, brief.title, single);
+      const file = await exportSlides(slides, brief.title, single, (percent, message) => {
+        setProgress(percent);
+        setStatus(message);
+      });
       if (!dialog.current?.open) return;
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file.blob);
@@ -50,8 +57,11 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    } catch {
-      setError('Download failed. Try saving one slide at a time.');
+      setProgress(100);
+      setStatus('Download requested. Check your browser downloads.');
+    } catch (reason) {
+      setStatus('');
+      setError(reason instanceof Error ? `Could not prepare slideshow: ${reason.message}` : 'Could not prepare the slideshow. Try saving one slide at a time.');
     } finally {
       setBusy(false);
     }
@@ -122,7 +132,7 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
               className="ea-primary"
               onClick={() => save()}
             >
-              {busy ? 'Preparing…' : 'Download slideshow (ZIP)'}
+              {busy ? `Preparing ${progress}%` : 'Download slideshow (ZIP)'}
             </button>
             <button
               type="button"
@@ -130,13 +140,14 @@ function Editor({ brief, close }: { brief: Brief; close: () => void }) {
               className="ea-secondary"
               onClick={() => save(index)}
             >
-              Download slide {index + 1} (PNG)
+              {busy ? `Preparing ${progress}%` : `Download slide ${index + 1} (PNG)`}
             </button>
           </div>
           <small>1080 × 1920 px · Created on this device</small>
           {(error || invalid !== -1) && (
             <p role="alert">{error || 'Add a headline to slide ' + (invalid + 1) + '.'}</p>
           )}
+          {status && <p role="status">{status}</p>}
         </div>
       </div>
     </dialog>

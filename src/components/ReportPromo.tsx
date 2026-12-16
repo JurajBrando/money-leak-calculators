@@ -2,8 +2,8 @@ import SlideStudio from './SlideStudio';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { story, cuts, type Cut, type Brief, type Story } from '../lib/promoStory';
-import { paint, duration } from '../lib/promoCanvas';
-type VideoLength = 5000 | 15000;
+import { paint } from '../lib/promoCanvas';
+type VideoLength = 5000 | 10000 | 15000;
 type SaveFileHandle = {
   createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
 };
@@ -32,7 +32,7 @@ async function render(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The browser could not initialize the video canvas.');
   const frames = Math.round((lengthMs / 1000) * 30);
-  const paintFrame = (ms: number) => paint(ctx, scenes, Math.min(duration - 1, (ms / lengthMs) * duration));
+  const paintFrame = (ms: number) => paint(ctx, scenes, Math.min(lengthMs - 1, ms), lengthMs);
   if (window.VideoEncoder) {
     const { Output, BufferTarget, Mp4OutputFormat, CanvasSource, canEncodeVideo } =
       await import('mediabunny');
@@ -116,13 +116,15 @@ async function render(
   }
 }
 
-export default function ReportPromo(props: Brief) {
+export default function ReportPromo(props: Brief & { defaultLengthMs?: VideoLength }) {
   const [open, setOpen] = useState(false);
   const next = useRef<Cut>(3);
+  const defaultLengthMs =
+    props.defaultLengthMs ?? (/missed lead|appointment|patient|quote|booking/i.test(props.title) ? 10000 : undefined);
   return (
     <>
       <button type="button" className="ea-primary print:hidden" onClick={() => setOpen(true)}>
-        Create 15-second video
+        Create promotional video
       </button>
       <SlideStudio brief={props} />
       {open &&
@@ -131,6 +133,7 @@ export default function ReportPromo(props: Brief) {
             key={JSON.stringify(props)}
             brief={props}
             initial={next.current}
+            defaultLengthMs={defaultLengthMs}
             close={(cut) => {
               next.current = ((cut + 1) % cuts.length) as Cut;
               setOpen(false);
@@ -141,13 +144,18 @@ export default function ReportPromo(props: Brief) {
     </>
   );
 }
-function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: (c: Cut) => void }) {
+function Studio({ brief, initial, defaultLengthMs, close }: {
+  brief: Brief;
+  initial: Cut;
+  defaultLengthMs?: VideoLength;
+  close: (c: Cut) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [script, setScript] = useState(() => story(brief, initial));
   const [playing, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [time, seek] = useState(0);
-  const [lengthMs, setLengthMs] = useState<VideoLength>(15000);
+  const [lengthMs, setLengthMs] = useState<VideoLength>(defaultLengthMs ?? 15000);
   const [percent, progress] = useState(0);
   const [exporting, busy] = useState(false);
   const [error, fail] = useState('');
@@ -180,7 +188,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
     const start = performance.now() - pos.current;
     function draw() {
       const ms = playing ? (performance.now() - start) % lengthMs : pos.current;
-      paint(ctx, script, Math.min(duration - 1, (ms / lengthMs) * duration));
+      paint(ctx, script, Math.min(lengthMs - 1, ms), lengthMs);
       if (playing) {
         go(ms);
         id = requestAnimationFrame(draw);
@@ -277,6 +285,11 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
             height="640"
             className="mx-auto max-h-[58dvh] w-auto max-w-full rounded-xl"
           />
+          {script.walkthrough?.path && (
+            <p className="mt-2 break-all text-center text-xs text-slate-600">
+              Final CTA destination: <a className="underline" href={script.walkthrough.path}>{script.walkthrough.path}</a>
+            </p>
+          )}
           <div className="mt-2 flex gap-2">
             <button type="button" disabled={exporting} onClick={() => play(!playing)}>
               {playing ? 'Pause' : 'Play'}
@@ -313,6 +326,7 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
               }}
             >
               <option value={5000}>5 seconds · quick story</option>
+              <option value={10000}>10 seconds · focused story</option>
               <option value={15000}>15 seconds · full walkthrough</option>
             </select>
           </label>
@@ -345,7 +359,18 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                   value={value}
                   onFocus={() => {
                     play(false);
-                    go((script.walkthrough ? [900, 6100, 6100, 11200, 11200] : [850, 4100, 8400, 12800])[j]);
+                    const lineTimes = script.walkthrough
+                      ? lengthMs === 10000
+                        ? [550, 2500, 2500, 6800, 7000]
+                        : lengthMs === 5000
+                          ? [300, 1300, 1300, 3200, 3200]
+                        : [900, 6100, 6100, 11200, 11200]
+                      : lengthMs === 10000
+                        ? [700, 2800, 5900, 7900]
+                        : lengthMs === 5000
+                          ? [300, 1500, 2800, 4100]
+                        : [850, 4100, 8400, 12800];
+                    go(lineTimes[j]);
                   }}
                   maxLength={180}
                   onChange={(e) =>

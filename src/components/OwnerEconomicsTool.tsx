@@ -1,4 +1,5 @@
 import ReportCsv from '@/components/ReportCsv';
+import ReportPromo from '@/components/ReportPromo';
 import { trackTool } from '@/lib/toolAnalytics';
 import { useState, type FormEvent } from 'react';
 import { FileField, buttonClass, inputClass } from './LeadMagnetTool';
@@ -24,7 +25,7 @@ function NumberField({ label, value, set, max, step = '0.01', required = true }:
   );
 }
 
-function OwnerReport({ title, message, context, header, rows, children, name }: {
+function OwnerReport({ title, message, context, header, rows, children, name, spec }: {
   title: string;
   message: string;
   context: string;
@@ -32,6 +33,7 @@ function OwnerReport({ title, message, context, header, rows, children, name }: 
   rows: string[][];
   children: React.ReactNode;
   name: string;
+  spec?: import('@/lib/promoTemplates').PromoStoryInput;
 }) {
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">
@@ -39,7 +41,7 @@ function OwnerReport({ title, message, context, header, rows, children, name }: 
       <p className="mt-1 break-words text-sm text-slate-600">{context}</p>
       <p role="status" className="my-3 font-semibold">{message}</p>
       <div className="mb-4 flex flex-wrap gap-2 print:hidden">
-        <ReportCsv name={name.replace(/\.csv$/, '')} title={title} header={header} rows={rows} summary={message} context={context} />
+        <ReportCsv name={name.replace(/\.csv$/, '')} title={title} header={header} rows={rows} summary={message} context={context} spec={spec} />
       </div>
       {rows.length > 25 && <p className="text-sm text-slate-600">Showing 25 rows. The CSV includes all results.</p>}
       <div className="overflow-x-auto">
@@ -272,6 +274,7 @@ function MissedLeadTool() {
       </form>
       {error && <p role="alert" className="mt-3 text-red-800">{error}</p>}
       {show && <OwnerReport title="Missed lead estimate" name="missed-lead-estimate.csv"
+        spec={{ kind: 'tool', id: 'tool-missed-lead-calculator', path: '/#tool-missed-lead-calculator', inputLabels: fields.map(({ label }) => label) }}
         message={breakEven === null ? 'A positive contribution per ' + unit + ' is needed to cover the cost.'
           : 'You need ' + breakEven + ' extra ' + unit + (breakEven === 1 ? '' : 's') + ' per month to cover follow-up costs.'}
         context={(clinic ? 'Clinic' : 'Home services') + ' · Monthly estimate'}
@@ -299,6 +302,25 @@ export default function OwnerEconomicsTool({ tool }: { tool: ToolDef }) {
         <h2 className="text-2xl font-bold text-slate-950">{tool.title}</h2>
         <p className="mt-2 text-slate-600">{tool.intro}</p>
       </header>
+      {tool.id === 'tool-missed-lead-calculator' && (
+        <div className="mb-5">
+          <ReportPromo
+            defaultLengthMs={10000}
+            spec={{
+              id: tool.id,
+              kind: 'tool',
+              hook: 'How many recovered bookings cover follow-up cost?',
+              description:
+                'Enter your inquiry volume, recovery rate and follow-up cost to find your break-even booking target.',
+              path: 'https://efficientads.eu/#tool-missed-lead-calculator',
+            }}
+            title="Missed Lead Follow-Up Calculator"
+            finding="See the bookings needed to cover follow-up cost."
+            detail="Use your own monthly inquiries, reach rate, booking rate, job value and contribution margin."
+            download="Calculate your break-even target and download the CSV. Free."
+          />
+        </div>
+      )}
       {tool.id === 'tool-product-ad-limits' ? <ProductTool /> : <MissedLeadTool />}
     </article>
   );

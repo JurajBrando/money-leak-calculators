@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
+import JSZip from 'jszip';
 
 const open=async(page,id)=>{await page.goto('/#tool-'+id);await expect(page.locator('main h2')).toBeVisible();};
 const run=async(page)=>{await page.getByRole('button',{name:'Run tool',exact:true}).click();await expect(page.getByRole('status')).toBeVisible();};
@@ -55,4 +58,52 @@ test('search tools and downloads have separate catalogs',async({page})=>{
  await page.getByRole('link',{name:'Resources',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Free Resources',level:1})).toBeVisible();
  await expect(page.getByRole('link',{name:/Get data for/}).first()).toBeVisible();
+});
+test('missed-lead calculator exports its slideshow and a true 10-second video',async({page},testInfo)=>{
+ test.setTimeout(180000);
+ await page.goto('/#tool-missed-lead-calculator');
+ await expect(page.locator('main h2')).toHaveText('How many extra bookings would cover better follow-up?');
+
+ await page.getByRole('button',{name:'Create slideshow'}).click();
+ const slideDialog=page.getByRole('dialog',{name:'Slideshow studio'});
+ await expect(slideDialog).toBeVisible();
+ const slideDownload=page.waitForEvent('download');
+ await slideDialog.getByRole('button',{name:'Download slideshow (ZIP)'}).click();
+ const zip=await slideDownload;
+ const zipPath=await zip.path();
+ const mediaDir=testInfo.outputPath('review-assets');
+ await mkdir(mediaDir,{recursive:true});
+ await copyFile(zipPath,join(mediaDir,'missed-lead-calculator-slideshow.zip'));
+ const archive=await JSZip.loadAsync(await readFile(zipPath));
+ const pngFiles=Object.keys(archive.files).filter(name=>/^\d\d-.*\.png$/.test(name));
+ expect(pngFiles).toHaveLength(5);
+ const lastSlide=await archive.file(pngFiles.at(-1)).async('nodebuffer');
+ expect(lastSlide.subarray(1,4).toString()).toBe('PNG');
+ await slideDialog.getByRole('button',{name:'Close'}).click();
+
+ await page.getByRole('button',{name:'Create promotional video'}).click();
+ const videoDialog=page.getByRole('dialog',{name:'Video studio'});
+ await expect(videoDialog.getByLabel('Video length')).toHaveValue('10000');
+ const destination=videoDialog.getByRole('link',{name:'https://efficientads.eu/#tool-missed-lead-calculator'});
+ await expect(destination).toHaveAttribute('href','https://efficientads.eu/#tool-missed-lead-calculator');
+ await videoDialog.getByRole('button',{name:'Export video'}).click();
+ await expect(videoDialog.getByRole('link',{name:'Download video'})).toBeVisible({timeout:150000});
+ const videoDownload=page.waitForEvent('download');
+ await videoDialog.getByRole('link',{name:'Download video'}).click();
+ const video=await videoDownload;
+ expect(video.suggestedFilename()).toMatch(/-10s\.(mp4|webm)$/);
+ const videoPath=await video.path();
+ await copyFile(videoPath,join(mediaDir,video.suggestedFilename()));
+ const bytes=await readFile(videoPath);
+ expect(bytes.byteLength).toBeGreaterThan(10000);
+ const input=new Input({source:new BufferSource(bytes),formats:ALL_FORMATS});
+ try{
+  const duration=await input.computeDuration();
+  expect(duration).toBeGreaterThan(9.8);
+  expect(duration).toBeLessThan(10.2);
+  const track=await input.getPrimaryVideoTrack();
+  expect(track).not.toBeNull();
+  expect(await track.getDisplayWidth()).toBe(720);
+  expect(await track.getDisplayHeight()).toBe(1280);
+ }finally{await input.dispose();}
 });
