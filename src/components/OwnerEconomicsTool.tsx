@@ -6,6 +6,7 @@ import { readToolCsv } from '@/lib/toolCsv';
 import type { Csv } from '@/lib/datasets';
 import { detectProductColumns, discountScenario, productFields, productMargins, type ProductColumns } from '@/lib/ownerEconomics';
 import type { ToolDef } from '@/lib/tools';
+import { softwarePath } from '@/lib/buyer';
 
 function NumberField({ label, value, set, max, step = '0.01', required = true }: {
   label: string;
@@ -284,9 +285,12 @@ function MissedLeadTool() {
         ]}>
         <h4 className="font-semibold">Next steps</h4>
         <p>Compare the break-even target with your expected extra bookings. Track callbacks and bookings for a month to replace estimates with actual rates.</p>
-        <a className="mt-2 inline-block text-teal-900 underline print:hidden" href={clinic ? '#dermis' : '#quoteiq'}>
+        <a className="mt-2 inline-block text-teal-900 underline print:hidden" href={softwarePath(clinic ? 'dermis' : 'quoteiq')}>
           {clinic ? 'Explore Dermis for clinic follow-up' : 'Explore QuoteIQ for job follow-up'}
         </a>
+        <p className="mt-1 text-xs text-slate-600">
+          Referral link. Efficient Ads may earn a commission at no extra cost to you.
+        </p>
       </OwnerReport>}
     </>
   );

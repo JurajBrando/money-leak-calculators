@@ -14,6 +14,8 @@ try {
   const { titles, discount, guides } = await server.ssrLoadModule('/src/lib/guides.ts');
   const { Pages } = await server.ssrLoadModule('/src/components/Pages.tsx');
   const { default: Home } = await server.ssrLoadModule('/src/components/OffersHome.tsx');
+  const { getTool } = await server.ssrLoadModule('/src/lib/tools.ts');
+  const { default: ToolLandingPage } = await server.ssrLoadModule('/src/components/ToolLandingPage.tsx');
   const origin = 'https://efficientads.eu';
   const template = await readFile('dist/index.html', 'utf8');
   const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -44,6 +46,14 @@ try {
     'Business software and ROI calculators',
     'Compare software by business problem and model costs, savings and potential profit.',
     h(Home),
+  );
+  const missedLeadTool = getTool('tool-missed-lead-calculator');
+  if (!missedLeadTool) throw new Error('Missing missed-lead calculator tool definition.');
+  await emit(
+    '/tools/missed-lead-follow-up-calculator/',
+    'Missed Lead Follow-Up Calculator',
+    'Estimate break-even bookings for better follow-up using your own inquiry counts, booking rate, contribution margin and monthly cost. Export your assumptions and result as a CSV.',
+    h(ToolLandingPage, { tool: missedLeadTool }),
   );
   for (const calc of CALCS) {
     const path = softwarePath(calc.id);
