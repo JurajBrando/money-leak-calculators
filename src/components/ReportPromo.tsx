@@ -349,9 +349,13 @@ function Studio({ brief, initial, close }: { brief: Brief; initial: Cut; close: 
                     const lineTimes = script.walkthrough
                       ? lengthMs === 10000
                         ? [700, 3000, 5000, 7600, 7600]
+                        : lengthMs === 5000
+                          ? [300, 1300, 1300, 3200, 3200]
                         : [900, 6100, 6100, 11200, 11200]
                       : lengthMs === 10000
                         ? [700, 2800, 5900, 7900]
+                        : lengthMs === 5000
+                          ? [300, 1500, 2800, 4100]
                         : [850, 4100, 8400, 12800];
                     go(lineTimes[j]);
                   }}

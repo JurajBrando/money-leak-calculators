@@ -12,7 +12,7 @@ export function paint(c: C, s: Story, ms: number, outputDuration = duration) {
     return paintWalkthrough(c,{...s.walkthrough,hook,actionOne,actionTwo,result,ctaTitle},ms,outputDuration);
   }
   const t = ms / 1000,
-    sceneStarts = outputDuration === 10000 ? [0, 2, 5.5, 7] : [0, 3.25, 7.6, 11.85],
+    sceneStarts = outputDuration === 10000 ? [0, 2, 5.5, 7] : outputDuration === 5000 ? [0, 1, 2.5, 3.8] : [0, 3.25, 7.6, 11.85],
     i = t < sceneStarts[1] ? 0 : t < sceneStarts[2] ? 1 : t < sceneStarts[3] ? 2 : 3;
   const age = t - sceneStarts[i],
     enter = ease(age / 0.48);
