@@ -260,9 +260,8 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
   const query = safe(input.query ?? '', 90);
   const inputs = (input.inputLabels ?? []).map((value) => safe(value, 34)).filter(Boolean).slice(0, 3);
   const output = safe(finding, 116) || 'Your result is ready to review.';
-  const path = input.path ?? (input.id ? `#${input.id}` : /missed lead|appointment|patient|quote|booking/.test(topic)
-    ? '/#tool-missed-lead-calculator'
-    : '#start');
+  const followUpTopic = /missed lead|appointment|patient|quote|booking/.test(topic);
+  const path = input.path ?? (input.id ? `#${input.id}` : followUpTopic ? '/#tool-missed-lead-calculator' : '#start');
 
   if (type === 'resource') {
     const preset = RESOURCE[rawId];
@@ -480,7 +479,7 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
     };
   }
 
-  if (/profitability|profitable|break-even|margin/.test(topic)) {
+  if (!followUpTopic && /profitability|profitable|break-even|margin/.test(topic)) {
     return {
       label: 'PROFIT CALCULATOR', hook: input.hook || 'Are your sales covering every cost?',
       hookSub: 'Separate revenue, direct costs and operating expenses.',
@@ -537,7 +536,7 @@ function makeDefault(title: string, finding: string, input: PromoStoryInput): Pr
     };
   }
 
-  if (/missed lead|appointment|patient|quote|booking/.test(topic)) {
+  if (followUpTopic) {
     return {
       label: 'FREE FOLLOW-UP CALCULATOR', hook: input.hook || 'What would it take to break even on follow-up?',
       hookSub: 'Use your inquiry counts, booking rate and follow-up cost in the free calculator.',
