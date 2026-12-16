@@ -309,14 +309,15 @@ export default function OwnerEconomicsTool({ tool }: { tool: ToolDef }) {
             spec={{
               id: tool.id,
               kind: 'tool',
-              hook: 'Could better follow-up pay for itself?',
-              description: 'Try the free calculator with your own inquiry and booking rates.',
+              hook: 'How many recovered bookings cover follow-up cost?',
+              description:
+                'Enter your inquiry volume, recovery rate and follow-up cost to find your break-even booking target.',
               path: 'https://efficientads.eu/#tool-missed-lead-calculator',
             }}
             title="Missed Lead Follow-Up Calculator"
-            finding="Estimate your break-even booking target."
+            finding="See the bookings needed to cover follow-up cost."
             detail="Use your own monthly inquiries, reach rate, booking rate, job value and contribution margin."
-            download="Try the free calculator and export your CSV."
+            download="Calculate your break-even target and download the CSV. Free."
           />
         </div>
       )}
