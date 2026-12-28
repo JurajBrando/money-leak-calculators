@@ -76,7 +76,9 @@ try {
     await emit(
       path,
       title,
-      guide?.intro ?? title + '. Explore business tools, pricing assumptions and practical alternatives.',
+      (path === '/free-trials/' &&
+        'Compare the free plans, trials and credits of 41 business tools, with the main limit or cost behind each one.') ||
+        (guide?.intro ?? title + '. Explore business tools, pricing assumptions and practical alternatives.'),
       h(Pages, { path }),
     );
   }
