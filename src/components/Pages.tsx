@@ -4,6 +4,7 @@ import { CALCS, getCalc } from '@/lib/calculators';
 import { reviews, softwarePath } from '@/lib/buyer';
 import { offerPages } from '@/lib/offerPages';
 import { Mark } from './Buyer';
+import FreeOptions from './FreeOptions';
 
 import {guides,discount,titles} from '@/lib/guides';
 
@@ -198,6 +199,7 @@ export function Pages({ path, query = '' }: { path: string; query?: string }) {
           </p>
         </article>
       )}
+      {path === '/free-trials/' && <FreeOptions />}
       {path === '/compare/' && (
         <>
           <Finder />

@@ -447,7 +447,7 @@ export const saveCalcs: CalcDef[] = [
     cta: {
       text: 'FLOWii puts CRM, projects, invoicing, finances, attendance and stock in one account, priced per user, with a 30-day trial and no card.',
       btn: 'Start a free FLOWii trial',
-      url: 'https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fwww.flowii.com',
+      url: 'https://app.flowii.com/Affiliate/Register?aog=TWPAITtUgkebNmAIt1S5Yg&ru=http%3A%2F%2Fapp.flowii.com%2FAccount%2FRegister',
     },
   },
 ];

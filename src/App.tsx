@@ -116,6 +116,7 @@ export default function App() {
   const links = [
     ['Website report', '/website-report/'],
     ['Calculators', '/software/'],
+    ['Free trials', '/free-trials/'],
     ['Free tools', '/#free-tools'],
     ['Resources', '/#free-resources'],
     ['About', '/about/'],

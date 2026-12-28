@@ -62,5 +62,6 @@ export const titles: Record<string, string> = {
   '/about/': 'About Efficient Ads',
   '/compare/': 'Find and compare business software',
   '/software/': 'Software calculators by business goal',
+  '/free-trials/': 'Free plans, trials and credits for business software',
   ...Object.fromEntries(guides.map((g) => ['/guides/' + g.slug + '/', g.title])),
 };
