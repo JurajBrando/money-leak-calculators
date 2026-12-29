@@ -1,3 +1,4 @@
+import { marketing } from './marketing';
 import { parse } from 'tldts';
 import { readLandingPageReport } from './landingPageReport';
 
@@ -49,6 +50,7 @@ export interface Finding {
   owner: string;
 }
 export type Batch = {
+  query?: string;
   reviewCount?: number;
   replySample?: { total: number; replied: number };
   source: string;
@@ -577,24 +579,24 @@ export async function brand(t: Target, signal: AbortSignal): Promise<Batch> {
 }
 
 // A template keeps uploaded markup inert. Never attach these nodes to the active document.
-export function savedPage(markup: string, t: Target): Batch {
+export function savedPage(markup: string, t: Target, source = 'Saved HTML'): Batch {
   const template = document.createElement('template');
   template.innerHTML = markup;
   const root = template.content;
-  const source = 'Saved HTML';
-  const findings: Finding[] = [];
+
   const count = (selector: string) => root.querySelectorAll(selector).length;
   if (!count('title,h1,a,main,p')) throw Error('Choose a saved HTML page for this website.');
   const canonical = root.querySelector('link[rel="canonical"]')?.getAttribute('href');
   if (canonical && hostKey(new URL(canonical, t.url).href) !== hostKey(t.host))
     throw Error('The saved page has a different canonical host.');
+  const { findings, query, shop } = marketing(root, source);
   const check = (area: string, name: string, n: number, action: string, good = n > 0) =>
     findings.push(
       finding(
         area,
         name,
         good ? 'Observed' : 'Review',
-        n + ' in saved markup',
+        n + ' in homepage HTML',
         action,
         source,
         area === 'SEO' ? 'Search lead' : 'Marketing',
@@ -623,7 +625,7 @@ export function savedPage(markup: string, t: Target): Batch {
   check(
     'Conversion',
     'Direct contact paths',
-    count('a[href^="mailto:"],a[href^="tel:"]'),
+    count('a[href^="mailto:"],a[href^="tel:"],a[href*="contact" i]'),
     'Verify that visitors can reach a person, especially on mobile. Check alternative contact options.',
   );
   const forms = Array.from(root.querySelectorAll('form'));
@@ -632,6 +634,7 @@ export function savedPage(markup: string, t: Target): Batch {
     'Forms',
     forms.length,
     'Check the shortest route to a quote. Embedded schedulers or scripts may supply a separate path.',
+    shop || forms.length > 0,
   );
   const longest = Math.max(
     0,
@@ -664,6 +667,7 @@ export function savedPage(markup: string, t: Target): Batch {
     'Pricing links',
     links.filter((x) => /pricing|plans|rates|request a quote/i.test(x)).length,
     'Check whether buyers can find pricing or a clear route to a quote.',
+    shop || links.some(x => /pricing|plans|rates|request a quote/i.test(x)),
   );
   check(
     'Buyer confidence',
@@ -674,6 +678,40 @@ export function savedPage(markup: string, t: Target): Batch {
   return {
     source,
     findings,
-    note: 'User-selected page. Text checks use English keywords. Dynamic elements and other languages can be missed. Five required fields is a review prompt only.',
+    query,
+    note: 'Homepage sample. Technology markers do not verify active tracking. Text checks use English keywords. Dynamic elements and other languages can be missed. Five required fields is a review prompt only.',
   };
+}
+
+export async function homepage(t: Target, signal: AbortSignal): Promise<Batch> {
+  const options = { credentials: 'omit', referrerPolicy: 'no-referrer' } as const;
+  async function read(response: Response, source: string) {
+    if (!response.ok || !response.body) throw Error('Homepage unavailable.');
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let markup = '';
+    let bytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 4000000) {
+        await reader.cancel();
+        throw Error('Homepage exceeds 4 MB.');
+      }
+      markup += decoder.decode(value, { stream: true });
+    }
+    return savedPage(markup + decoder.decode(), t, source);
+  }
+  try {
+    const direct = await fetch(t.url, { ...options, signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]) });
+    if (hostKey(direct.url) !== hostKey(t.host)) throw Error('Different website.');
+    return await read(direct, 'Homepage HTML');
+  } catch {
+    signal.throwIfAborted();
+    const response = await fetch('https://r.jina.ai/' + t.url, {
+      ...options, signal, headers: { 'X-Return-Format': 'html' },
+    });
+    return read(response, 'Homepage HTML via Jina Reader');
+  }
 }

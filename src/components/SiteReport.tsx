@@ -8,6 +8,7 @@ import { ArrowRight, FileDown, Globe2, Printer } from 'lucide-react';
 import {
   website,
   brand,
+  homepage,
   technology,
   emailTrust,
   pageSpeed,
@@ -142,7 +143,7 @@ const labels = [
   'Mobile audit',
   'Desktop audit',
   'Business technology',
-  'Brand matches',
+  'Homepage',
   'Email routing',
   'Sender authentication',
   'Domain email policy',
@@ -150,12 +151,18 @@ const labels = [
 ];
 type Entry = { label: string; batch?: Batch; error?: string };
 const empty: Record<string, string> = {};
+function priority(f: Finding) {
+  if (f.area === 'Marketing' || f.area === 'Google reviews') return 0;
+  if (f.status === 'Fix' || f.area === 'Conversion' || f.area === 'Buyer confidence') return 1;
+  return f.area === 'Page scores' || f.area === 'Email trust' ? 3 : 2;
+}
 function message(e: unknown) {
   if (e instanceof TypeError) return 'Provider unreachable. Check the connection or try again later.';
   return e instanceof Error ? e.message : 'Source unavailable.';
 }
 export default function SiteReport() {
   const [sheet, update] = useState(blank);
+  const [checkBrand, setCheckBrand] = useState(false);
   const [offline, setOffline] = useState(false);
   const [showOffers, include] = useState(false);
   const [address, setAddress] = useState('');
@@ -202,17 +209,31 @@ export default function SiteReport() {
       setEntries([]);
       return;
     }
-    setEntries(labels.map((label) => ({ label })));
+    const sources = checkBrand ? [...labels, 'Brand matches'] : labels;
+    setEntries(sources.map((label) => ({ label })));
+    const page = homepage(t, AbortSignal.any([control.signal, AbortSignal.timeout(30000)]));
     const jobs = [
       (s: AbortSignal) => pageSpeed(t, 'mobile', s),
       (s: AbortSignal) => pageSpeed(t, 'desktop', s),
       (s: AbortSignal) => technology(t, s),
-      (s: AbortSignal) => brand(t, s),
+      () => page,
       ...(['MX', 'SPF', 'DMARC'] as const).map((kind) => (s: AbortSignal) => emailTrust(t, kind, s)),
-      (s: AbortSignal) => places(t.host, s),
+      async (s: AbortSignal) => {
+        const query = import.meta.env.VITE_MAPS_BROWSER_KEY
+          ? await page.then(
+              (b) => b.query,
+              () => undefined,
+            )
+          : undefined;
+        return places(t.host, s, query);
+      },
+      ...(checkBrand ? [(s: AbortSignal) => brand(t, s)] : []),
     ];
     jobs.forEach(async (job, i) => {
-      const signal = AbortSignal.any([control.signal, AbortSignal.timeout(i < 2 ? 65000 : 20000)]);
+      const signal = AbortSignal.any([
+        control.signal,
+        AbortSignal.timeout(i < 2 ? 65000 : sources[i] === 'Google Maps' ? 50000 : 32000),
+      ]);
       let entry: Entry;
       try {
         const batch = await Promise.race([
@@ -223,9 +244,9 @@ export default function SiteReport() {
             }),
           ),
         ]);
-        entry = { label: labels[i], batch };
+        entry = { label: sources[i], batch };
       } catch (e) {
-        entry = { label: labels[i], error: message(e) };
+        entry = { label: sources[i], error: message(e) };
       }
       if (active.current === control && !control.signal.aborted)
         setEntries((prev) => prev.map((r, j) => (i === j ? entry : r)));
@@ -253,8 +274,16 @@ export default function SiteReport() {
   }
   const publicOnly = healthcare(sheet.profile.segment);
   const localReviews = publicOnly && local.reviews?.replySample ? undefined : local.reviews;
+  const importedPage = !publicOnly && local.html;
+  const pageEntry = entries.find((e) => e.label === 'Homepage');
+  const page = importedPage || pageEntry?.batch;
+  const maps = entries.find((e) => e.label === 'Google Maps');
   const batches = [
-    ...entries.flatMap((e) => (e.batch && !(localReviews && e.label === 'Google Maps') ? [e.batch] : [])),
+    ...entries.flatMap((e) =>
+      e.batch && !(importedPage && e.label === 'Homepage') && !(localReviews && e.label === 'Google Maps')
+        ? [e.batch]
+        : [],
+    ),
     ...Object.values(local).filter((batch) => !publicOnly || batch === localReviews),
   ];
   const inconsistent =
@@ -296,10 +325,11 @@ export default function SiteReport() {
     .filter((f) => f.status !== 'Observed')
     .sort((a, b) => Number(b.status === 'Fix') - Number(a.status === 'Fix'));
   const priorities = [...issues]
-    .sort((a, b) => Number(a.area === 'Page scores') - Number(b.area === 'Page scores'))
+    .filter((f) => f.area !== 'Brand protection')
+    .sort((a, b) => priority(a) - priority(b))
     .filter((f, i, sorted) => sorted.findIndex((x) => x.name === f.name) === i)
     .slice(0, 3);
-  const groups = [...new Set(findings.map((f) => f.area))];
+  const groups = [...new Set(findings.map((f) => f.area))].filter((area) => area !== 'Marketing');
   function csv() {
     const rows = findings
       .filter((f) => f.source !== 'Google Maps')
@@ -338,8 +368,8 @@ export default function SiteReport() {
         <div className="eyebrow">Free business audit · No AI required</div>
         <h1>Where could your business be losing sales?</h1>
         <p>
-          Start with a website. Compare local reviews, check operating costs and build a report from measured
-          results and figures you supply.
+          Enter a website to check its offer, customer journey, marketing technology and reviews. Get a
+          campaign idea based on the homepage.
         </p>
         <form
           onSubmit={(e) => {
@@ -372,6 +402,17 @@ export default function SiteReport() {
             />
             Use my data only
           </label>
+          {!offline && (
+            <label>
+              <input
+                type="checkbox"
+                checked={checkBrand}
+                disabled={busy}
+                onChange={(e) => setCheckBrand(e.target.checked)}
+              />
+              Include lookalike domains
+            </label>
+          )}
           {!target && (
             <button type="button" disabled={busy} onClick={() => run(true)}>
               Try a sample roofing audit →
@@ -399,8 +440,9 @@ export default function SiteReport() {
         </div>
         <small>
           “Use my data only” skips automatic lookups. Otherwise use a public business site. Only the homepage
-          and domain are checked. Google, Hugging Face and DNSniffer receive public lookup requests. Paths,
-          query strings and private business figures are excluded.
+          and domain are checked. Google and Hugging Face receive public lookups. Jina Reader retrieves
+          blocked homepages. DNSniffer is optional. Paths, query strings and private business figures are
+          excluded.
         </small>
       </section>
       {!target && (
@@ -409,7 +451,7 @@ export default function SiteReport() {
             ['Search & usability', 'SEO, loading speed, mobile experience and accessibility.'],
             [
               'Reputation & trust',
-              'Google ratings when available, similar domains, HTTPS and email authentication.',
+              'Google ratings when available, published customer proof and email authentication.',
             ],
             ['Business performance', 'Software, lead handling, acquisition costs and break-even figures.'],
           ].map(([title, text]) => (
@@ -432,6 +474,52 @@ export default function SiteReport() {
             <div className="demo-banner">
               Fictional roofing example · All inputs and results are illustrative.{' '}
             </div>
+          )}
+          {(pageEntry || page) && (
+            <section className="decision company-readout" aria-live="polite">
+              <small>
+                {target.host} · {page?.source || 'Homepage'}
+              </small>
+              <h2>Marketing opportunities</h2>
+              {page ? (
+                page.findings
+                  .filter((f) => f.area === 'Marketing')
+                  .map((f) => (
+                    <div className="audit-task" key={f.name}>
+                      <b>{f.name}</b>
+                      <p>{f.evidence}</p>
+                      <p>{f.action}</p>
+                    </div>
+                  ))
+              ) : (
+                <p>
+                  {pageEntry?.error
+                    ? 'Could not read the homepage. Add saved HTML under the report to analyze the offer and technology.'
+                    : 'Reading the homepage…'}
+                </p>
+              )}
+              <div className="audit-task">
+                <b>{ratingBatch?.source || 'Google reviews'}</b>
+                <p>
+                  {ratingBatch
+                    ? ratingBatch.findings[0]?.evidence + ' · ' + ratingBatch.note
+                    : maps?.error || (maps ? 'Checking Google Maps…' : 'No ratings supplied.')}
+                </p>
+                {maps && (
+                  <a
+                    className="underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={
+                      'https://www.google.com/maps/search/?api=1&query=' +
+                      encodeURIComponent(pageEntry?.batch?.query || target.host)
+                    }
+                  >
+                    Verify the location and reviews on Google Maps ↗
+                  </a>
+                )}
+              </div>
+            </section>
           )}
           <Builder
             key={target.host + String(sheet.demo)}
@@ -473,7 +561,16 @@ export default function SiteReport() {
                     <button className="ea-secondary" onClick={csv}>
                       <FileDown size={16} /> CSV
                     </button>
-                    <ReportPromo spec={{kind:'report',path:'/website-report/',hook:'What could be costing your website customers?'}} title="Website audit"  finding={issues.length + ' flagged out of ' + findings.length + ' findings.'} detail="Review the priority actions in your audit." />
+                    <ReportPromo
+                      spec={{
+                        kind: 'report',
+                        path: '/website-report/',
+                        hook: 'What could be costing your website customers?',
+                      }}
+                      title="Website audit"
+                      finding={issues.length + ' flagged out of ' + findings.length + ' findings.'}
+                      detail="Review the priority actions in your audit."
+                    />
                   </>
                 )}
               </div>
