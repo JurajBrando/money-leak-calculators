@@ -249,7 +249,7 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
       <section className="ea-startfree" aria-label="Start free summary">
         <strong>Start free across the stack</strong>
         <span>
-          33 of the 41 offers below have a free tier, free credits or a free trial — free
+          34 of the 42 offers below have a free tier, free credits or a free trial — free
           forever plans, no-card trials and credit grants first, with the catch in small print
           on every card. Demo-only and paid-only offers are labelled as such.
         </span>
