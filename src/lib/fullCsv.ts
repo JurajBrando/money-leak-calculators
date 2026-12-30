@@ -13,12 +13,20 @@ export async function exportCsv(
 ): Promise<boolean> {
   const page = analyticsPage();
   const picker = (window as Window & { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
-  const handle = await picker?.call(window, { suggestedName: name }).catch((error: unknown) => {
-    if (error instanceof DOMException && ['AbortError', 'SecurityError'].includes(error.name)) return error;
-    throw error;
-  });
-  if (handle instanceof DOMException && handle.name === 'AbortError') return false;
-  const writer = handle instanceof DOMException ? undefined : await handle?.createWritable();
+  // The picker is refused outright in some contexts (NotAllowedError /
+  // SecurityError: no user activation, embedded or automated browsers).
+  // Only AbortError means the user cancelled; every other picker failure
+  // falls back to a normal Blob download below instead of losing the export.
+  let writer: Awaited<ReturnType<Awaited<ReturnType<SavePicker>>['createWritable']>> | undefined;
+  if (picker) {
+    try {
+      const handle = await picker.call(window, { suggestedName: name });
+      writer = await handle.createWritable();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return false;
+      writer = undefined;
+    }
+  }
   const parts: string[] = [];
   const write = async (data: string) => {
     if (writer) await writer.write(data);
@@ -39,7 +47,7 @@ export async function exportCsv(
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }
     if (page) trackTool('csv_downloaded', page);
     return true;
