@@ -239,30 +239,39 @@ function Studio({ brief, initial, defaultLengthMs, close }: {
   async function saveToDevice() {
     if (!file) return;
     const picker = (window as SavePickerWindow).showSaveFilePicker;
-    if (!picker) {
-      setSaveStatus('Save dialog unavailable here. Use “Download video” below.');
-      return;
-    }
     fail('');
     setSaveStatus('');
-    try {
-      const handle = await picker.call(window, {
-        suggestedName: filename,
-        types: [
-          {
-            description: 'Video file',
-            accept: { 'video/mp4': ['.mp4'], 'video/webm': ['.webm'] },
-          },
-        ],
-      });
-      const writable = await handle.createWritable();
-      await writable.write(file.blob);
-      await writable.close();
-      setSaveStatus('Video saved.');
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return;
-      fail('The browser could not save this video. Try “Download video” below or use a desktop browser.');
+    if (picker) {
+      try {
+        const handle = await picker.call(window, {
+          suggestedName: filename,
+          types: [
+            {
+              description: 'Video file',
+              accept: { 'video/mp4': ['.mp4'], 'video/webm': ['.webm'] },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(file.blob);
+        await writable.close();
+        setSaveStatus('Video saved.');
+        return;
+      } catch (e) {
+        // AbortError = user cancelled the picker; anything else (picker
+        // refused in this context) falls through to a normal download.
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+      }
     }
+    const url = URL.createObjectURL(file.blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    setSaveStatus('Video download started.');
   }
   return (
     <dialog
