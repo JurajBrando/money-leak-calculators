@@ -16,8 +16,12 @@ import {
   Search,
   ShieldCheck,
   Users,
+  Globe,
+  LineChart,
+  MousePointerClick,
 } from 'lucide-react';
 import { PROBLEMS, type Offer } from '@/lib/offers';
+import { AGENCY_GROUPS, SELF_SERVE_OFFERS, type AgencyOffer } from '@/lib/agencyOffers';
 
 const problems = {
   ads: {
@@ -92,6 +96,59 @@ const highlights = [
   },
 ];
 
+const pillars = [
+  {
+    icon: Globe,
+    title: 'Many client domains, one workflow',
+    detail:
+      'Outreach, inboxes, social accounts and reporting for every client — organised by client, not scattered across tabs and logins.',
+  },
+  {
+    icon: Users,
+    title: 'Team collaboration built in',
+    detail:
+      'Shared workspaces, client accounts and assistants, so delivery does not depend on one person remembering everything.',
+  },
+  {
+    icon: LineChart,
+    title: 'Results clients can see',
+    detail:
+      'Attribution and reporting tied to revenue, so renewals are a numbers conversation — not a leap of faith. That is how churn drops.',
+  },
+];
+
+function AgencyOfferCard({ offer }: { offer: AgencyOffer }) {
+  return (
+    <article className="ea-agency-card">
+      <div className="ea-agency-card-head">
+        <h4>{offer.name}</h4>
+        {offer.free && <span className="ea-free-badge">Free</span>}
+      </div>
+      <p className={'ea-free-hook' + (offer.freeRank === 3 ? ' ea-free-hook-none' : '')}>
+        {offer.freeHook}
+      </p>
+      <p>{offer.line}</p>
+      <p className="ea-offer-catch">{offer.catch}</p>
+      <div className="ea-agency-card-actions">
+        <a
+          className="ea-agency-cta"
+          href={offer.href}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+        >
+          {offer.free ? 'Get the free list' : 'Visit ' + offer.name}{' '}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+        {offer.calcId && (
+          <a className="ea-agency-numbers" href={softwarePath(offer.calcId)}>
+            Run the numbers
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function offerGroups(offers: Offer[]) {
   const groups = new Map<string, { offer: Offer; tiers: string[] }>();
   for (const offer of offers) {
@@ -125,7 +182,7 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
     return words.every((word) => search.includes(word)) ? [{ ...details, problem }] : [];
   });
   const browse = () => {
-    const heading = document.getElementById('problems-heading');
+    const heading = document.getElementById('agency-stack-heading');
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: 'start' });
   };
@@ -134,31 +191,36 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
     <div className="ea-home">
       <section className="ea-hero" aria-labelledby="directory-title">
         <div className="ea-hero-copy">
-          <span className="eyebrow">Software directory &nbsp; / &nbsp; 40 free calculators</span>
+          <span className="eyebrow">For small agencies &nbsp; / &nbsp; Tier 1 first</span>
           <h1 id="directory-title">
-            Will the software <em>pay for itself?</em>
+            Run every client&rsquo;s growth <em>without the chaos.</em>
           </h1>
-          <p>Find tools for your business, compare costs and see what it takes to break even.</p>
+          <p>
+            The agency stack for small teams: outreach across many client domains, client
+            accounts your whole team can work in, and reporting that shows clients what their
+            money did — so they stay. Most of it starts free: test a tool on one client before
+            you pay for it.
+          </p>
           <div className="ea-hero-actions">
             <button type="button" className="ea-primary" onClick={browse}>
-              Browse by problem <ArrowDown size={18} />
+              Browse the agency stack <ArrowDown size={18} />
             </button>
             <a className="ea-secondary" href="/software/">
-              All calculators <ArrowRight size={17} />
+              Free calculators <ArrowRight size={17} />
             </a>
           </div>
         </div>
         <section className="preview-calc">
           <div className="flex items-center justify-between">
             <b className="flex items-center gap-2">
-              <Calculator size={19} /> Subscription savings
+              <Calculator size={19} /> Client tool sprawl
             </b>
-            <small>HighLevel</small>
+            <small>Agency example</small>
           </div>
           <div className="preview-value" aria-live="polite">
             {money(count * 90 - 297)} <small>/ month</small>
           </div>
-          <label htmlFor="subscriptions">Replace {count} tools at $90 each</label>
+          <label htmlFor="subscriptions">Replace {count} client tools at $90 each</label>
           <input
             id="subscriptions"
             type="range"
@@ -167,7 +229,7 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
             value={count}
             onChange={(e) => change(+e.target.value)}
           />
-          {['Today', 'After switching'].map((label, i) => (
+          {['Scattered tools today', 'One agency platform'].map((label, i) => (
             <div key={label} className="mb-3">
               <div className="flex justify-between">
                 {label}
@@ -184,16 +246,67 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
         </section>
       </section>
 
+      <section className="ea-startfree" aria-label="Start free summary">
+        <strong>Start free across the stack</strong>
+        <span>
+          33 of the 41 offers below have a free tier, free credits or a free trial — free
+          forever plans, no-card trials and credit grants first, with the catch in small print
+          on every card. Demo-only and paid-only offers are labelled as such.
+        </span>
+      </section>
+
       <a className="report-link" href="/website-report/">
         <BarChart3 size={27}/><span><b>Get a free website report</b><small>Check SEO, business software, trust signals and sales opportunities.</small></span><ArrowRight/>
       </a>
+      <section className="ea-pillars" aria-label="Built for agency workflows">
+        {pillars.map(({ icon: Icon, title, detail }) => (
+          <article className="ea-pillar" key={title}>
+            <span className="ea-icon ea-icon-lime">
+              <Icon size={20} aria-hidden="true" />
+            </span>
+            <h3>{title}</h3>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="ea-home-section" aria-labelledby="agency-stack-heading">
+        <div className="ea-section-heading">
+          <div>
+            <h2 id="agency-stack-heading" tabIndex={-1}>
+              The small-agency stack
+            </h2>
+            <p>
+              Tier 1 first: tools grouped by the workflow they fix — winning clients, serving
+              them, proving results, and delivering as a team. Inside each group, free-forever
+              plans, free credits and no-card trials come first.
+            </p>
+          </div>
+        </div>
+        <p className="ea-disclosure">
+          Some links are affiliate links — if you buy through them I may earn a commission at
+          no extra cost to you.
+        </p>
+        {AGENCY_GROUPS.map((group) => (
+          <div className="ea-agency-group" key={group.id}>
+            <h3>{group.title}</h3>
+            <p className="ea-agency-group-detail">{group.detail}</p>
+            <div className="ea-agency-grid">
+              {[...group.offers].sort((a, b) => a.freeRank - b.freeRank).map((offer) => (
+                <AgencyOfferCard key={offer.name} offer={offer} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
       <section className="ea-home-section" aria-labelledby="problems-heading">
         <div className="ea-section-heading">
           <div>
             <h2 id="problems-heading" tabIndex={-1}>
-              What do you want to fix?
+              Show clients the numbers
             </h2>
-            <p>Choose a problem to see the software and estimate what it could be worth to you.</p>
+            <p>Free calculators for the client conversation: pick a problem, estimate what fixing it is worth, and put a number on the proposal.</p>
           </div>
           <label className="ea-search">
             <Search size={19} aria-hidden="true" />
@@ -282,6 +395,30 @@ export default function OffersHome({ onFreeTools }: { onFreeTools: () => void })
               </span>
               <ArrowRight size={17} aria-hidden="true" />
             </a>
+          ))}
+        </div>
+      </section>
+      <section className="ea-home-section ea-selfserve" aria-labelledby="selfserve-heading">
+        <div className="ea-section-heading">
+          <div>
+            <h2 id="selfserve-heading">Freelancer or solo founder?</h2>
+            <p>
+              Tier 2/3 is self-serve: pick a tool, sign up and set it up yourself — no sales
+              call, no waiting on anyone. Built for one-person businesses, priced and packaged
+              to start alone.
+            </p>
+          </div>
+          <span className="ea-selfserve-badge">
+            <MousePointerClick size={16} aria-hidden="true" /> Self-serve, start today
+          </span>
+        </div>
+        <p className="ea-disclosure">
+          Some links are affiliate links — if you buy through them I may earn a commission at
+          no extra cost to you.
+        </p>
+        <div className="ea-agency-grid">
+          {[...SELF_SERVE_OFFERS].sort((a, b) => a.freeRank - b.freeRank).map((offer) => (
+            <AgencyOfferCard key={offer.name} offer={offer} />
           ))}
         </div>
       </section>
