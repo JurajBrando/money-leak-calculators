@@ -156,6 +156,14 @@ export const AGENCY_GROUPS: AgencyGroup[] = [
         line: 'Generate Pinterest pins in bulk for client content campaigns.',
         href: 'https://pingenerator.com/?pgref=brando',
       },
+      {
+        name: 'Bazzly',
+        freeHook: '7-day free trial',
+        catch: 'Card required; 5 trial credits, no free plan. Paid is $199/mo per project (170 credits). Warmed-account posting/upvotes are optional paid features — check subreddit and platform rules before using them.',
+        freeRank: 2,
+        line: 'Find Reddit threads where SaaS buyers ask for recommendations, draft replies with AI, and post from your own account via its extension.',
+        href: 'https://bazzly.ai/?atp=Juraj',
+      },
     ],
   },
   {
