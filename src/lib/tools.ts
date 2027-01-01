@@ -161,18 +161,18 @@ export const TOOLS: ToolDef[] = [
   {
     id: 'tool-tech-filter',
     name: 'Technology filter',
-    blurb: '33.4M business sites by the software they run',
+    blurb: '18.3M business sites by the software they run',
     kind: 'tech-filter',
     title: 'Find the businesses that run a technology',
     intro:
-      'Type a technology — Shopify, Klaviyo, WordPress, HubSpot — and see how many of 33,374,164 business websites list it, a preview of the companies with their category, country and emails, and a CSV of the rows. The search runs from this tab against the public index, with no key and no account.',
+      'Type a technology — Shopify, Klaviyo, WordPress, HubSpot — and see about how many of 18,312,645 business websites list it, a preview of the companies with their category, country and emails, and a CSV of the rows. This tab reads the public file directly, with no key and no account.',
     outputs: [
-      'How many rows the index returns for the technology',
+      'About how many websites run the technology',
       'Host, company, category, country and emails on every preview row',
       'The full technology list on each row, so you can check the match',
       'A CSV of the rows that list it in their stack',
     ],
-    hint: 'The index searches every column, so a few rows can match on the company name. The stack switch keeps them out of the CSV.',
+    hint: 'The count is an estimate until the whole file is read. Stop a long export at any time and keep the rows found so far.',
   },
   {
     id: 'tool-overture-leads',

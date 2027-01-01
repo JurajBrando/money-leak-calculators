@@ -1,5 +1,5 @@
 import PrintReport from '@/components/PrintReport';
-import { useMemo, useState } from 'react';
+import { useRef, useState } from 'react';
 import { exportCsv } from '@/lib/fullCsv';
 import { formatCount } from '@/lib/format';
 import type { ToolDef } from '@/lib/tools';
@@ -7,9 +7,10 @@ import {
   MAX_ROWS,
   PAGE_SIZE,
   TECH_SUGGESTIONS,
-  listsTechnology,
-  searchTechnology,
+  estimateMatches,
+  readTechnology,
   type TechRow,
+  type TechStep,
 } from '@/lib/techfilter';
 
 const siteHref = (host: string): string => (/^https?:\/\//i.test(host) ? host : 'https://' + host);
@@ -28,60 +29,48 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState('');
   const [rows, setRows] = useState<TechRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [progress, setProgress] = useState<TechStep | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [onlyStack, setOnlyStack] = useState(true);
-  const [exhausted, setExhausted] = useState(false);
   const [status, setStatus] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
   const [lastMode, setLastMode] = useState<'new' | 'more'>('new');
+  const stopped = useRef(false);
 
-  const stackCount = useMemo(
-    () => (searched ? rows.filter((row) => listsTechnology(row, searched)).length : 0),
-    [rows, searched],
-  );
-
-  const shown = useMemo(
-    () => (onlyStack ? rows.filter((row) => listsTechnology(row, searched)) : rows),
-    [rows, searched, onlyStack],
-  );
+  const finished = !!progress && progress.groupsRead >= progress.groupCount;
+  const shown = rows.slice(0, visible);
 
   const run = async (mode: 'new' | 'more', termOverride?: string) => {
     const term = (termOverride ?? (mode === 'new' ? query : searched)).trim();
-    if (term.length < 2 || busy) return;
+    if (term.length < 2 || busy || exporting) return;
+    const wanted = mode === 'new' ? PAGE_SIZE : visible + PAGE_SIZE;
+    let found = mode === 'new' ? [] : rows;
+    let step = mode === 'new' ? null : progress;
     setLastMode(mode);
-    setBusy(true);
     setError('');
-    setStatus('Searching the index...');
-    const start = mode === 'new' ? 0 : offset;
+    setSearched(term);
+    setVisible(wanted);
+    if (mode === 'new') {
+      setRows([]);
+      setProgress(null);
+      setExportStatus('');
+    }
+    if (found.length >= wanted) return;
+    stopped.current = false;
+    setBusy(true);
+    setStatus('Opening the technology file…');
     try {
-      const result = await searchTechnology(term, start, {
-        onRetry: ({ attempt, total, waitMs }) => {
-          setStatus(
-            'Index rebuilding \u2014 retry ' +
-              (attempt + 1) +
-              ' of ' +
-              total +
-              ' in ' +
-              Math.round(waitMs / 1000) +
-              's',
-          );
-        },
-      });
-      setRows((previous) => {
-        if (mode === 'new') return result.rows;
-        const seen = new Set(previous.map((row) => row.id || row.host));
-        return [...previous, ...result.rows.filter((row) => !seen.has(row.id || row.host))];
-      });
-      setOffset(start + result.rows.length);
-      setTotal(result.total);
-      setSearched(term);
-      setExhausted(result.rows.length < PAGE_SIZE);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'The search did not answer.');
+      while (found.length < wanted && !stopped.current && (!step || step.groupsRead < step.groupCount)) {
+        step = await readTechnology(term, step?.groupsRead ?? 0);
+        found = [...found, ...step.rows];
+        setRows(found);
+        setProgress(step);
+        setStatus('Checked ' + formatCount(step.rowsRead) + ' of ' + formatCount(step.tableRows) + ' websites…');
+      }
+    } catch {
+      setError('The technology file could not be read. Check the connection and press Try again.');
     } finally {
       setBusy(false);
       setStatus('');
@@ -94,10 +83,12 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
   };
 
   const download = async () => {
+    stopped.current = false;
     setExporting(true);
     setError('');
-    setExportStatus('Starting full export…');
+    setExportStatus('Starting the export…');
     try {
+      let written = 0;
       const saved = await exportCsv(
         'technology-' + slug(searched) + '-' + Date.now() + '.csv',
         [
@@ -114,20 +105,10 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
           'popularity_rank',
           'confidence',
           'matched_sites',
-          'technology_listed',
         ],
-      async (append) => {
-        let start = 0;
-        let written = 0;
-        while (true) {
-          const result = await searchTechnology(searched, start, {
-            onRetry: () => setExportStatus('Waiting for the technology index…'),
-          });
-          if (!result.rows.length && start < result.total) {
-            throw new Error('The technology index ended before returning all matches.');
-          }
-          const matching = onlyStack ? result.rows.filter((row) => listsTechnology(row, searched)) : result.rows;
-          await append(matching.map((row) => [
+        async (append) => {
+          const write = async (batch: TechRow[], step: TechStep) => {
+            await append(batch.map((row) => [
               row.host,
               row.name,
               row.basicCategory,
@@ -141,26 +122,32 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
               row.popularityRank === null ? '' : String(row.popularityRank),
               row.confidence === null ? '' : row.confidence.toFixed(3),
               row.matchedSites === null ? '' : String(row.matchedSites),
-              listsTechnology(row, searched) ? 'yes' : 'no',
-          ]));
-          start += result.rows.length;
-          written += matching.length;
-          setExportStatus('Exported ' + formatCount(written) + ' rows');
-          if (!result.rows.length || start >= result.total) break;
-        }
-      });
+            ]));
+            written += batch.length;
+            setExportStatus(
+              formatCount(written) + ' rows · ' + Math.round((100 * step.groupsRead) / step.groupCount) + '% of the file read',
+            );
+          };
+          let step = progress;
+          if (step) await write(rows, step);
+          while (!stopped.current && (!step || step.groupsRead < step.groupCount)) {
+            step = await readTechnology(searched, step?.groupsRead ?? 0);
+            await write(step.rows, step);
+          }
+        },
+      );
       if (!saved) setExportStatus('');
-      else setExportStatus((message) => message + ' · complete');
-    } catch (err) {
+      else setExportStatus((message) => message + (stopped.current ? ' · stopped, rows so far saved' : ' · complete'));
+    } catch {
       setExportStatus('');
-      setError(err instanceof Error ? err.message : 'The export did not finish.');
+      setError('The export did not finish. Check the connection and press Download again.');
     } finally {
       setExporting(false);
     }
   };
 
-  const hasMore = rows.length > 0 && !exhausted && offset < total && rows.length < MAX_ROWS;
-  const reachedCap = rows.length >= MAX_ROWS && offset < total;
+  const hasMore = (rows.length > visible || !finished) && visible < MAX_ROWS;
+  const reachedCap = visible >= MAX_ROWS && (rows.length > visible || !finished);
 
   return (
     <div className="flex flex-col gap-6 animate-rise">
@@ -196,7 +183,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
             <button
               type="button"
               onClick={() => void run('new')}
-              disabled={busy || query.trim().length < 2}
+              disabled={busy || exporting || query.trim().length < 2}
               className="rounded-md bg-teal-800 px-[18px] py-2.5 font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
             >
               {busy ? 'Searching...' : 'Search'}
@@ -209,7 +196,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                 key={term}
                 type="button"
                 onClick={() => pick(term)}
-                disabled={busy}
+                disabled={busy || exporting}
                 className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[0.78rem] font-medium text-slate-700 transition-colors hover:border-teal-800 hover:text-teal-900 disabled:opacity-50"
               >
                 {term}
@@ -219,7 +206,10 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
 
           {busy && status ? (
             <p role="status" className="mt-3 text-[0.85rem] text-slate-600">
-              {status}
+              {status}{' '}
+              <button type="button" onClick={() => { stopped.current = true; }} className="font-semibold text-teal-900 underline">
+                Stop
+              </button>
             </p>
           ) : null}
 
@@ -237,36 +227,20 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
             </div>
           ) : null}
 
-          {searched && rows.length ? (
+          {progress && rows.length ? (
             <div className="mt-5">
               <p className="m-0 text-[0.9rem] leading-relaxed text-slate-600">
                 <span className="font-mono text-[1.05rem] font-semibold text-slate-900">
-                  {formatCount(total)}
+                  {finished ? '' : 'About '}
+                  {formatCount(estimateMatches(rows.length, progress))}
                 </span>{' '}
-                rows mention &ldquo;{searched}&rdquo; anywhere in the index. Of the{' '}
-                <span className="font-mono text-[0.85rem] text-slate-900">{formatCount(rows.length)}</span> loaded,{' '}
-                <span className="font-mono text-[0.85rem] text-slate-900">{formatCount(stackCount)}</span> list it in
-                their technology stack.
+                websites list &ldquo;{searched}&rdquo;.{' '}
+                {finished
+                  ? 'The whole file was checked.'
+                  : 'Estimated from ' + formatCount(rows.length) + ' matches in the first ' + formatCount(progress.rowsRead) + ' websites.'}
               </p>
 
-              <label className="mt-3 flex items-start gap-2 text-[0.85rem] leading-snug text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={onlyStack}
-                  onChange={(event) => setOnlyStack(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-teal-800"
-                />
-                <span>
-                  Only rows whose technology list contains &ldquo;{searched}&rdquo;
-                  <span className="text-slate-500">
-                    {' '}
-                    ({formatCount(shown.length)} of {formatCount(rows.length)} loaded)
-                  </span>
-                </span>
-              </label>
-
-              {shown.length ? (
-                <div className="mt-3 max-h-[30rem] overflow-auto rounded-md border border-slate-200">
+              <div className="mt-3 max-h-[30rem] overflow-auto rounded-md border border-slate-200">
                   <table className="w-full min-w-[54rem] border-collapse text-[0.85rem]">
                     <thead className="sticky top-0">
                       <tr>
@@ -281,10 +255,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {shown.map((row) => {
-                        const inStack = listsTechnology(row, searched);
-                        return (
-                          <tr key={row.id || row.host} className="odd:bg-white even:bg-stone-50/60">
+                      {shown.map((row) => (
+                          <tr key={row.id} className="odd:bg-white even:bg-stone-50/60">
                             <td className="px-2 py-1.5 align-top">
                               <div className="font-medium text-slate-900">{row.name || row.host}</div>
                               <a
@@ -295,11 +267,6 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                               >
                                 {row.host}
                               </a>
-                              {!inStack ? (
-                                <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-amber-900">
-                                  name match
-                                </span>
-                              ) : null}
                             </td>
                             <td className="px-2 py-1.5 align-top text-[0.8rem] text-slate-600">
                               {category(row)}
@@ -329,29 +296,30 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                               )}
                             </td>
                           </tr>
-                        );
-                      })}
+                      ))}
                     </tbody>
                   </table>
-                </div>
-              ) : (
-                <p className="mt-3 rounded-md border border-slate-200 bg-stone-50 px-3 py-2.5 text-[0.85rem] text-slate-600">
-                  None of the {formatCount(rows.length)} loaded rows list &ldquo;{searched}&rdquo; in their stack. Turn
-                  the switch off to see the name and email matches, or load more rows.
-                </p>
-              )}
+              </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                {rows.length ? (
+                {!exporting ? (
                   <button
                     type="button"
                     onClick={download}
-                    disabled={busy || exporting}
+                    disabled={busy}
                     className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
                   >
                     Download all matches as CSV
                   </button>
-                ) : null}
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { stopped.current = true; }}
+                    className="rounded-md border border-teal-800 px-[18px] py-2.5 font-semibold text-teal-900 transition-colors hover:bg-teal-800/5"
+                  >
+                    Stop and save what is found
+                  </button>
+                )}
             {shown.length > 0 && <PrintReport title="Technology search report" header={['Domain', 'Business', 'Location', 'Technologies']}
               summary={`${shown.length.toLocaleString()} sites loaded in this preview.`}
               rows={shown.map((row) => [row.host, row.name, place(row), row.technologies])} note="This report contains the loaded preview. Download the CSV for all matches."
@@ -360,7 +328,7 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
                   <button
                     type="button"
                     onClick={() => void run('more')}
-                    disabled={busy}
+                    disabled={busy || exporting}
                     className="text-[0.82rem] font-medium text-teal-900 underline underline-offset-2 disabled:opacity-50"
                   >
                     {busy ? 'Loading...' : 'Load ' + PAGE_SIZE + ' more'}
@@ -370,21 +338,22 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
 
               {reachedCap ? (
                 <p className="mt-2 text-[0.8rem] leading-relaxed text-slate-500">
-                  The on-page list stops at {formatCount(MAX_ROWS)} rows to keep the browser responsive. Download all matches as CSV to export every matching row from the index.
+                  The on-page list stops at {formatCount(MAX_ROWS)} rows to keep the browser responsive. Download all matches as CSV to export every matching row.
                 </p>
               ) : null}
 
               <p className="mt-2 text-[0.8rem] leading-relaxed text-slate-500">
-                The search covers every column, so some rows match on the company name or an email. The technology
-                column is checked on a whole-word basis, so &ldquo;Commerce&rdquo; does not match
+                A full export reads the whole file, up to about 1.4 GB, so use Wi-Fi or stop it early and keep the rows
+                found so far. Names are matched on a whole-word basis, so &ldquo;Commerce&rdquo; does not match
                 &ldquo;WooCommerce&rdquo;. A detected tool is an observation, not proof it is still in use.
               </p>
             </div>
           ) : null}
 
-          {searched && !rows.length && !busy && !error ? (
+          {progress && !rows.length && !busy && !error ? (
             <p className="mt-4 rounded-md border border-slate-200 bg-stone-50 px-3 py-2.5 text-[0.85rem] text-slate-600">
-              No rows came back for &ldquo;{searched}&rdquo;. Check the spelling, or try the shorter product name.
+              No website lists &ldquo;{searched}&rdquo; in the {formatCount(progress.rowsRead)} checked. Check the spelling,
+              or try the shorter product name.
             </p>
           ) : null}
         </section>
@@ -411,9 +380,9 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
               What the count means
             </h3>
             <p className="mt-1.5 text-[0.85rem] leading-relaxed text-slate-600">
-              The index is full-text across all 15 columns, so the headline count includes companies whose name, host
-              or email contains the word. The switch above keeps only rows whose technology list really lists it, and
-              that is what the CSV contains.
+              The page reads the file block by block and stops once it has enough rows to show. The total is projected
+              from the websites checked so far, and becomes exact when the whole file has been read. Only websites whose
+              technology list names the tool are counted.
             </p>
           </div>
 
@@ -422,8 +391,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
               Need every row?
             </h3>
             <p className="mt-1.5 text-[0.85rem] leading-relaxed text-slate-600">
-              The whole 33,374,164-row table is a free download: 1.79 GB of parquet with emails and phones, or 3.49 GB
-              as CSV.
+              The whole 18,312,645-row table is a free 1.79 GB parquet download, with emails and phones where they were
+              found.
             </p>
             <a
               href="#res-technographics"
@@ -435,9 +404,8 @@ export default function TechFilter({ tool }: { tool: ToolDef }) {
 
           <div className="border-t border-slate-200 pt-4 text-[0.82rem] leading-relaxed text-slate-500">
             <p className="m-0">
-              Free, no key, no account. The search runs from this tab to Hugging Face&rsquo;s public dataset index.
-              Hugging Face rebuilds that index after the dataset changes; if a search fails, wait a minute and press
-              Try again.
+              Free, no key, no account. This tab reads the table directly from the public Hugging Face dataset, about
+              12 MB for a first search.
             </p>
           </div>
         </aside>

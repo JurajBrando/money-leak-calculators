@@ -58,7 +58,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'res-worldfirms': '3.3M firms with ownership data',
   'res-openregistry': 'Company registers from 5 countries',
   'res-ukch': 'The whole UK register, daily',
-  'res-technographics': '33.4M businesses by the tech they run',
+  'res-technographics': '18.3M businesses by the tech they run',
 };
 
 export const toolLabel = (tool: { id: string; name: string }) =>
