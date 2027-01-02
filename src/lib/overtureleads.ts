@@ -98,7 +98,7 @@ export interface ScanOptions {
 
 /* ---------- the parquet reader ---------- */
 
-interface AsyncBuffer {
+export interface AsyncBuffer {
   byteLength: number;
   slice(start: number, end?: number): Promise<ArrayBuffer>;
 }
@@ -119,7 +119,7 @@ interface RowGroup {
   columns?: ColumnChunk[];
 }
 
-interface ParquetMetadata {
+export interface ParquetMetadata {
   num_rows?: number | bigint;
   row_groups?: RowGroup[];
 }
@@ -155,7 +155,7 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
  * parallel range reads a parquet footer triggers, so reads go through a small
  * queue and are retried; each retry costs a few kilobytes, not the file.
  */
-const remoteBuffer = (url: string, byteLength: number): AsyncBuffer => {
+export const remoteBuffer = (url: string, byteLength: number): AsyncBuffer => {
   const limit = 6;
   let active = 0;
   const waiting: (() => void)[] = [];
@@ -205,7 +205,7 @@ const remoteBuffer = (url: string, byteLength: number): AsyncBuffer => {
   return { byteLength, slice: read };
 };
 
-const loadReader = (): Promise<Reader> => {
+export const loadReader = (): Promise<Reader> => {
   if (!reader) {
     reader = Promise.all([loadModule(READER_SOURCES.parquet), loadModule(READER_SOURCES.compressors)])
       .then(([parquet, compressors]) => {
