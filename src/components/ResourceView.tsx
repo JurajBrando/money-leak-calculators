@@ -79,7 +79,7 @@ const resourceScenes: Record<string, [string, string]> = {
     "Search the bulk register by company name or number."
   ],
   "res-technographics": [
-    "33.4 million businesses. Which use the tech you sell into?",
+    "18.3 million business listings. Which use the tech you sell into?",
     "Build a shortlist around the software their websites run."
   ]
 };

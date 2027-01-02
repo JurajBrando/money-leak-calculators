@@ -233,7 +233,7 @@ const RESOURCE: Record<string, Preset> = {
     label: 'TECH LIST', hook: 'Selling to businesses running a specific platform?',
     hookSub: 'Find websites by the technologies observed on them.',
     cardTitle: 'PROSPECT BY THE SOFTWARE THEY RUN',
-    cardSub: '33.4 million business sites with technology and company fields.',
+    cardSub: '18.3 million business listings with technology and company fields.',
     toolTitle: 'Website technology list', searchLabel: 'SEARCH A TECHNOLOGY',
     searchValue: 'Shopify  ·  HubSpot  ·  WordPress',
     actionOne: 'Filter for the platform you serve.', actionTwo: 'Review each matched website.',

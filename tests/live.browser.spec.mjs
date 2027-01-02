@@ -45,3 +45,15 @@ test('live Overture lead list',async({page})=>{
  const csv=await readFile(await file.path(),'utf8');
  expect(csv.split('\n')[0]).toContain('name,category,taxonomy');
 });
+
+test('technology filter reads the table directly',async({page})=>{
+ test.setTimeout(120000);
+ const searchCalls=[];page.on('request',r=>{if(r.url().includes('datasets-server'))searchCalls.push(r.url());});
+ await page.goto('/#tool-tech-filter');
+ await page.getByRole('button',{name:'Shopify',exact:true}).click();
+ await expect(page.locator('main table tbody tr')).toHaveCount(100,{timeout:90000});
+ await expect(page.locator('main table tbody tr').first()).toContainText('Shopify');
+ await page.getByRole('button',{name:'Load 100 more'}).click();
+ await expect(page.locator('main table tbody tr')).toHaveCount(200);
+ expect(searchCalls).toEqual([]);
+});

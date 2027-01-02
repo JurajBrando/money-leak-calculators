@@ -762,17 +762,17 @@ COPY (
   {
     id: 'res-technographics',
     name: 'Website technologies',
-    blurb: '33.4M businesses, the tech they run and how to reach them',
+    blurb: '18.3M business listings, the tech they run and how to reach them',
     title: 'Every business, and the technologies its website runs',
     intro:
-      'A host-by-host read of the software visible on 33,374,164 business websites: CMS, shop platform, analytics, tag manager, CDN, JavaScript framework, payment and marketing tools, stored as one comma-separated list per site. Each row also carries the business name, category, city, region and country, plus emails and phones where they were found, so the technology is the filter and the contact is the payload. The whole table is here, not a per-technology sample.',
+      'A host-by-host read of the software visible on the websites of 18,312,645 business listings: CMS, shop platform, analytics, tag manager, CDN, JavaScript framework, payment and marketing tools, stored as one comma-separated list per site. Each row also carries the business name, category, city, region and country, plus emails and phones where they were found, so the technology is the filter and the contact is the payload. The whole table is here, not a per-technology sample.',
     facts: [
-      { label: 'Rows', value: '33,374,164 business websites' },
+      { label: 'Rows', value: '18,312,645 business listings on 5.2 million websites' },
       { label: 'Columns', value: '15, including host, name, category, locality, region, country, emails, phones, technologies, popularity rank' },
       { label: 'Technologies', value: 'One comma-separated list per site, every tool detected on that host' },
       { label: 'Full table', value: 'places_tech.parquet, 1.79 GB, with emails and phones typed as lists' },
       { label: 'Lookup table', value: 'tech_lookup.parquet, 601 MB: domain, technologies, popularity rank' },
-      { label: 'CSV', value: 'all_domains_tech.csv, 3.49 GB, the same rows' },
+      { label: 'CSV', value: 'all_domains_tech.csv, 3.49 GB: domain, popularity rank, technologies. No contacts' },
       { label: 'Cost', value: 'Free. No key, no signup' },
     ],
     usesTitle: 'What people use it for',
@@ -793,7 +793,7 @@ COPY (
       {
         label: 'Download the CSV (3.49 GB)',
         href: 'https://huggingface.co/datasets/Jurajbrando/Money-Leaks/resolve/main/all_domains_tech.csv',
-        note: 'The same rows in plain CSV, if you would rather not use parquet.',
+        note: 'Domain, popularity rank and technologies in plain CSV. It has no business names or contacts.',
       },
       {
         label: 'Download the lookup (601 MB)',
@@ -801,9 +801,9 @@ COPY (
         note: 'Domain, technologies and popularity rank only, when you do not need contacts.',
       },
       {
-        label: 'Browse and search the rows',
-        href: 'https://huggingface.co/datasets/Jurajbrando/Money-Leaks/viewer',
-        note: 'Search a technology name in the viewer before downloading anything.',
+        label: 'Search the rows by technology',
+        href: '/#tool-tech-filter',
+        note: 'Look up a technology on this site before downloading anything.',
       },
     ],
     note: 'Free to download, no account.',
